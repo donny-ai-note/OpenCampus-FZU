@@ -17,3 +17,7 @@
 | [Copernicus DEM](https://registry.opendata.aws/copernicus-dem/) | GLO-30 远山轮廓，含建筑和植被的表面高程 | 保留对应产品许可、来源及修改声明 |
 
 实际导入时记录下载日期、版本、修改步骤、文件路径和发布署名。实拍、航拍、校区总图需单独核实来源和使用范围。
+
+## 已导入的数据
+
+[东门片区道路与建筑](data/README.md) © OpenStreetMap contributors，ODbL 1.0，独立于代码许可。

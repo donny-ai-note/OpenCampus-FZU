@@ -1,0 +1,10 @@
+# 东门至东区教学楼 · 数据说明
+
+[© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，本目录的衍生数据库 east.js 以 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。2026-12-28 从 Overpass 获取，快照时间写在 sources 中。保留 way ID，筛选轮廓和道路，以 119.19°E、26.062°N 为原点近似换算成米，向东和向南为正，四舍五入到 0.1 米。精度不代表测量精度。
+
+将下面两条查询分别保存为 south.json 与 north.json，在仓库根目录执行 node tools/extract.mjs south.json north.json。上游会更新，重新生成后需检查节点顺序。
+
+    [out:json][timeout:25];(way["building"](26.048,119.187,26.065,119.211);way["highway"](26.048,119.187,26.065,119.211);node["barrier"](26.048,119.187,26.065,119.211);way["natural"="water"](26.048,119.187,26.065,119.211););out geom;
+    [out:json][timeout:25];(way["building"](26.064,119.190,26.069,119.196);way["highway"](26.064,119.190,26.069,119.196););out geom;
+
+参考[校方示意图第 14 页](https://jxxy.fzu.edu.cn/__local/6/6C/B9/41D690FF1C990ADDCD3600974F4_09D727DF_DFD1F.pdf#page=14)辨认相对位置，未嵌入校方图像。东门附近起步，经北环路抵达东区教学楼前。道路取自 269461684、269464976 和 938330363，最后约 28 米为手工连接。门址、东 3 楼栋对应关系及入口待实地核验。路线用于漫游演示，不可用于导航。
