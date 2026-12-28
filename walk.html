@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>东门出发 · OpenCampus-FZU</title>
+<style>
+body{margin:0;font:14px system-ui;color:white;background:#19403b;user-select:none}
+canvas{display:block;touch-action:none}
+header,nav,footer{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap}
+header,nav{background:#123632ed;border-radius:22px;padding:14px 18px;box-shadow:0 6px 24px #16342a22}
+header{top:18px;width:min(78vw,380px);pointer-events:none}
+small{color:#b7e9d6;letter-spacing:1px}h1{font-size:20px;margin:5px 0}
+progress{accent-color:#ffce70;width:100%;height:9px}output{float:right;font-weight:400;font-size:15px;padding-top:5px}
+nav{bottom:42px;display:flex;align-items:center;gap:16px;padding:8px 18px}
+button,a{color:inherit;font:inherit;cursor:pointer;border:0;background:none;text-decoration:none}
+#play{background:#ffce70;color:#123632;border-radius:24px;padding:12px 20px;font-weight:700}
+footer{bottom:5px;font-size:11px;background:#123632bd;padding:4px 10px;border-radius:10px}
+</style>
+<header><small>旗山校区　/　路线白模　01</small><h1><output></output><span>东门出发</span></h1><progress value="0"></progress>
+<div>拖动画面环顾 · ↑ ↓ 行走 · 末段为估算</div></header>
+<nav><a href="map.html">路线图</a><button id="play">自动行走</button><button id="home">回起点</button></nav>
+<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>　·　非导航</footer>
+<script src="vendor/three.min.js"></script><script src="data/east.js"></script><script src="walk.js"></script>
+</html>
