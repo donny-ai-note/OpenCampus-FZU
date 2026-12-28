@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>东门出发 · OpenCampus-FZU</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#123d39;color:#f7f6e7;font:15px system-ui;display:grid;place-items:center;height:100dvh}
+main{width:min(94vw,880px)}small{letter-spacing:3px;color:#b9e5bf}h1{font-size:clamp(24px,5vw,40px);margin:8px 0 18px}
+svg{display:block;width:100%;background:#dce9d6;border-radius:22px;max-height:60dvh}
+a{color:inherit}footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px}
+input{width:100%;accent-color:#eeaf4e}label{display:flex;gap:20px;white-space:nowrap;margin:20px 0}
+.action{background:#ffcd69;padding:12px 19px;border-radius:30px;color:#173931;text-decoration:none;font-weight:bold;font-size:15px}
+</style>
+<main>
+<small>OPEN CAMPUS　/　旗山 01</small>
+<h1>东门 → 东区教学楼</h1>
+<svg viewBox="230 -530 630 480" aria-label="东门沿北环路至东区教学楼的路线">
+<g id="base"></g>
+<g fill="#173931" font-size="21" font-weight="bold">
+<text x="687" y="-208">东门附近</text><text x="290" y="-295">东区教学楼</text>
+<text x="548" y="-138">北环路</text><text x="255" y="-482">↑ 北</text>
+<path d="M705 -95h100" stroke="#173931" stroke-width="4"/><text x="720" y="-66">100 m</text>
+</g>
+<circle id="pin" r="10" fill="#f89341" stroke="white" stroke-width="4"/>
+</svg>
+<label><input type="range" min="0" value="0" aria-label="预览路线"><output></output></label>
+末段虚线为估算路径，仅供体验。
+<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a class="action" href="index.html">林荫道测试</a></footer>
+</main>
+<script src="data/east.js"></script>
+<script>
+const base=document.querySelector('#base')
+function line(points,stroke,width,fill='none',dash='none'){
+  const p=document.createElementNS(base.namespaceURI,'polyline')
+  for(const [k,v] of Object.entries({points:points.join(' '),stroke,fill,'stroke-width':width,'stroke-dasharray':dash,'stroke-linecap':'round','stroke-linejoin':'round'}))p.setAttribute(k,v)
+  base.append(p)
+  return p
+}
+east.roads.forEach(r=>line(r.points,'#fffdf1',11))
+east.buildings.forEach(b=>line(b.points,'#96aaa2',1.6,'#b7c9be'))
+const path=line(east.route,'transparent',1)
+line(east.route.slice(0,-1),'#007b69',7)
+line(east.route.slice(-2),'#007b69',6,'none','4 7')
+const slider=document.querySelector('input')
+slider.max=Math.round(path.getTotalLength())
+slider.oninput=()=>{
+  const {x,y}=path.getPointAtLength(+slider.value)
+  document.querySelector('#pin').setAttribute('transform','translate('+x+' '+y+')')
+  document.querySelector('output').value=slider.value+' / '+slider.max+' 米'
+}
+slider.oninput()
+</script>
+</html>
