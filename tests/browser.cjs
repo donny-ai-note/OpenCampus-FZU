@@ -47,6 +47,24 @@ async function run(){
     await page.waitForSelector('#progress')
     assert.equal(await page.inputValue('#progress'),'238')
     await shot('map')
+    await page.locator('.detours a').first().click()
+    await ready()
+    assert.equal(await page.textContent('#location'),'湖畔步道')
+    assert.equal(await page.textContent('#time span'),'黄昏')
+    await shot('lake')
+    for(const [id,name] of [['bridge','石桥'],['library','图书馆'],['music','音乐厅']]){
+      await page.click('#explore')
+      await page.click('[data-view="'+id+'"]')
+      assert.equal(await page.textContent('#location'),name)
+      assert.equal(await page.getAttribute('#explore','aria-expanded'),'false')
+      assert.equal(await page.getAttribute('body','data-mode'),'free')
+      if(id==='library')await page.click('#time')
+      await shot(id)
+    }
+    await page.click('#time')
+    await page.click('#play')
+    await page.click('#map')
+    await page.waitForSelector('#progress')
     await page.locator('nav button').last().click()
     await page.click('.action')
     await ready()
@@ -93,6 +111,9 @@ async function run(){
       await page.click('#next')
       assert.equal(await page.inputValue('#position'),'238')
       if(width===390)await shot('mobile')
+      await page.click('#explore')
+      await page.click('[data-view="library"]')
+      assert.equal(await page.textContent('#location'),'图书馆')
     }
     // Exercise the browser's touch -> pointer dispatch, with two simultaneous
     // contacts and a different release order from the original press order.

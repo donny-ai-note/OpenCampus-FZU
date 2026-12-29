@@ -16,25 +16,31 @@ input{width:100%;accent-color:#136a54;cursor:pointer}output{font-weight:700}
 nav{margin:12px 0}button{border:none;cursor:pointer;flex:1;padding:9px 0;border-radius:24px;background:#e1ebd9;font:inherit;color:inherit}
 button:hover,button[aria-current=true]{background:#ffdb84}footer{font-size:12px;margin-top:17px}
 .action{background:#10483f;padding:12px 17px;border-radius:30px;color:#fffbe9;text-decoration:none;font-weight:bold;font-size:14px}
+.detours{display:flex;gap:7px;flex-wrap:wrap}
+.detours a{color:#17564c;text-underline-offset:4px;font-weight:600;flex:1;text-align:center;padding:5px 0 9px}
+@media(max-width:470px){.detours{font-size:13px}footer{flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <main>
 <small>OPEN CAMPUS　/　旗山 01</small>
 <h1>东门 → 东区教学楼</h1>
-<svg viewBox="240 -477 626 410" aria-label="东门沿北环路至东区教学楼的路线">
+<svg viewBox="170 -465 705 562" aria-label="东门沿北环路至东区教学楼的路线">
 <g id="base"></g>
 <g fill="#173931" font-size="21" font-weight="bold" stroke="#f4f7db" stroke-width="5" paint-order="stroke">
 <text x="739" y="-211">东门</text><text x="308" y="-302">东区教学楼</text>
-<text x="529" y="-168">北环路</text><text x="636" y="-111">林荫道</text>
+<text x="561" y="-221">北环路</text><text x="679" y="-69">林荫道</text>
+<text x="257" y="6">图书馆</text><text x="418" y="-22">石桥</text>
+<text x="421" y="-153">音乐厅</text><text x="524" y="-18">湖畔步道</text>
 <text x="786" y="-423">↑ 北</text>
-<path d="M727 -111h100" stroke="#173931" stroke-width="3"/><text x="747" y="-82">100 m</text>
+<path d="M727 28h100" stroke="#173931" stroke-width="3"/><text x="747" y="61">100 m</text>
 </g>
 <g id="markers"></g>
 <circle id="pin" r="10" fill="#f39732" stroke="white" stroke-width="4"/>
 </svg>
 <nav aria-label="跳到站点"></nav>
-<div class="row"><span>末段虚线为估算路径，仅供漫游。</span><output for="progress"></output></div>
+<div class="detours" aria-label="从地标进入自由漫游"></div>
+<div class="row"><span>虚线末段、湖岸和支路为示意。</span><output for="progress"></output></div>
 <input id="progress" type="range" min="0" value="0" aria-label="预览路线">
 <footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a class="action" href="walk.html">从这里进入漫游</a></footer>
 </main>
@@ -53,7 +59,32 @@ function line(points,stroke,width,fill='none',dash='none'){
   base.append(p)
   return p
 }
-east.roads.forEach(r=>line(r.points,'#fffdf1',11))
+for(const r of east.roads)if(![837820378,837821911].includes(r.id))line(r.points,'#fffdf1',11)
+line(lakeEdge.map(([r,f])=>avenue(f,r)),'#83bebd',2,'#97d2cf')
+line([avenue(155,-17),avenue(345,-17),avenue(345,0)],'#f3e4bd',5)
+line([avenue(308,115),avenue(354,174)],'#fff9e3',5)
+line([avenue(292,81),avenue(294,39)],'#fff9e3',5)
+for(let f=54;f<335;f+=13){
+  for(const s of [-1,1]){
+    const p=avenue(f,17*s)
+    if(s<0&&f>144)continue
+    line([p,[p[0]+.1,p[1]]],'#68a277',6)
+  }
+}
+line([avenue(24),avenue(348)],'#fff9da',27)
+line([avenue(34),avenue(336)],'#99bf73',11)
+line([avenue(348),avenue(412)],'#c2a576',16)
+line([avenue(348),avenue(412)],'#fff8dd',11)
+line([avenue(410),avenue(465)],'#fff6df',42)
+line([avenue(198,54),avenue(271,110),avenue(321,99)],'#fff9e3',6)
+const hall=avenue(322,99)
+line([[-30,0],[30,0],[30,34],[-30,34],[-30,0]].map(([x,z])=>offset(hall,axis+.21,x,z)),'#899e97',2,'#b2bfaf')
+for(const view of walks){
+  const link=document.createElement('a')
+  link.textContent=view.name+' ↗'
+  link.href='walk.html?view='+view.id+(query.has('sunset')?'&sunset=1':'')
+  document.querySelector('.detours').append(link)
+}
 east.buildings.forEach(b=>line(b.points,'#98a79c',1.5,b.id===938330347?'#d7996a':'#b6c7b8'))
 line(east.route.slice(0,-1),'#1c7769',7)
 line(east.route.slice(-2),'#1c7769',6,'none','3 7')
