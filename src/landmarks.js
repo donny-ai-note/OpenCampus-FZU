@@ -278,21 +278,47 @@ function campusDetails(T,scene,route,parts) {
   guide(avenue(21,16.4),axis,[['北环路',1],['图书馆',-1]])
   guide(route.side(135,5.86),route.bearing(135),[['教学楼',1],['图书馆',-1]])
   guide(route.side(373,5.94),route.bearing(373),[['教学楼',1],['东门',-1]])
+  guide(route.side(246,-5.95),route.bearing(246),[['音乐厅',-1],['教学楼',1]])
+  guide(avenue(346,7.6),axis,[['图书馆',-1],['音乐厅',1]])
+  // A roofed campus directory seen from either end of the promenade.
+  for(const [m,s] of [[102,1],[277,-1]]){
+    const p=route.side(m,s*10.52),a=route.bearing(m)-s*Math.PI/2
+    const board=facade(p,a)
+    ground.box(p,a,5.32,.51)
+    for(const x of [-2.55,2.55]){
+      board(x,1.52,0,.195,3.04,.195,steel)
+      board(x,.296,0,.41,.59,.41,tan)
+    }
+    board(0,2.91,0,5.85,.18,1.67,roof)
+    board(0,2.78,0,5.58,.13,1.38,tan)
+    board(0,1.72,0,4.92,1.89,.19,teal)
+    board(0,1.57,-.12,4.62,1.31,.085,pale)
+    write('旗山校区',offset(p,a,0,-.12),2.437,a,.32,1.42,false)
+    board(-.9,1.58,-.17,2.56,1.11,.051,0x9db98c)
+    board(-1.12,1.54,-.218,1.52,.41,.04,0x57a4ac)
+    for(let j=0;j<4;j++)board(-1.78+.6*j,1.71,-.233,.098,.794,.04,cream,-.351)
+    board(-.93,1.52,-.268,2.33,.077,.026,cream)
+    board(-1.904,1.516,-.31,.147,.16,.05,brick)
+    for(let i=0;i<5;i++){
+      board(.63,1.98-i*.203,-.181,.102,.108,.071,i%2?teal:brick)
+      board(1.37,1.98-i*.203,-.183,1.15-(i%3)*.13,.056,.036,roof)
+    }
+  }
   // A paved, railed lakeside path with a shaded viewing pavilion.
-  axisWall(-16.42,.075,258,5.07,.146,218,0xccb796)
-  axisWall(-18.86,.21,258,.284,.286,218,0xeee0c2)
-  for(let i=0;i<54;i++){
+  axisWall(-16.42,.075,246,5.07,.146,194,0xccb796)
+  axisWall(-18.86,.21,246,.284,.286,194,0xeee0c2)
+  for(let i=0;i<48;i++){
     const f=151+4*i
     axisWall(-18.65,.726,f,.14,1.22,.16,steel)
     for(const y of [.51,1.19])axisWall(-18.65,y,f+2,.079,.074,4.07,y>1?tan:steel)
-    if(i%6===0){
+    if(i%6===0&&Math.abs(f-185)>8){
       bench(avenue(f,-14.1),axis+Math.PI/2)
-      lamp(avenue(f+3,-15.05),axis+Math.PI/2)
+      if(f<288)lamp(avenue(f+3,-15.05),axis+Math.PI/2)
     }
   }
   for(let i=0;i<30;i++){
-    const f=157+i*6.9
-    tree(avenue(f,-133),1.8+random()*.73,i%4===2)
+    const f=166+i*5.84
+    tree(avenue(f,-146),1.8+random()*.73,i%4===2)
     const q=avenue(f,-20.1-random()*8)
     for(let k=0;k<6;k++){
       const leaf=offset(q,axis,random()*2.81,random()*2.14)

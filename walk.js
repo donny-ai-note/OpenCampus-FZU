@@ -91,9 +91,30 @@ function boot(){
   slider.max=total
   if(matchMedia('(pointer:fine) and (min-width:686px)').matches)$('#help').textContent='WASD 移动 · 拖动或 Q / E 转向 · Shift 快走'
   slider.oninput=()=>tour.skip(+slider.value)
-  tour.skip(Number(query.get('m')))
+  if(!tour.visit(query.get('view')))tour.skip(Number(query.get('m')))
   if(query.has('sunset'))tour.light(true)
   if(query.has('photo'))$('#interface').hidden=true
+  const explore=$('#explore'), places=$('#places')
+  function expand(open){
+    places.hidden=!open
+    explore.setAttribute('aria-expanded',String(open))
+  }
+  for(const view of walks){
+    const button=document.createElement('button')
+    button.textContent=view.name
+    button.dataset.view=view.id
+    button.onclick=()=>{
+      resetInput()
+      tour.visit(view.id)
+      expand(false)
+      explore.focus({preventScroll:true})
+    }
+    places.append(button)
+  }
+  explore.onclick=()=>expand(places.hidden)
+  document.addEventListener('pointerdown',e=>{
+    if(!places.contains(e.target)&&!explore.contains(e.target))expand(false)
+  })
   $('#play').onclick=()=>tour.toggle()
   $('#center').onclick=()=>tour.center()
   $('#reverse').onclick=()=>tour.reverse()
@@ -119,7 +140,10 @@ function boot(){
     }
     if(e.repeat)return
     if(e.code==='Space'&&e.target===document.body){e.preventDefault();tour.toggle()}
-    if(e.code==='Escape')tour.center()
+    if(e.code==='Escape'){
+      if(places.hidden)tour.center()
+      else {expand(false);explore.focus()}
+    }
   }
   window.onkeyup=e=>{if(keys.delete(e.code))controls()}
   const stick=$('#stick'),thumb=$('#thumb')

@@ -108,3 +108,18 @@ body[data-mode=free] #heading{color:#6b4507;background:#ffdf8b}
  #stick span{font-size:11px}
 }
 @media(max-height:520px){#stick{width:88px;bottom:68px;left:14px}#stick span{font-size:11px}}
+
+#explore{background:#ffe3a1;color:#594019}
+#places{position:absolute;right:0;top:calc(100% + 9px);pointer-events:auto;
+  padding:7px;background:var(--paper);box-shadow:var(--shadow);border-radius:18px}
+#places:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(99px,1fr));gap:5px}
+#places button{border-radius:13px;padding:12px 14px;background:#e0eddd;font-weight:600}
+#places button:hover,#places button:focus-visible{background:#ffda89}
+@media(max-width:380px){
+ nav>*{width:34px}
+ .brand svg{display:none}
+ .brand{padding:7px 9px}
+ h1{font-size:13px}
+}
+@media(max-width:330px){nav>*{width:32px}header{left:6px;right:6px}}
+@media(max-height:520px) and (max-width:685px){nav>*{padding:0}}

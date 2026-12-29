@@ -46,8 +46,11 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,quality=fal
   function locationName(p) {
     const [right,front]=localPoint(p,[806,-167],axis)
     if(front<34)return '东门广场'
-    if(right<-16&&front>130&&front<382)return '湖畔步道'
-    if(right<20)return front>405?'钟楼前':'中央花园'
+    if(front>402&&right<56)return '图书馆'
+    if(front>=341&&front<=407&&Math.abs(right)<12)return '石桥'
+    if(right< -12&&front>130&&front<382)return '湖畔步道'
+    if(front>=259&&front<375&&right>=66&&right<148)return '音乐厅'
+    if(right<20)return '中央花园'
     if(right>225&&front>230)return '教学楼前'
     if(front<165&&right<51)return '林荫道'
     return '北环路沿线'
@@ -133,6 +136,7 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,quality=fal
     camera.updateProjectionMatrix()
     pose(foot?foot.progress+walked:distance)
     sky.frame(camera,evening,shadows)
+    ground.lake.frame(renderer,camera,evening)
     renderer.render(scene,camera)
     report()
     pending=Math.max(0,pending-1)
@@ -143,6 +147,19 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,quality=fal
     foot=null
     yaw=pitch=last=forward=side=spin=walked=0
     notify()
+  }
+  function visit(id){
+    const view=walks.find(v=>v.id===id)
+    if(!view)return false
+    const position=avenue(view.at[1],view.at[0])
+    const heading=angleTo(position,avenue(view.target[1],view.target[0]))
+    skip(route.nearest(position))
+    startWalking()
+    Object.assign(foot,{position,yaw:heading,place:locationName(position)})
+    pitch=view.pitch
+    elapsed=1
+    notify()
+    return true
   }
   function pause(){
     forward=side=spin=last=0
@@ -173,7 +190,7 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,quality=fal
   draw(0)
   renderer.setAnimationLoop(draw)
   return {
-    skip,pause,toggle,show,light,
+    skip,visit,pause,toggle,show,light,
     resize(w,h){
       renderer.setSize(w,h,false)
       camera.aspect=w/h
@@ -210,6 +227,7 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,quality=fal
       renderer.setAnimationLoop(null)
       disposeRoot(scene)
       graniteMap?.dispose()
+      ground.lake.dispose()
       if(shadows)sky.sun.shadow.dispose()
       renderer.dispose()
     },

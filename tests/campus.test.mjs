@@ -8,7 +8,7 @@ const env=vm.createContext({console,TextDecoder,TextEncoder,URL})
 vm.runInContext('globalThis.self=globalThis',env)
 for(const name of ['vendor/three.min.js','vendor/gltf-loader.min.js','models/east-gate.js',
   'models/inscriptions.js','data/east.js','src/route.js','src/navigation.js','src/sky.js',
-  'src/landmarks.js','src/scenery.js','src/walkers.js','src/tour.js']){
+  'src/landmarks.js','models/library.js','src/garden.js','src/scenery.js','src/walkers.js','src/tour.js']){
   vm.runInContext(read(name),env,{filename:name})
 }
 const {T,east,route,model,createCampus,sights}=vm.runInContext(
@@ -249,4 +249,58 @@ test('each finger retains its role, including release order and cancellation',()
   const stopped=sample(s,.8)
   assert.ok(Math.hypot(idle[0]-stopped[0],idle[1]-stopped[1])<1e-6)
   w.dispose()
+})
+
+test('all four garden views enter the same collision map and return to the nearest route point',()=>{
+  const state=start()
+  const views=vm.runInContext('walks',env)
+  const ground=env.scenery(T,new T.Scene(),east,route,false)
+  assert.equal(state.tour.visit('missing'),false)
+  for(const v of views){
+    assert.ok(state.tour.visit(v.id))
+    const spawn=sample(state,.2)
+    const expected=avenue(v.at[1],v.at[0])
+    assert.ok(Math.hypot(spawn[0]-expected[0],spawn[1]-expected[1])<.001,v.id)
+    const forward=ground.step(spawn,state.camera.rotation.y,0,1.6)
+    assert.ok(Math.hypot(forward[0]-spawn[0],forward[1]-spawn[1])>1.58,v.id)
+    state.tour.toggle()
+    const pos=sample(state,.1)
+    const nearest=route.view(route.nearest(expected),1).position
+    assert.ok(Math.hypot(pos[0]-nearest[0],pos[1]-nearest[1])<.01,v.id)
+  }
+  state.tour.dispose()
+})
+
+test('the lakeside path connects to a raised bridge with solid rails and an accessible plaza',()=>{
+  const ground=env.scenery(T,new T.Scene(),east,route,false)
+  const local=p=>localPoint(p,avenue(0),axis)
+  const turn=ground.step(avenue(319,-17.55),axis,0,26)
+  assert.ok(local(turn)[1]>344.9)
+  const approach=ground.step(turn,axis,17.55,0)
+  assert.ok(Math.abs(local(approach)[0])<.01)
+  const middle=ground.step(approach,axis,0,35.5)
+  assert.ok(ground.height(middle)>2.6)
+  for(const s of [-1,1]){
+    const rail=ground.step(middle,axis,s*30,0)
+    const dx=local(rail)[0]*s
+    assert.ok(dx>5.6 && dx<6,'bridge rail at '+dx)
+  }
+  const plaza=ground.step(middle,axis,0,44)
+  assert.ok(local(plaza)[1]>424 && ground.height(plaza)<.2)
+  const stop=local(ground.step(plaza,axis,0,60))[1]
+  assert.ok(stop>462 && stop<464,'tower at '+stop)
+  for(let i=351;i<410;i+=.2){
+    assert.ok(Math.abs(ground.height(avenue(i))-ground.height(avenue(i+.2)))<.04)
+  }
+})
+
+test('library facade data contains finite, renderable blocks from the Blender export',()=>{
+  const {palette,blocks}=vm.runInContext('libraryModel',env)
+  assert.ok(blocks.length>500)
+  for(const block of blocks){
+    assert.ok([7,9].includes(block.length))
+    assert.ok(block.every(Number.isInteger))
+    assert.ok(block.slice(3,6).every(n=>n>0))
+    assert.ok(Number.isInteger(palette[block[6]]))
+  }
 })

@@ -53,9 +53,12 @@ function scenery(T,scene,east,route,shadows) {
     box(between(a,b,.5),top-.045,width,.09,len+overlap,color,angleTo(a,b))
   }
   for(const r of east.roads){
+    // The axial paving below already covers these two paths. Drawing
+    // them to their raw endpoints would put pavement across the inlet.
+    if(r.id===837820378||r.id===837821911)continue
     for(let i=1;i<r.points.length;i++){
       const a=r.points[i-1], b=r.points[i]
-      const walk=[837820378,837821911,269466813,269466999].includes(r.id)
+      const walk=[269466813,269466999].includes(r.id)
       lane(a,b,walk?5:15.5,pavement,.038,1.9)
       if(!walk)lane(a,b,10,asphalt,.062,1)
     }
@@ -146,31 +149,33 @@ function scenery(T,scene,east,route,shadows) {
     for(const s of [-1,1]){
       tree(route.side(m,s*7.13),.88+random()*.24)
       tree(route.side(m+3.1,s*13.2),.87+random()*.4,j%5===3)
-      box(route.side(m,8.38*s),.36,1.23,.66,8.44,0x53843e,yaw)
-      ground.box(route.side(m,8.38*s),yaw,1.24,8.46)
-      for(let i=0;i<4;i++)shrub(route.side(m-3+i*2,s*8.37),.85,j%5===1)
+      const opening=(s===1&&Math.abs(m-102)<5)||(s===-1&&[194,277,340].some(x=>Math.abs(m-x)<5))
+      if(opening){
+        box(route.side(m,s*9),.016,4.4,.081,7.1,pavement,yaw)
+      }else{
+        box(route.side(m,8.38*s),.36,1.23,.66,8.44,0x53843e,yaw)
+        ground.box(route.side(m,8.38*s),yaw,1.24,8.46)
+        for(let i=0;i<4;i++)shrub(route.side(m-3+i*2,s*8.37),.85,j%5===1)
+      }
       if(j%3===0)lamp(route.side(m+3.6,5.66*s),yaw,s)
       if(j%4===1)bench(route.side(m+3.7,s*6.9),yaw+s*Math.PI/2)
     }
   }
   // The main east-west promenade, bands of planting, trees and water.
   const axial=facade(avenue(0),axis)
-  axial(0,.005,244,37,.108,454,pavement)
-  for(let f=38;f<470;f+=24){
+  axial(0,.005,185,37,.108,336,pavement)
+  for(let f=38;f<=326;f+=24){
     ground.box(avenue(f),axis,14,21.5)
     axial(0,.197,f,14,.3,21.5,0xf8ecd3)
     for(let j=0;j<3;j++)axial(0,.405,f-6.95+j*6.95,13.46,.29,6.85,
       [0x90bc2e,0xa84648,0xf2b638][(j+Math.floor(f/24))%3])
     for(const s of [-1,1]){
       axial(s*10,.091,f,2,.09,23.1,0xb9ce77)
-      tree(avenue(f,s*15),.82+random()*.18)
-      tree(avenue(f+12,s*15),.84+random()*.19)
-      if(s<0 || f>170)tree(avenue(f+8,s*32),1.28)
+      if(s>0||f<135)tree(avenue(f,s*15),.82+random()*.18)
+      if(s>0||f<135)tree(avenue(f+12,s*15),.84+random()*.19)
+      if(s>0 && f>170)tree(avenue(f+8,s*32),1.28)
     }
   }
-  axial(-73,.03,258,108,.09,215,0x61b5b5)
-  ground.box(avenue(258,-73),axis,108,215)
-  for(let j=0;j<88;j++)axial(-25-random()*95,.086,156+random()*201,.15,.02,2+random()*9,0xa1ddd1)
   for(let i=0;i<64;i++){
     const a=i*.33
     tree([527+Math.cos(a)*365,-140+Math.sin(a)*315],1.1+random()*.65)
@@ -216,36 +221,11 @@ function scenery(T,scene,east,route,shadows) {
     for(let j=0;j<3;j++)shape(rock,avenue(13.1+random()*.31,i*.49+random()*.32),.56+random()*.23,.19,.16,.21,pick([0xffc731,0xffed94,0xff8160]))
   }
 
-  // Keep the library footprint, with a paired colonnade and a clock tower
-  // on its eastern face. Their proportions are an artistic interpretation.
-  for(const s of [-1,1]){
-    const wing=facade(avenue(478,s*47),axis+s*.245)
-    ground.box(avenue(478,s*47),axis+s*.245,70,5)
-    wing(0,20,10,70,40,19,limestone)
-    wing(0,20,.2,58,35,1,ink)
-    for(let i=-7;i<=7;i++)wing(i*3.82,20,-.7,1.08,37,2,ivory)
-    for(let i=1;i<7;i++)wing(0,i*5.55,-.49,60,.5,1,limestone)
-    wing(0,40.5,8,73,1.12,22,ink)
-    for(const i of [-1,1])wing(i*31,20,.1,6,40,5,limestone)
-  }
-  axial(0,31,485,36,6,7,ink)
-  axial(0,15,485,39,7,8,glass)
-  const tower=facade(avenue(472,55),axis)
-  tower(0,33,0,15,66,15,limestone)
-  tower(0,66.3,0,15.71,.66,15.7,ink)
-  for(const i of [-1,1])tower(i*5.82,22,-7.55,.81,37,.36,ink)
-  for(let j=0;j<12;j++){
-    const a=j*Math.PI/6
-    tower(4*Math.cos(a),59+4*Math.sin(a),-7.68,1.28,.52,.29,ink,a)
-  }
-  tower(0,60.2,-7.81,.6,2.95,.34,ink)
-  tower(1.29,59,-7.81,2.86,.6,.34,ink)
-
   for(const {points,id} of east.buildings) {
     for(let i=1;i<points.length;i++)ground.wall(points[i-1],points[i],1.1)
     const detailed=id===938330347
     const high=id===938330355
-    const h=high?28:id===938330346?10:id===938330356?29:20
+    const h=high?28:id===938330346?10:id===938330356?24:20
     const outline=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)))
     const geometry=new T.ExtrudeGeometry(outline,{depth:h,bevelEnabled:false})
     geometry.rotateX(-Math.PI/2)
@@ -361,6 +341,7 @@ function scenery(T,scene,east,route,shadows) {
     }
   }
   campusDetails(T,scene,route,{facade,post,round,tree,shrub,lamp,bench,ground,random,tyre})
+  ground.lake=campusGarden(T,scene,ground,{box,facade,post,round,tree,shrub,lamp,bench,lane,shape,rock,random},!!shadows)
   for(const {geo,items} of groups.values()) {
     const mesh=new T.InstancedMesh(geo,surface,items.length)
     items.forEach(([mat,tint],i)=>{

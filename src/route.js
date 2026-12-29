@@ -6,6 +6,28 @@ const sights = [
   { meter: 455, name: '教学楼' },
 ]
 
+
+// These are views into the same open world. They are not extra legs of the
+// measured route. All park geometry below is in [right, forward] metres.
+const walks = [
+  {id:'lake', name:'湖畔步道', at:[-17.55,319], target:[-39,408], pitch:.008},
+  {id:'bridge', name:'石桥', at:[-.7,343], target:[0,470], pitch:.125},
+  {id:'library', name:'图书馆', at:[-1,403], target:[1,472], pitch:.226},
+  {id:'music', name:'音乐厅', at:[110.5,270], target:[98,330], pitch:.18},
+]
+const lakeEdge = [
+  [-19,151],[-19,344],[-16,354],[-11,361],[11,361],[27,355],
+  [41,338],[48,313],[55,305],[64,312],[64,336],[58,362],[42,387],
+  [23,395],[11,400],[-11,400],[-38,405],[-60,420],[-85,426],[-112,414],
+  [-131,396],[-139,363],[-127,319],[-132,280],[-119,230],[-106,206],
+  [-89,171],[-63,157],[-34,148],
+]
+const bridgeStart=354,bridgeEnd=407,bridgeHalf=6.4
+function bridgeLevel(front){
+  const t=clamp((front-bridgeStart)/(bridgeEnd-bridgeStart),0,1)
+  return .146+2.49*Math.sin(Math.PI*t)**2
+}
+
 function offset([x,z], yaw, right, front) {
   return [x + right*Math.cos(yaw) - front*Math.sin(yaw),
           z - right*Math.sin(yaw) - front*Math.cos(yaw)]

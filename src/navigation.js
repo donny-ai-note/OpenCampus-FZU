@@ -28,7 +28,7 @@ function campusGround() {
   function resolve(p){
     // The bounds include the plaza, axial gardens, lake shore and teaching area.
     const [right,front]=localPoint(p,[806,-167],axis)
-    const f=clamp(front,-11.1,462)
+    const f=clamp(front,-11.1,Math.abs(right)<44?470:462)
     const bound=avenue(f,clamp(right,-46,clamp(58+(f-102)*1.23,58,291)))
     p[0]=bound[0];p[1]=bound[1]
     const obstacles=cells.get(key(cell(p[0]),cell(p[1])))
@@ -70,6 +70,10 @@ function campusGround() {
     if(Math.abs(x)<7.45&&z>-7.65&&z<0){
       return .09+.56*clamp((z+7.65)/2.7,0,1)
     }
+    const [right,front]=localPoint(p,avenue(0),axis)
+    if(Math.abs(right)<=bridgeHalf && front>=bridgeStart && front<=bridgeEnd)return bridgeLevel(front)
+    if(front>343 && Math.abs(right)<44)return .146
+    if(front>=149 && front<344 && right< -13)return .148
     return .08
   }
   return {box,disk,wall,step,height}
