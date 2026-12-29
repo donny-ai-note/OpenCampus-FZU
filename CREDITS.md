@@ -1,23 +1,17 @@
 # 素材记录
 
-初始测试场景由代码生成，无外部模型、地图、照片或贴图。
-渲染依赖 [Three.js 0.160.1](https://www.npmjs.com/package/three/v/0.160.1)，采用 MIT 许可，保留原文件及 [许可全文](vendor/LICENSE)。
+## 场景与模型
 
-## OpenCampus-FZU 候选来源（尚未导入）
+- [校名石](models/east-gate.blend)由本项目在 Blender 中独立生成。石体、景墙、教学楼立面、植物、行人和天空等原创造型及代码随项目采用 [MIT 许可](LICENSE)。地图衍生数据和字体保留各自的许可。
+- 金色「福州大学」四字、[校训](https://www.fzu.edu.cn/info/1044/1004.htm)和场景路牌使用 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 的字形转成网格。Copyright 2018 The Ma Shan Zheng Project Authors，附 [SIL Open Font License 1.1](models/OFL.txt)。仓库未附字体文件。题字为场景示意，未使用校徽或校方题字原图。
+- 东门外观及轴线构图参考[福州大学基建管理处](https://hjz.fzu.edu.cn/)与 [Fuzhou University 介绍页](https://leverageedu.com/universities/fuzhou-university/)的校园照片。照片未嵌入项目。文档配图和兴趣卡场景图均为本项目渲染截图。
 
-线索来自 [FZU-Campus-3D 素材清单](https://github.com/LYFshota/FZU-Campus-3D/blob/main/CREDITS.md)。从各发布方独立取数，不提取该项目的网格、纹理或加工数据。
+## 地图
 
-| 来源 | 适用范围 | 发布前检查 |
-| --- | --- | --- |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | 首选道路、水体、建筑轮廓。先检查旗山校区覆盖率和楼层字段 | 展示 © OpenStreetMap contributors 和许可链接。单独管理数据库，公开使用衍生数据库时核对 ODbL 共享要求 |
-| [Poly Haven](https://polyhaven.com/license) | 植被、天空、材质 | CC0 资产，记录单项链接，排除网站预览图 |
-| [Mint](https://mint.gg/free-3d-models/student-with-backpack) | 背包学生角色 | 此模型为 CC0，另测骨骼和动作适配 |
-| [WorldCover 2021](https://esa-worldcover.org/en/data-access) | 校外绿地、水体分区 | CC BY 4.0，保留官方署名并标注处理方式 |
-| [GHS-BUILT-H](https://human-settlement.emergency.copernicus.eu/ghs_buH2023.php) | 100 米网格，仅估算远景街区高度 | 下载时核实版本、引用及许可，不能据此推定单栋楼高 |
-| [Copernicus DEM](https://registry.opendata.aws/copernicus-dem/) | GLO-30 远山轮廓，含建筑和植被的表面高程 | 保留对应产品许可、来源及修改声明 |
+[东门片区道路与建筑](data/README.md) © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。位置辨认参考[校方公开资料第 14 页](https://jxxy.fzu.edu.cn/__local/6/6C/B9/41D690FF1C990ADDCD3600974F4_09D727DF_DFD1F.pdf#page=14)。
 
-实际导入时记录下载日期、版本、修改步骤、文件路径和发布署名。实拍、航拍、校区总图需单独核实来源和使用范围。
+[FZU-Campus-3D 素材清单](https://github.com/LYFshota/FZU-Campus-3D/blob/main/CREDITS.md)提供了查找公开数据的线索。本仓库从上游独立提取道路与建筑数据，没有使用该项目的网格、代码、照片或加工数据。
 
-## 已导入的数据
+## 运行依赖
 
-[东门片区道路与建筑](data/README.md) © OpenStreetMap contributors，ODbL 1.0，独立于代码许可。
+- [Three.js 0.160.1](https://www.npmjs.com/package/three/v/0.160.1) 及同版本的 GLTFLoader 采用 [MIT 许可](vendor/LICENSE)。加载器使用 [esbuild 打包脚本](tools/bundle-loader.cjs) 复用网页中的 Three.js 实例。
