@@ -7,7 +7,7 @@ import bpy
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 font = bpy.data.fonts.load(str(Path(sys.argv[sys.argv.index("--")+1]).resolve()))
-labels = "明德至诚博学远志东区教学楼北环路门旗山校图书馆福州大学"
+labels = "明德至诚博学远志东区教学楼北环路门旗山校图书馆福州大学音乐厅湖畔"
 result = {}
 for letter in dict.fromkeys(labels):
     curve = bpy.data.curves.new("Letter", "FONT")
