@@ -34,6 +34,16 @@ blender --background --factory-startup --python-exit-code 1 --python tools/make_
 node tools/embed-gate.mjs
 ```
 
+## 图书馆与湖畔
+
+[图书馆脚本](tools/make_library.py)读取 `data/east.js` 的建筑 938330356，分别输出可编辑的 [Blender 文件](models/library.blend) 和网页使用的[实例数据](models/library.js)。脚本以入口中轴线 470 米处为原点，X 向右，Y 沿中轴线向前，Z 向上。数据中的长度用厘米，角度用百分之一度。修改脚本后运行下面的命令会覆盖两个输出。直接编辑 Blender 文件不会自动更新网页。
+
+```sh
+blender --background --factory-startup --python-exit-code 1 --python tools/make_library.py
+```
+
+[地标起点、岸线与桥面高度](src/route.js)由三维场景、碰撞与路线图共用。修改[湖畔场景](src/garden.js)后，请从岸边连续走过石桥，并检查 `?lite=1` 模式。默认 WebGL 2 模式只在湖面附近且可能入镜时渲染倒影。简化模式不分配倒影渲染目标。
+
 网页已内置渲染依赖。需要重新打包 GLTFLoader 时，向脚本传入本地解包的 Three.js 0.160.1 和 esbuild 0.25.12 目录。
 
 ```sh
