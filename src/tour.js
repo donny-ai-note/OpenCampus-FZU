@@ -1,0 +1,217 @@
+// Host applications supply the scoped Three.js runtime, the renderer, and
+// a model loader. No DOM globals, networking or platform APIs are used here.
+function createCampus(T,east,renderer,{width,height,loadModel,update,quality=false}) {
+  const scene=new T.Scene()
+  const camera=new T.PerspectiveCamera(60,width/height,.14,1080)
+  const route=campusRoute(east.route)
+  const sky=campusSky(T,scene)
+  const shadows=quality && renderer.shadowMap
+  if(shadows){
+    shadows.enabled=true
+    shadows.autoUpdate=false
+    shadows.type=T.PCFSoftShadowMap
+    sky.sun.castShadow=true
+    const shadow=sky.sun.shadow
+    shadow.mapSize.set(2048,2048)
+    Object.assign(shadow.camera,{left:-56,right:56,top:56,bottom:-56,near:1,far:255})
+    shadow.camera.updateProjectionMatrix()
+    shadow.normalBias=.065
+    shadow.bias=-.00027
+  }
+  const ground=scenery(T,scene,east,route,shadows)
+  let graniteMap
+  const pose=walkers(T,scene,route,shadows)
+  let distance=0, yaw=0, pitch=0, running=false, closed=false, visible=true
+  let last=0,previous='',pending=0,status='loading',evening=false
+  let foot=null,forward=0,side=0,spin=0,speed=4.6
+  let walked=0,gait=0,elapsed=0
+  // Let the host canvas present a complete frame after jumps, model loads
+  // and lighting changes, then stop issuing draw calls while stationary.
+  function invalidate(){pending=3}
+  const total=route.total
+  function report(){
+    const m=distance>=total?Math.round(total):Math.floor(distance)
+    const bearing=foot?foot.yaw:route.view(distance,camera.aspect).yaw
+    const direction=['北','东北','东','东南','南','西南','西','西北'][
+      ((Math.round(-(bearing+yaw)*4/Math.PI)%8)+8)%8]
+    const label=foot?foot.place:''
+    const fields=[m,running,status,evening,!!foot,Math.floor(walked),direction,label]
+    const key=fields.join('/')
+    if(previous!==key){previous=key;update(...fields)}
+  }
+  function notify(){
+    report()
+    invalidate()
+  }
+  function locationName(p) {
+    const [right,front]=localPoint(p,[806,-167],axis)
+    if(front<34)return '东门广场'
+    if(right<-16&&front>130&&front<382)return '湖畔步道'
+    if(right<20)return front>405?'钟楼前':'中央花园'
+    if(right>225&&front>230)return '教学楼前'
+    if(front<165&&right<51)return '林荫道'
+    return '北环路沿线'
+  }
+  function startWalking(){
+    if(foot)return
+    const shot=route.view(distance,camera.aspect)
+    foot={...shot,progress:distance,place:locationName(shot.position)}
+    elapsed=walked=gait=0
+    running=false
+    last=0
+  }
+  function walk(dt){
+    elapsed+=dt
+    const from=foot.position
+    const next=ground.step(from,foot.yaw+yaw,side*speed*dt,forward*speed*dt)
+    const travel=Math.hypot(next[0]-from[0],next[1]-from[1])
+    walked+=travel
+    gait+=travel*.86
+    foot.position=next
+    foot.place=locationName(next)
+    if(travel>.00001)distance=route.nearest(next)
+    const blend=smooth(0,.42,elapsed)
+    if(blend<1)invalidate()
+    const height=1.65+ground.height(next)+.025*Math.sin(gait*2*Math.PI)
+    const fov=clamp(86-(camera.aspect-.48)*16,59,85)
+    return {
+      position:next,yaw:foot.yaw,pitch:mix(foot.pitch,0,blend),
+      height:mix(foot.height,height,blend),fov:mix(foot.fov,fov,blend),
+    }
+  }
+  function disposeRoot(root){
+    const geometries=new Set()
+    const materials=new Set()
+    root.traverse(o=>{
+      if(o.isInstancedMesh)o.dispose()
+      if(o.geometry)geometries.add(o.geometry)
+      if(o.material)for(const m of [].concat(o.material))materials.add(m)
+    })
+    geometries.forEach(g=>g.dispose())
+    materials.forEach(m=>m.dispose())
+  }
+  async function loadGate(){
+    status='loading'
+    notify()
+    try{
+      const gate=await loadModel()
+      if(closed){disposeRoot(gate);return}
+      const [x,z]=avenue(16)
+      gate.position.set(x,.42,z)
+      gate.rotation.y=axis
+      graniteMap=dressGranite(T,gate)
+      gate.traverse(o=>{
+        if(o.isMesh)o.castShadow=true
+        if(o.material?.name==='Warm gold'){
+          o.material.emissive.set(0xe6950e)
+          o.material.emissiveIntensity=.32
+        }
+      })
+      scene.add(gate)
+      if(shadows)shadows.needsUpdate=true
+      status='ok'
+    }catch{
+      if(closed)return
+      status='error'
+    }
+    notify()
+  }
+  function draw(time){
+    if(!visible||closed)return
+    if(!running&&!forward&&!side&&!spin&&!pending){last=0;return}
+    const dt=last?clamp((time-last)/1000,0,.15):0
+    last=time
+    if(running){
+      distance=Math.min(distance+dt*10,total)
+      if(distance>=total){running=false;invalidate()}
+    }
+    yaw-=spin*dt*1.94
+    const view=foot?walk(dt):route.view(distance,camera.aspect)
+    camera.position.set(view.position[0],view.height,view.position[1])
+    camera.rotation.set(clamp(view.pitch+pitch,-1.35,1.35),view.yaw+yaw,0,'YXZ')
+    camera.fov=view.fov
+    camera.updateProjectionMatrix()
+    pose(foot?foot.progress+walked:distance)
+    sky.frame(camera,evening,shadows)
+    renderer.render(scene,camera)
+    report()
+    pending=Math.max(0,pending-1)
+  }
+  function skip(m){
+    distance=clamp(Number.isFinite(m)?m:0,0,total)
+    running=false
+    foot=null
+    yaw=pitch=last=forward=side=spin=walked=0
+    notify()
+  }
+  function pause(){
+    forward=side=spin=last=0
+    running=false
+    notify()
+  }
+  function toggle(){
+    if(foot){skip(distance);return}
+    if(distance>=total)skip(0)
+    forward=side=spin=last=0
+    running=!running
+    notify()
+  }
+  function light(on){
+    evening=on
+    sky.timeOfDay(on)
+    if(shadows)shadows.needsUpdate=true
+    notify()
+  }
+  function show(on){
+    visible=on
+    if(!on)pause()
+    else notify()
+    renderer.setAnimationLoop(on?draw:null)
+  }
+  sky.timeOfDay(false)
+  loadGate()
+  draw(0)
+  renderer.setAnimationLoop(draw)
+  return {
+    skip,pause,toggle,show,light,
+    resize(w,h){
+      renderer.setSize(w,h,false)
+      camera.aspect=w/h
+      invalidate()
+    },
+    frame(){invalidate();draw(last)},
+    move(front,right=0,fast=false){
+      const magnitude=Math.max(1,Math.hypot(front,right))
+      forward=front/magnitude
+      side=right/magnitude
+      speed=fast?7.8:4.6
+      if(forward||side)startWalking()
+      invalidate()
+    },
+    rotate(direction){spin=direction;invalidate()},
+    reverse(){
+      yaw+=Math.PI
+      pitch=foot?0:-route.view(distance,camera.aspect).pitch
+      invalidate()
+    },
+    drag(dx,dy){
+      yaw-=dx*(camera.aspect<1.1 ? .008 : .005)
+      pitch=clamp(pitch-dy*.005,-1.35,1.35)
+      invalidate()
+    },
+    center(){
+      if(foot)foot.yaw=route.view(distance,camera.aspect).yaw
+      yaw=pitch=0;invalidate()
+    },
+    retry(){if(status==='error')loadGate()},
+    dispose(){
+      if(closed)return
+      closed=true
+      renderer.setAnimationLoop(null)
+      disposeRoot(scene)
+      graniteMap?.dispose()
+      if(shadows)sky.sun.shadow.dispose()
+      renderer.dispose()
+    },
+  }
+}

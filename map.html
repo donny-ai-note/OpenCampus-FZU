@@ -1,35 +1,52 @@
 <!doctype html>
 <html lang="zh-CN">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>东门出发 · OpenCampus-FZU</title>
+<title>路线图 · OpenCampus-FZU</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#123d39;color:#f7f6e7;font:15px system-ui;display:grid;place-items:center;height:100dvh}
-main{width:min(94vw,880px)}small{letter-spacing:3px;color:#b9e5bf}h1{font-size:clamp(24px,5vw,40px);margin:8px 0 18px}
-svg{display:block;width:100%;background:#dce9d6;border-radius:22px;max-height:60dvh}
-a{color:inherit}footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:12px}
-input{width:100%;accent-color:#eeaf4e}label{display:flex;gap:20px;white-space:nowrap;margin:20px 0}
-.action{background:#ffcd69;padding:12px 19px;border-radius:30px;color:#173931;text-decoration:none;font-weight:bold;font-size:15px}
+*{box-sizing:border-box}
+body{margin:0;background:#f9f6e9;color:#10483f;font:15px system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh}
+main{width:min(94vw,800px);padding:20px 0}small{letter-spacing:2px;color:#54776c}
+h1{font-size:clamp(22px,4vw,34px);margin:6px 0 16px}
+svg{display:block;width:100%;background:#d9e7cc;border-radius:22px;max-height:57dvh}
+a{color:inherit}footer,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{font-size:13px;margin:12px 0;flex-wrap:wrap}
+input{width:100%;accent-color:#136a54;cursor:pointer}output{font-weight:700}
+nav{margin:12px 0}button{border:none;cursor:pointer;flex:1;padding:9px 0;border-radius:24px;background:#e1ebd9;font:inherit;color:inherit}
+button:hover,button[aria-current=true]{background:#ffdb84}footer{font-size:12px;margin-top:17px}
+.action{background:#10483f;padding:12px 17px;border-radius:30px;color:#fffbe9;text-decoration:none;font-weight:bold;font-size:14px}
 </style>
+</head>
+<body>
 <main>
 <small>OPEN CAMPUS　/　旗山 01</small>
 <h1>东门 → 东区教学楼</h1>
-<svg viewBox="230 -530 630 480" aria-label="东门沿北环路至东区教学楼的路线">
+<svg viewBox="240 -477 626 410" aria-label="东门沿北环路至东区教学楼的路线">
 <g id="base"></g>
-<g fill="#173931" font-size="21" font-weight="bold">
-<text x="687" y="-208">东门附近</text><text x="290" y="-295">东区教学楼</text>
-<text x="548" y="-138">北环路</text><text x="255" y="-482">↑ 北</text>
-<path d="M705 -95h100" stroke="#173931" stroke-width="4"/><text x="720" y="-66">100 m</text>
+<g fill="#173931" font-size="21" font-weight="bold" stroke="#f4f7db" stroke-width="5" paint-order="stroke">
+<text x="739" y="-211">东门</text><text x="308" y="-302">东区教学楼</text>
+<text x="529" y="-168">北环路</text><text x="636" y="-111">林荫道</text>
+<text x="786" y="-423">↑ 北</text>
+<path d="M727 -111h100" stroke="#173931" stroke-width="3"/><text x="747" y="-82">100 m</text>
 </g>
-<circle id="pin" r="10" fill="#f89341" stroke="white" stroke-width="4"/>
+<g id="markers"></g>
+<circle id="pin" r="10" fill="#f39732" stroke="white" stroke-width="4"/>
 </svg>
-<label><input type="range" min="0" value="0" aria-label="预览路线"><output></output></label>
-末段虚线为估算路径，仅供体验。
-<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a class="action" href="walk.html">进入漫游</a></footer>
+<nav aria-label="跳到站点"></nav>
+<div class="row"><span>末段虚线为估算路径，仅供漫游。</span><output for="progress"></output></div>
+<input id="progress" type="range" min="0" value="0" aria-label="预览路线">
+<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a class="action" href="walk.html">从这里进入漫游</a></footer>
 </main>
 <script src="data/east.js"></script>
+<script src="src/route.js"></script>
 <script>
+const route=campusRoute(east.route)
 const base=document.querySelector('#base')
+const slider=document.querySelector('input')
+const query=new URLSearchParams(location.search)
+slider.max=Math.round(route.total)
+slider.value=Number(query.get('m'))||0
 function line(points,stroke,width,fill='none',dash='none'){
   const p=document.createElementNS(base.namespaceURI,'polyline')
   for(const [k,v] of Object.entries({points:points.join(' '),stroke,fill,'stroke-width':width,'stroke-dasharray':dash,'stroke-linecap':'round','stroke-linejoin':'round'}))p.setAttribute(k,v)
@@ -37,18 +54,28 @@ function line(points,stroke,width,fill='none',dash='none'){
   return p
 }
 east.roads.forEach(r=>line(r.points,'#fffdf1',11))
-east.buildings.forEach(b=>line(b.points,'#96aaa2',1.6,'#b7c9be'))
-const path=line(east.route,'transparent',1)
-line(east.route.slice(0,-1),'#007b69',7)
-line(east.route.slice(-2),'#007b69',6,'none','4 7')
-const slider=document.querySelector('input')
-slider.max=Math.round(path.getTotalLength())
+east.buildings.forEach(b=>line(b.points,'#98a79c',1.5,b.id===938330347?'#d7996a':'#b6c7b8'))
+line(east.route.slice(0,-1),'#1c7769',7)
+line(east.route.slice(-2),'#1c7769',6,'none','3 7')
+const buttons=sights.map(({name,meter})=>{
+  const [x,z]=route.at(meter)
+  const marker=document.createElementNS(base.namespaceURI,'circle')
+  for(const [k,v] of Object.entries({cx:x,cy:z,r:6,fill:'white',stroke:'#1c7769','stroke-width':3}))marker.setAttribute(k,v)
+  document.querySelector('#markers').append(marker)
+  const button=document.createElement('button')
+  button.textContent=name
+  button.onclick=()=>{slider.value=meter;slider.oninput()}
+  document.querySelector('nav').append(button)
+  return button
+})
 slider.oninput=()=>{
-  const {x,y}=path.getPointAtLength(+slider.value)
-  document.querySelector('#pin').setAttribute('transform','translate('+x+' '+y+')')
+  const [x,z]=route.at(+slider.value)
+  document.querySelector('#pin').setAttribute('transform','translate('+x+' '+z+')')
   document.querySelector('output').value=slider.value+' / '+slider.max+' 米'
+  document.querySelector('.action').href='walk.html?m='+slider.value+(query.has('sunset')?'&sunset=1':'')
+  buttons.forEach((el,i)=>el.setAttribute('aria-current',String(sights[i].meter===+slider.value)))
 }
 slider.oninput()
 </script>
+</body>
 </html>
-

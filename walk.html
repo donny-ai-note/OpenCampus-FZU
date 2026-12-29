@@ -1,23 +1,69 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>东门出发 · OpenCampus-FZU</title>
-<style>
-body{margin:0;font:14px system-ui;color:white;background:#19403b;user-select:none}
-canvas{display:block;touch-action:none}
-header,nav,footer{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap}
-header,nav{background:#123632ed;border-radius:22px;padding:14px 18px;box-shadow:0 6px 24px #16342a22}
-header{top:18px;width:min(78vw,380px);pointer-events:none}
-small{color:#b7e9d6;letter-spacing:1px}h1{font-size:20px;margin:5px 0}
-progress{accent-color:#ffce70;width:100%;height:9px}output{float:right;font-weight:400;font-size:15px;padding-top:5px}
-nav{bottom:42px;display:flex;align-items:center;gap:16px;padding:8px 18px}
-button,a{color:inherit;font:inherit;cursor:pointer;border:0;background:none;text-decoration:none}
-#play{background:#ffce70;color:#123632;border-radius:24px;padding:12px 20px;font-weight:700}
-footer{bottom:5px;font-size:11px;background:#123632bd;padding:4px 10px;border-radius:10px}
-</style>
-<header><small>旗山校区　/　路线白模　01</small><h1><output></output><span>东门出发</span></h1><progress value="0"></progress>
-<div>拖动画面环顾 · ↑ ↓ 行走 · 末段为估算</div></header>
-<nav><a href="map.html">路线图</a><button id="play">自动行走</button><button id="home">回起点</button></nav>
-<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>　·　非导航</footer>
-<script src="vendor/three.min.js"></script><script src="data/east.js"></script><script src="walk.js"></script>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#104a43">
+<title>福州大学 · 旗山漫游 | OpenCampus-FZU</title>
+<link rel="stylesheet" href="walk.css">
+</head>
+<body>
+<main id="stage" aria-label="福州大学旗山校区三维漫游"></main>
+<div id="interface">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#135549"/>
+        <path d="M7 27L16 16L22 23L29 12L37 26M8 32C17 25 24 37 36 30" fill="none" stroke="#fff9da" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="11" cy="11" r="3.1" fill="#ffbf51"/></svg>
+      <div><small>OPEN CAMPUS　/　01</small><h1>福州大学 · 旗山校区</h1></div>
+    </div>
+    <nav aria-label="视图">
+      <button id="time" title="切换晴天与黄昏" aria-label="切换黄昏" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><span>晴天</span>
+      </button>
+      <button id="photo" title="保存明信片" aria-label="保存明信片">
+        <svg viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="4"/></svg><span>明信片</span>
+      </button>
+      <a id="map" href="map.html" title="路线图" aria-label="路线图">
+        <svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15"/></svg><span>路线图</span>
+      </a>
+    </nav>
+  </header>
+  <div id="stick" role="group" aria-label="拖动摇杆自由行走">
+    <span>▲</span><span>▲</span><span>▲</span><span>▲</span>
+    <div id="thumb"></div>
+  </div>
+  <section aria-label="漫游控制">
+    <div class="hints"><span id="help">摇杆移动 · 拖动转向</span><button id="reverse">转身</button><button id="center">回正</button></div>
+    <div class="dock">
+      <div class="status"><b id="location">东门广场</b><em id="heading"></em><output for="position">0 / 455 米</output></div>
+      <input type="range" min="0" max="455" value="0" id="position" aria-label="调整漫游进度">
+      <div class="controls">
+        <button id="prev" aria-label="上一站" title="上一站"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5L9 12l9 7z"/></svg></button>
+        <button id="play"><i></i><span>自动行走</span></button>
+        <button id="next" aria-label="下一站" title="下一站"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7z"/></svg></button>
+        <div id="stops" aria-label="跳转到站点"></div>
+      </div>
+    </div>
+  </section>
+  <footer><span>非官方场景 · 末段估算，仅供漫游</span>
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+  </footer>
+</div>
+<div id="notice" role="status">正在走进旗山校园…</div>
+<noscript>请启用 JavaScript，或打开 <a href="map.html">路线图</a>。</noscript>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/gltf-loader.min.js"></script>
+<script src="data/east.js"></script>
+<script src="models/east-gate.js"></script>
+<script src="models/inscriptions.js"></script>
+<script src="src/route.js"></script>
+<script src="src/navigation.js"></script>
+<script src="src/sky.js"></script>
+<script src="src/landmarks.js"></script>
+<script src="src/scenery.js"></script>
+<script src="src/walkers.js"></script>
+<script src="src/tour.js"></script>
+<script src="walk.js"></script>
+</body>
 </html>
