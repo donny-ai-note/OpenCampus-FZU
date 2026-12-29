@@ -1,34 +1,44 @@
 # OpenCampus-FZU
 
-**福州大学旗山校区的开源 3D 漫游。** 从东门附近出发，沿北环路转入教学区，走到教学楼前。全程约 455 米，自动漫游约 46 秒。下载一次即可在浏览器中离线体验。
+**福州大学旗山校区的开源 3D 地图。** 从东门广场出发，绕过金字校名石，到湖边的凉亭歇脚，或沿北环路走到教学楼前。支持第一人称自由行走，也提供一条约 455 米的自动导览路线。
 
-[下载项目 ZIP](https://github.com/donny-ai-note/OpenCampus-FZU/archive/refs/heads/main.zip) · [地图数据说明](data/README.md) · [反馈路线问题](https://github.com/donny-ai-note/OpenCampus-FZU/issues)
-
-| 东门出发 | 沿途路线 | 到达教学楼 |
-| :---: | :---: | :---: |
-| ![林荫道旁的东门路牌](docs/walk.png) | ![北环路及教学区的二维路线图](docs/map.png) | ![教学楼前的终点视角](docs/arrival.png) |
+![东门广场的金字校名石、花坛与远处的钟楼](docs/walk.png)
 
 ## 打开体验
 
-解压 ZIP，保留文件夹结构，用支持 WebGL 的浏览器打开 **[walk.html](walk.html)**。无需安装依赖或启动服务器。
+[下载仓库 ZIP](https://github.com/donny-ai-note/OpenCampus-FZU/archive/refs/heads/main.zip) 并解压，保留目录结构，用支持 WebGL 的浏览器打开 [index.html](index.html)。网页版可离线运行，无需安装依赖或启动服务器。
 
-- **自动漫游**　点击「自动行走」，镜头会沿路线转弯。途中可以暂停，拖动画面观察四周。
-- **手动行走**　按住 ↑ / ↓ 或 W / S 沿路线前进、后退。点击「回起点」恢复初始视角。
-- **查看路线**　点击「路线图」或打开 [map.html](map.html)，拖动滑块查看每个路段的位置。
+| 林荫道的黄昏 | 北环路的路线图 | 东区教学楼 |
+| :---: | :---: | :---: |
+| ![黄昏时的林荫道](docs/grove.png) | ![东门至教学楼的路线图](docs/map.png) | ![教学楼前的台阶和花树](docs/arrival.png) |
+
+- **手机**　左手拖摇杆前后左右移动，右手拖画面转向和俯仰。两只手可以同时操作。点「转身」看身后，点「回正」恢复导览朝向。
+- **电脑**　W / A / S / D 或方向键控制移动，按住 Shift 快走。鼠标拖动环顾四周，也可按 Q / E 左右旋转。按 Esc 回正视角。
+- **自动导览**　点击「自动行走」或按空格，约 46 秒走完全程。手动移动会接管镜头。「回到路线」将你带回最近的导览位置并暂停。
+- **快速定位**　点选四个站点或拖动进度条。也可以在[路线图](map.html)中选择出发点。自由行走时，已走距离按实际位移累计，进度条指示最近的导览位置。
+- **保存画面**　点击「明信片」导出 PNG，保留当前视角、地点、光照和里程。
+
+[手机竖屏预览](docs/mobile.png) · [从东门向外看](docs/outside.png)
 
 ## 还原范围
 
-当前版本是一段固定路线的三维白模。道路走向与建筑轮廓取自 OpenStreetMap，二维地图和三维场景共用一份数据。场景中的楼高、窗户、树木和路牌均为示意。东门起点与具体楼栋入口尚待实地核对，地图末尾约 16 米的虚线表示估算路段。
+目前可探索东门、中央花园、湖边和东区教学楼周边的室外区域。建筑暂未开放室内。道路走向和建筑轮廓取自 [OpenStreetMap](data/README.md)，校名石由 Blender 独立建模。立面、景观、车辆与校外街景为风格化示意。导览里程沿地图折线计算，末段约 16 米为估算连接线，门址和具体楼栋入口有待实地核对。
 
-这是独立制作的非官方项目，仅供校园漫游体验，不用于实地导航。
+本项目由爱好者独立制作，与校方无隶属关系，仅供漫游体验，请勿用于实地导航。
 
-## 参与完善
+## 项目结构
 
-熟悉这条路线？欢迎在 [Issues](https://github.com/donny-ai-note/OpenCampus-FZU/issues) 中留下画面右上角的米数、朝向和你看到的差异。这样其他人可以在同一位置复现问题。
+| 目录或文件 | 内容 |
+| --- | --- |
+| [src](src) | 三维场景、移动与碰撞、导览镜头、行人及光照 |
+| [models](models) | 可编辑的 Blender 校名石、GLB 及离线内嵌版本 |
+| [data](data) | 地图快照、坐标系和数据提取说明 |
+| [walk.js](walk.js) | 浏览器交互、明信片导出和离线模型加载 |
+| [tools](tools) | 地图提取、模型生成与离线打包 |
+| [tests](tests) | 路线、资源、控制和浏览器回归测试 |
 
-## 代码与数据
+报错或画面有偏差时，请附上米数、朝向和截图。开发、建模和提交格式见[贡献指南](CONTRIBUTING.md)。
 
-项目使用 Three.js 和原生 JavaScript。场景与行走逻辑见 [walk.js](walk.js)，地图提取脚本见 [tools/extract.mjs](tools/extract.mjs)。早期的 [林荫道测试页](index.html) 使用虚构场景，独立于校园路线。
+## 许可
 
-- 原创代码采用 [MIT 许可](LICENSE)。Three.js 保留[原许可](vendor/LICENSE)。
-- 地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，衍生数据库按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。详见[数据来源与处理过程](data/README.md)。
+原创代码采用 [MIT 许可](LICENSE)。地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，衍生数据库采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。字体、模型和第三方库的来源及许可见[素材记录](CREDITS.md)。
