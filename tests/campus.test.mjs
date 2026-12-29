@@ -1,0 +1,252 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import vm from 'node:vm'
+
+const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')
+const env=vm.createContext({console,TextDecoder,TextEncoder,URL})
+vm.runInContext('globalThis.self=globalThis',env)
+for(const name of ['vendor/three.min.js','vendor/gltf-loader.min.js','models/east-gate.js',
+  'models/inscriptions.js','data/east.js','src/route.js','src/navigation.js','src/sky.js',
+  'src/landmarks.js','src/scenery.js','src/walkers.js','src/tour.js']){
+  vm.runInContext(read(name),env,{filename:name})
+}
+const {T,east,route,model,createCampus,sights}=vm.runInContext(
+  '({T:THREE,east,route:campusRoute(east.route),model:eastGateGLB,createCampus,sights})',env)
+
+test('waypoints, total length and interpolated positions stay aligned',()=>{
+  assert.equal(Math.round(route.total),455)
+  assert.equal(sights[sights.length-1].meter,Math.round(route.total))
+  assert.equal(sights.length,4)
+  route.distances.forEach((m,i)=>assert.deepEqual(route.at(m),east.route[i]))
+  assert.equal(route.at(-10),east.route[0])
+  assert.equal(route.at(999),east.route[east.route.length-1])
+})
+
+test('camera is continuous on landscape and portrait screens',()=>{
+  for(const aspect of [16/9,1,375/812]){
+    let prev
+    for(let m=0;m<=455;m+=.25){
+      const p=route.view(Math.min(m,route.total),aspect)
+      assert.ok(Number.isFinite(p.pitch+p.height+p.yaw+p.fov+p.position[0]+p.position[1]))
+      assert.ok(p.fov>=34 && p.fov<81)
+      if(prev){
+        assert.ok(Math.abs(p.yaw-prev.yaw)<.04,'yaw at '+m)
+        assert.ok(Math.hypot(...p.position.map((n,i)=>n-prev.position[i]))<.6,'speed at '+m)
+      }
+      prev=p
+    }
+  }
+})
+
+test('offline data matches the Blender export and contains the four gold characters',async()=>{
+  const bytes=Buffer.from(model,'base64')
+  assert.deepEqual(bytes,readFileSync(new URL('../models/east-gate.glb',import.meta.url)))
+  const input=vm.runInContext('new Uint8Array('+bytes.length+')',env)
+  input.set(bytes)
+  const asset=await new env.CampusLoaders.GLTFLoader().parseAsync(input.buffer,'')
+  const label=asset.scene.getObjectByProperty('name','Inscription__Ma_Shan_Zheng')
+  const gold=[]
+  asset.scene.traverse(x=>{if(x.material?.name==='Warm gold')gold.push(x)})
+  assert.equal(gold.length,1)
+  assert.ok(gold[0].material.color.g<.8)
+  const bounds=new T.Box3().setFromObject(label||gold[0])
+  assert.ok(bounds.max.x-bounds.min.x>7)
+})
+
+function start(loadModel=async()=>new T.Group()){
+  const out={}
+  const renderer={
+    render(scene,camera){out.scene=scene;out.camera=camera;out.frames=(out.frames||0)+1},
+    setAnimationLoop(fn){out.draw=fn},dispose(){out.closed=true},
+  }
+  out.tour=createCampus(T,east,renderer,{width:375,height:445,loadModel,
+    update(m,running,status,evening){Object.assign(out,{m,running,status,evening})}})
+  return out
+}
+test('the camera avoids solid scenery, including entrance walls and tree trunks',()=>{
+  const state=start()
+  const matrix=new T.Matrix4(), local=new T.Vector3()
+  const eyes=Array.from({length:911},(_,i)=>{
+    const {height,position:[x,z]}=route.view(i/2,1)
+    return new T.Vector3(x,height,z)
+  })
+  for(const mesh of state.scene.children){
+    if(!mesh.isInstancedMesh||!mesh.frustumCulled)continue
+    for(let j=0;j<mesh.count;j++){
+      mesh.getMatrixAt(j,matrix)
+      const x=matrix.elements[12],z=matrix.elements[14]
+      if(matrix.elements[13]<.4)continue
+      matrix.invert()
+      for(const [i,p] of eyes.entries()){
+        if(Math.abs(p.x-x)>15||Math.abs(p.z-z)>15)continue
+        local.copy(p).applyMatrix4(matrix)
+        const limit=.51
+        if(Math.abs(local.x)<limit && Math.abs(local.y)<limit && Math.abs(local.z)<limit){
+          assert.fail('camera inside '+mesh.geometry.type+' at '+i/2+' m around '+[x,z])
+        }
+      }
+    }
+  }
+  state.tour.dispose()
+})
+
+test('idle, pause, navigation, replay and platform cleanup',async()=>{
+  const s=start()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(s.status,'ok')
+  for(let i=1;i<=4;i++)s.draw(i)
+  const frames=s.frames
+  s.draw(20)
+  assert.equal(s.frames,frames)
+  s.tour.toggle()
+  for(let i=0;i<480;i++)s.draw(1000+i*100)
+  assert.equal(s.m,455)
+  assert.equal(s.running,false)
+  s.tour.toggle()
+  assert.equal(s.m,0)
+  s.draw(50000);s.draw(50100)
+  assert.equal(s.m,1)
+  s.tour.show(false)
+  assert.equal(s.running,false)
+  assert.equal(s.draw,null)
+  s.tour.show(true)
+  s.tour.skip(238)
+  s.tour.light(true)
+  s.draw(55000)
+  assert.equal(s.m,238)
+  assert.equal(s.evening,true)
+  const before=s.camera.rotation.y
+  s.tour.drag(58,0);s.draw(55100)
+  assert.notEqual(s.camera.rotation.y,before)
+  s.tour.center();s.draw(55200)
+  assert.equal(s.camera.rotation.y,before)
+  s.tour.move(-1);s.draw(60000);s.draw(60100)
+  assert.ok(s.m<238)
+  s.tour.dispose()
+  assert.equal(s.closed,true)
+  assert.equal(s.draw,null)
+})
+
+test('failed asset can be retried without resetting route progress',async()=>{
+  let n=0
+  const state=start(async()=>{if(!n++)throw Error('offline');return new T.Group()})
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(state.status,'error')
+  state.tour.skip(90)
+  state.tour.retry()
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(state.status,'ok')
+  assert.equal(state.m,90)
+  state.tour.dispose()
+})
+
+const {avenue,axis,localPoint,touchController,hallOrigin,hallYaw}=vm.runInContext(
+  '({avenue,axis,localPoint,touchController,hallOrigin,hallYaw})',env)
+
+function sample(s,seconds){
+  const count=Math.round(seconds*20)
+  for(let i=0;i<=count;i++)s.draw(s.clock=(s.clock||100)+50)
+  const {x,z}=s.camera.position
+  return [x,z]
+}
+
+test('walking uses the camera heading, normalizes diagonals and keeps position after release',()=>{
+  const s=start()
+  const w=s.tour
+  w.skip(90)
+  const startPos=sample(s,.2)
+  const yaw=s.camera.rotation.y
+  w.move(0,1)
+  const side=sample(s,1)
+  const [right,front]=localPoint(side,startPos,yaw)
+  assert.ok(right>4.55 && right<4.87)
+  assert.ok(Math.abs(front)<.01)
+  w.move(0)
+  const idle=sample(s,1)
+  assert.ok(Math.hypot(side[0]-idle[0],side[1]-idle[1])<.0001)
+  w.skip(90)
+  w.move(1,1)
+  const diagonal=sample(s,1)
+  assert.ok(Math.abs(Math.hypot(diagonal[0]-startPos[0],diagonal[1]-startPos[1])-right)<.01)
+  w.skip(90)
+  w.drag(Math.PI/2/.008,0)
+  w.move(1,0)
+  const turned=sample(s,1)
+  assert.ok(Math.hypot(side[0]-turned[0],side[1]-turned[1])<.01)
+  w.move(0)
+  w.reverse()
+  w.move(1,0)
+  const back=sample(s,1)
+  assert.ok(Math.hypot(startPos[0]-back[0],startPos[1]-back[1])<.3)
+  w.dispose()
+})
+
+test('walk around the monument, stop at the flower bed and climb the hall steps',()=>{
+  const s=start()
+  const w=s.tour
+  w.move(1,0,true)
+  const front=sample(s,4)
+  const [,f]=localPoint(front,avenue(0),axis)
+  assert.ok(f>12 && f<13,'stop at the bed '+f)
+  w.move(0,1)
+  const offTrack=sample(s,4)
+  assert.ok(localPoint(offTrack,avenue(0),axis)[0]>15)
+  w.move(1,0)
+  const through=sample(s,4)
+  assert.ok(localPoint(through,avenue(0),axis)[1]>26)
+  w.toggle()
+  assert.equal(s.running,false)
+  const returned=sample(s,.25)
+  const target=route.view(route.nearest(through),1).position
+  assert.ok(Math.hypot(returned[0]-target[0],returned[1]-target[1])<.01)
+  w.skip(455)
+  w.move(1,0,true)
+  const stop=sample(s,6)
+  const [,depth]=localPoint(stop,hallOrigin,hallYaw)
+  assert.ok(depth< -1 && depth> -2,'stop at the front doors '+depth)
+  assert.ok(s.camera.position.y>2.2)
+  w.dispose()
+})
+
+test('solid edges slide, narrow barriers stop fast travel, no drift on the whole route',()=>{
+  const ground=env.campusGround()
+  ground.box(avenue(32,0),axis,20,.1)
+  const p=ground.step(avenue(21),axis,6,40)
+  const [x,z]=localPoint(p,avenue(0),axis)
+  assert.ok(x>5.99 && z<32)
+  const campus=env.scenery(T,new T.Scene(),east,route,false)
+  for(let m=0;m<route.total;m+=.5){
+    const pos=route.view(m,1).position
+    const result=campus.step(pos,0,0,0)
+    assert.ok(Math.hypot(pos[0]-result[0],pos[1]-result[1])<.0001,'spawn at '+m)
+  }
+  const lake=campus.step(avenue(203,-16),axis,-20,0)
+  assert.ok(localPoint(lake,avenue(0),axis)[0]>=-19)
+})
+
+test('each finger retains its role, including release order and cancellation',()=>{
+  const s=start(),w=s.tour
+  const pad=touchController(w,()=>{})
+  const tap=(identifier,x,y)=>({changedTouches:[{identifier,clientX:x,clientY:y}]})
+  w.skip(90)
+  pad.press(tap(1,80,180),{x:80,y:180,range:30})
+  pad.steer(tap(1,80,145))
+  const first=sample(s,.5),yaw=s.camera.rotation.y
+  pad.startLook(tap(42,300,160))
+  pad.pan(tap(42,365,120))
+  pad.lift(tap(42,365,120))
+  pad.endLook(tap(42,365,120))
+  const end=sample(s,.5)
+  assert.ok(Math.abs(yaw-s.camera.rotation.y)>.4)
+  assert.ok(Math.hypot(first[0]-end[0],first[1]-end[1])>2)
+  pad.lift(tap(1,80,145))
+  const idle=sample(s,.8)
+  assert.ok(Math.hypot(idle[0]-end[0],idle[1]-end[1])<1e-6)
+  pad.press(tap(3,10,20))
+  pad.steer(tap(3,10,75))
+  pad.cancel()
+  const stopped=sample(s,.8)
+  assert.ok(Math.hypot(idle[0]-stopped[0],idle[1]-stopped[1])<1e-6)
+  w.dispose()
+})
