@@ -7,25 +7,29 @@ const sights = [
 ]
 
 
+// Keep OSM approaches, centre the paired 6 m decks on the garden axis.
+const bridgeCenters=[7-10.771,7+10.771],bridgeStart=389,bridgeEnd=419,bridgeHalf=3
+const bridgeRail=bridgeHalf-.13
+
 // These are views into the same open world. They are not extra legs of the
 // measured route. All park geometry below is in [right, forward] metres.
 const walks = [
   {id:'lake', name:'湖畔步道', at:[-17.55,319], target:[-39,408], pitch:.008},
-  {id:'bridge', name:'石桥', at:[-.7,343], target:[0,470], pitch:.125},
-  {id:'library', name:'图书馆', at:[-1,403], target:[1,472], pitch:.226},
+  {id:'panorama', name:'双桥全景', at:[7,386.7], target:[7,485], pitch:.125},
+  {id:'bridge', name:'卧龙桥', at:[bridgeCenters[0],382], target:[bridgeCenters[0],470], pitch:.12},
+  {id:'library', name:'图书馆', at:[7,446], target:[7,487], pitch:.34},
   {id:'music', name:'音乐厅', at:[110.5,270], target:[98,330], pitch:.18},
 ]
 const lakeEdge = [
-  [-19,151],[-19,344],[-16,354],[-11,361],[11,361],[27,355],
-  [41,338],[48,313],[55,305],[64,312],[64,336],[58,362],[42,387],
-  [23,395],[11,400],[-11,400],[-38,405],[-60,420],[-85,426],[-112,414],
+  [-19,151],[-19,348],[-14,370],[-14,bridgeStart],[28,bridgeStart],[32,354],
+  [41,338],[48,313],[55,305],[64,312],[64,336],[58,362],[49,392],
+  [42,bridgeEnd],[-42,bridgeEnd],[-60,420],[-85,426],[-112,414],
   [-131,396],[-139,363],[-127,319],[-132,280],[-119,230],[-106,206],
   [-89,171],[-63,157],[-34,148],
 ]
-const bridgeStart=354,bridgeEnd=407,bridgeHalf=6.4
 function bridgeLevel(front){
   const t=clamp((front-bridgeStart)/(bridgeEnd-bridgeStart),0,1)
-  return .146+2.49*Math.sin(Math.PI*t)**2
+  return .146+2.05*4*t*(1-t)
 }
 
 function offset([x,z], yaw, right, front) {

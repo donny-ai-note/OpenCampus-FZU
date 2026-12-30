@@ -13,6 +13,7 @@
 [《循弧入湖 · 福州大学旗山校区》v1.0.0](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0) · LILTJAYGOIN，AI 参与制作 · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。感谢作者公开制作工程和[素材许可说明](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/CREDITS.md)。上游程序的[MIT 许可与版权声明](models/LICENSE-fzu-qishan-campus.txt)随仓库保留。
 
 - **图书馆**。本项目用[转换脚本](tools/library_detail.py)调用上游 [landmarks.library](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/制作/landmarks.py)，单独生成 L01–L04 的 15 个网格。以日晷为基准转换坐标，排除系统字体，合并重合顶点，调整材质并将环境遮蔽烘焙至顶点颜色。[Blender 精细模型](models/library-detail.blend)、导出的 GLB 和[离线压缩数据](models/library-detail.js)均保留原作署名和改编说明，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 分享。
+- **卧龙桥和日晷广场**。[湖畔场景](src/garden.js)依据 [wolong.py](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/制作/wolong.py) 的桥梁参数、[waterfront.py](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/制作/waterfront.py) 的分区与铺装布局，在 Three.js 中重建，并按本地岸线调整台阶、坡道、花坛和碰撞边界。相关造型与布置的改编沿用上方署名。
 - 上游的第三方纹理、人物、车辆、音频、影片与实拍照片未打包进本项目。湖区截图由本项目渲染，其中的改编模型沿用以上署名。
 
 ### 自建模型与实景参考

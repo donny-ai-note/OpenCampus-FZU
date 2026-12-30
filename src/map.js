@@ -19,9 +19,14 @@ function drawCampusMap(base){
   }
   line([avenue(24),avenue(348)],'#fff9da',27)
   line([avenue(34),avenue(336)],'#99bf73',11)
-  line([avenue(348),avenue(412)],'#c2a576',16)
-  line([avenue(348),avenue(412)],'#fff8dd',11)
-  line([avenue(410),avenue(465)],'#fff6df',42)
+  line([avenue(348),avenue(370,7)],'#fff6df',29)
+  line([avenue(353,7),avenue(bridgeStart,7)],'#fff6df',42).setAttribute('stroke-linecap','butt')
+  line([avenue(bridgeEnd),avenue(463)],'#fff6df',84).setAttribute('stroke-linecap','butt')
+  for(const r of bridgeCenters){
+    const deck=[avenue(bridgeStart,r),avenue(bridgeEnd,r)]
+    line(deck,'#607c8d',bridgeHalf*2+2)
+    line(deck,'#fff8dd',bridgeHalf*2)
+  }
   line([avenue(198,54),avenue(271,110),avenue(321,99)],'#fff9e3',6)
   const hall=avenue(322,99)
   line([[-30,0],[30,0],[30,34],[-30,34],[-30,0]].map(([x,z])=>offset(hall,axis+.21,x,z)),'#899e97',2,'#b2bfaf')

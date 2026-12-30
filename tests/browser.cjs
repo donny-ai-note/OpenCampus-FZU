@@ -62,7 +62,7 @@ async function run(){
     assert.equal(await page.textContent('#time span'),'黄昏')
     await shot('lake')
     await page.waitForFunction(v=>document.querySelector('#minimap svg').getAttribute('viewBox')!==v,initial)
-    for(const [id,name] of [['bridge','石桥'],['library','图书馆'],['music','音乐厅']]){
+    for(const [id,name] of [['panorama','卧龙桥'],['bridge','卧龙桥'],['library','图书馆'],['music','音乐厅']]){
       await page.click('#explore')
       await page.click('[data-view="'+id+'"]')
       assert.equal(await page.textContent('#location'),name)

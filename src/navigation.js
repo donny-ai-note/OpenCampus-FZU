@@ -71,7 +71,8 @@ function campusGround() {
       return .09+.56*clamp((z+7.65)/2.7,0,1)
     }
     const [right,front]=localPoint(p,avenue(0),axis)
-    if(Math.abs(right)<=bridgeHalf && front>=bridgeStart && front<=bridgeEnd)return bridgeLevel(front)
+    // Follow the continuous side ramps so the eye never snaps up a riser.
+    if(front>=bridgeStart && front<=bridgeEnd && bridgeCenters.some(x=>Math.abs(right-x)<=bridgeHalf))return bridgeLevel(front)
     if(front>343 && Math.abs(right)<44)return .146
     if(front>=149 && front<344 && right< -13)return .148
     return .08

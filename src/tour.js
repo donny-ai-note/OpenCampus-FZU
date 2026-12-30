@@ -46,9 +46,9 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,onView,qual
   function locationName(p) {
     const [right,front]=localPoint(p,[806,-167],axis)
     if(front<34)return '东门广场'
-    if(front>=407&&front<463&&Math.abs(right)<42)return '福万广场'
-    if(front>402&&right<56)return '图书馆'
-    if(front>=341&&front<=407&&Math.abs(right)<12)return '石桥'
+    if(front>=bridgeEnd&&front<441&&Math.abs(right)<42)return '日晷广场'
+    if(front>=441&&right<56)return '图书馆'
+    if(front>=370&&front<bridgeEnd&&right>=-14&&right<=28)return '卧龙桥'
     if(right< -12&&front>130&&front<382)return '湖畔步道'
     if(front>=259&&front<375&&right>=66&&right<148)return '音乐厅'
     if(right<20)return '中央花园'

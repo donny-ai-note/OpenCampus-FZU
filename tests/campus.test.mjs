@@ -261,7 +261,7 @@ test('each finger retains its role, including release order and cancellation',()
   w.dispose()
 })
 
-test('all four garden views enter the same collision map and return to the nearest route point',()=>{
+test('all garden views enter the same collision map and return to the nearest route point',()=>{
   const state=start()
   const views=vm.runInContext('walks',env)
   const ground=env.scenery(T,new T.Scene(),east,route,false)
@@ -281,27 +281,40 @@ test('all four garden views enter the same collision map and return to the neare
   state.tour.dispose()
 })
 
-test('the lakeside path connects to a raised bridge with solid rails and an accessible plaza',()=>{
-  const ground=env.scenery(T,new T.Scene(),east,route,false)
+test('both bridge decks connect the lakeside to the plaza and block access to water',()=>{
+  const scene=new T.Scene(),ground=env.scenery(T,scene,east,route,false)
+  scene.updateMatrixWorld(true)
+  function surface(f,r){
+    const [x,z]=avenue(f,r)
+    const ray=new T.Raycaster(new T.Vector3(x,5,z),new T.Vector3(0,-1,0))
+    return ray.intersectObjects(scene.children)[0].point.y
+  }
   const local=p=>localPoint(p,avenue(0),axis)
   const turn=ground.step(avenue(319,-17.55),axis,0,26)
   assert.ok(local(turn)[1]>344.9)
-  const approach=ground.step(turn,axis,17.55,0)
-  assert.ok(Math.abs(local(approach)[0])<.01)
-  const middle=ground.step(approach,axis,0,35.5)
-  assert.ok(ground.height(middle)>2.6)
-  for(const s of [-1,1]){
-    const rail=ground.step(middle,axis,s*30,0)
-    const dx=local(rail)[0]*s
-    assert.ok(dx>5.6 && dx<6,'bridge rail at '+dx)
+  const centers=vm.runInContext('bridgeCenters',env)
+  assert.deepEqual([...centers].map(x=>+x.toFixed(3)),[-3.771,17.771])
+  for(const x of centers){
+    const approach=ground.step(turn,axis,17.55+x,0)
+    const middle=ground.step(approach,axis,0,59)
+    assert.ok(Math.abs(ground.height(middle)-2.196)<.001)
+    assert.ok(Math.abs(surface(404,x)-ground.height(middle))<.01)
+    assert.ok(surface(389.22,x)>surface(389.22,x+2.34)+.05,'first tread above ramp')
+    for(const s of [-1,1]){
+      assert.ok(Math.abs(surface(404,x+4.9*s)-3.16)<.02,'outer arch crown')
+      const rail=ground.step(middle,axis,s*30,0)
+      const dx=(local(rail)[0]-x)*s
+      assert.ok(dx>2.45&&dx<2.47,'bridge rail at '+dx)
+      const ramp=ground.step(avenue(388,x+s*2.34),axis,0,32)
+      assert.ok(local(ramp)[1]>419.9)
+    }
+    const plaza=ground.step(middle,axis,0,36)
+    assert.ok(local(plaza)[1]>439.9&&ground.height(plaza)<.2)
+    for(let i=388;i<420;i+=.2){
+      assert.ok(Math.abs(ground.height(avenue(i,x))-ground.height(avenue(i+.2,x)))<.055)
+    }
   }
-  const plaza=ground.step(middle,axis,0,44)
-  assert.ok(local(plaza)[1]>424 && ground.height(plaza)<.2)
-  const stop=local(ground.step(plaza,axis,0,60))[1]
-  assert.ok(stop>462 && stop<464,'tower at '+stop)
-  for(let i=351;i<410;i+=.2){
-    assert.ok(Math.abs(ground.height(avenue(i))-ground.height(avenue(i+.2)))<.04)
-  }
+  assert.ok(local(ground.step(avenue(383,7),axis,0,20))[1]<389)
 })
 
 test('library facade data contains finite, renderable blocks from the Blender export',()=>{

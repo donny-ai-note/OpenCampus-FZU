@@ -191,11 +191,11 @@ function setupMap(){
   button.onclick=()=>button.setAttribute('aria-expanded',button.getAttribute('aria-expanded')!=='true')
   const sites=[
     ['东门',avenue(16),6],
-    ['图书馆',avenue(470),28],
+    ['图书馆',avenue(485,7),24],
     ['东区教学楼',hallOrigin,13],
     ['音乐厅 · 示意',avenue(322,99),24],
     ['山北行政楼',[580,87],21],
-    ['福万广场',avenue(435),3],
+    ['日晷广场',avenue(437,7),4.2],
     ['思勤湖',avenue(379,-44),3],
   ].map(([name,[x,z],height])=>{
     const el=document.createElement('span')

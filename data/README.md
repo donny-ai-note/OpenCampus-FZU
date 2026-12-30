@@ -16,12 +16,15 @@
 
 | 对象 | 依据 | 场景采用范围 |
 | --- | --- | --- |
-| 图书馆 | [本馆概况](https://lib.fzu.edu.cn/bggk.htm)、[校区规划](https://hjz.fzu.edu.cn/info/1061/1782.htm)和 [OSM 938330356](https://www.openstreetmap.org/way/938330356) | 主楼地上五层，与现有模型相符。入口位置、塔楼高度仍为示意。 |
-| 福万广场 | [福大校友返校路线](https://es.fzu.edu.cn/info/1411/9972.htm) | 标注图书馆博学厅前的广场，铺装范围为估算。 |
+| 图书馆 | [本馆概况](https://lib.fzu.edu.cn/bggk.htm)、[校区规划](https://hjz.fzu.edu.cn/info/1061/1782.htm)和 [OSM 938330356](https://www.openstreetmap.org/way/938330356) | 简化模型采用 OSM 主楼轮廓。精细模型来源见[素材记录](../CREDITS.md)，入口位置与塔楼高度仍有估算成分。 |
+| 日晷广场 | [《循弧入湖》E01](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/制作/landmarks.py) | 用于指代卧龙桥与图书馆之间的日晷所在区域，正式地名待核实。 |
+| 福万广场 | [福大校友返校路线](https://es.fzu.edu.cn/info/1411/9972.htm) | 位于博学厅前，本次未单独建模。 |
 | 思勤湖 | [校方湖面命名通知](https://xcb.fzu.edu.cn/info/1005/4924.htm) | 仅标注图书馆附近水域。东门附近另有奋楫湖，当前模型未还原两湖分界。 |
 | 山北行政楼 | [校基建管理处地址](https://hjz.fzu.edu.cn/info/1061/1782.htm)和 [OSM 1386307885](https://www.openstreetmap.org/way/1386307885) | 添加建筑轮廓，楼高及外观为示意，位于步行范围外。 |
 | 教学区 | [OSM 938330342](https://www.openstreetmap.org/way/938330342) 和 [938330344](https://www.openstreetmap.org/way/938330344) | 补充两处轮廓，保留通用外观，暂不指定楼号。 |
 
 新增的三个轮廓来自 2026-12-30 读取的 [OSM Map API](https://api.openstreetmap.org/api/0.6/map.json?bbox=119.191,26.060,119.199,26.066)，way 版本依次为 1、2、2。按节点顺序使用上述坐标换算，原有 sources 时间仅对应原始 Overpass 快照。重新生成时，第一条 Overpass 查询已覆盖这三处建筑。
 
-图书馆前的 [837820377](https://www.openstreetmap.org/way/837820377) 和 [837821912](https://www.openstreetmap.org/way/837821912) 标为两条平行步行桥线。现有场景保留一座示意桥，桥面宽度、桥头、湖岸线待核对后再一起调整碰撞与步行路径。
+图书馆前的 [837820377](https://www.openstreetmap.org/way/837820377) 和 [837821912](https://www.openstreetmap.org/way/837821912) 标为两条平行步行桥线。将两线投影到花园坐标后，沿中轴方向约为 389 至 419 米，横向分别约为 18 米和 −4 米。以两桥中点横向 7 米为基准，参考[卧龙桥建模参数](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/制作/wolong.py)将桥中心线放在 17.771 米和 −3.771 米处。地图、桥面、护栏和碰撞共用这组参数。
+
+每幅桥面长 30 米、宽 6 米，桥面最高点比两端高约 2.05 米。钢拱主跨 25 米，矢高 4 米。日晷位于中轴方向 437 米、横向 7 米处，石盘直径约 7.4 米。以上均为模型尺寸，未经实测，刻线不能用于计时。
