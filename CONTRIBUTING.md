@@ -61,6 +61,27 @@ GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --branch v1.0.0 https://github.com/LIL
 python3.11 tools/library_detail.py ../fzu-qishan-campus
 ```
 
+### 重新打包天空与湖畔材质
+
+网页已包含 [天空与湖畔材质](models/lakeside.js)。只有更换天空、地形或材质时才需要重新打包。下列命令在仓库根目录运行，下载[素材记录](CREDITS.md#天空与湖畔材质)中的原始文件到临时目录，生成并覆盖 `models/lakeside.js`。需要 Node.js 22、npm 和 curl。
+
+```sh
+set -e
+assets=$(mktemp -d)
+mkdir -p "$assets/terrain"
+base=https://dl.polyhaven.org/file/ph-assets
+curl -fsSL "$base/HDRIs/hdr/4k/sunflowers_puresky_4k.hdr" -o "$assets/sunflowers_puresky_4k.hdr"
+curl -fsSL "$base/Models/jpg/1k/tree_small_02/tree_small_02_leaves_diff_1k.jpg" -o "$assets/tree_small_02_leaves_diff_1k.jpg"
+curl -fsSL "$base/Textures/jpg/1k/concrete_floor_worn_02/concrete_floor_worn_02_diff_1k.jpg" -o "$assets/concrete_floor_worn_02_diff_1k.jpg"
+for x in 1701 1702 1703; do
+  for y in 869 870 871; do
+    curl -fsSL "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/11/$x/$y.png" -o "$assets/terrain/$x-$y.png"
+  done
+done
+npm install --prefix "$assets" three@0.160.1 sharp@0.34.5
+NODE_PATH="$assets/node_modules" node tools/pack-lakeside.cjs "$assets"
+```
+
 ### 湖区检查
 
 [地标起点、岸线与桥面高度](src/route.js)由三维场景、碰撞与路线图共用。修改[湖畔场景](src/garden.js)后，请分别走过两座桥，检查护栏、推行坡道、日晷和花坛碰撞，并在 `?view=library&lite=1` 下确认简化模型可见。默认 WebGL 2 模式只在湖面附近且可能入镜时渲染倒影。简化模式不分配倒影渲染目标。
