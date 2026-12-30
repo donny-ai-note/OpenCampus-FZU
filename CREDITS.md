@@ -19,6 +19,10 @@ LILTJAYGOIN 创作，AI 参与制作。[v1.0.0 源码](https://github.com/LILTJA
 
 Mapzen Terrain Tiles. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of the National Oceanic and Atmospheric Administration. [Attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 
+## 校园地理数据
+
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，由 [Geofabrik](https://download.geofabrik.de/asia/china/fujian.html) 提供福建快照。裁剪后的校园数据按 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) 提供。R4 建筑索引取自上游，按 CC BY 4.0 署名。[原始标识、抽取和对齐方法](data/README.md)。
+
 ## 本项目
 
 [MIT](LICENSE) 适用于本仓库原创程序。各项资产沿用其声明的许可。
