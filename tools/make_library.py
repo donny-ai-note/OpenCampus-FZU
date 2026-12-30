@@ -16,10 +16,10 @@ outline = next(b['points'] for b in data['buildings'] if b['id'] == 938330356)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version = 0
 colors = {
-    'limestone': 0xedd5ae, 'piers': 0xffedcc, 'seam': 0x987259,
+    'limestone': 0xc5b9a9, 'piers': 0xd7cabb, 'seam': 0x847870,
     'bronze': 0x705342, 'frames': 0x30414a, 'gold': 0xffc458,
     'slate': 0x45585c, 'shade': 0x263845, 'flashing': 0xb4b0a1,
-    'glass': 0x517689, 'sky': 0x89adb4, 'deep': 0x375666, 'honey': 0xeeac63,
+    'glass': 0x435461, 'sky': 0x617481, 'deep': 0x283742, 'honey': 0xeeac63,
 }
 materials = {}
 for role, rgb in colors.items():
@@ -112,13 +112,15 @@ for side, start, end, name in [(-1,11,12,'South reading rooms'),(1,8,7,'North re
             panel(u+sign*.59, 22.03, -1.9, 1.84, .31, 1, 'limestone', side*sign*47)
     for u in [4.41, length-4.41]:
         panel(u, 12.3, -.79, 8.9, 24.6, 1.86, 'limestone')
+        for j in range(-2,3):
+            panel(u+j*1.55,12.3,-1.735,.033,24.55,.045,'seam')
         for k in range(1,6):
             panel(u, k*4.22, -1.77, 8.88, .17, .17, 'seam')
         panel(u, 24.69, -.7, 9.1, .28, 2.6, 'piers')
 
 # Slender tower with a split spine, dark vertical slots and four clock faces.
 def tower(x, h, y, w, height, depth, role, a=0, tilt=0):
-    block('Clock tower',x-2.2,h,468+y,w,height,depth,role,a,tilt)
+    block('Clock tower',x+52,h*.84,530+y,w,height*.84,depth,role,a,tilt)
 
 
 tower(-1.5, 27.3, 0, 5.95, 54.6, 8.25, 'limestone')
@@ -144,27 +146,29 @@ for i in range(4):
     dial(.94,50.57,-4.74,2.43,.24,'frames',33)
     dial(0,49.96,-4.93,.54,.54,'gold',45)
 
-# Lower portico beside the tower.
-def porch(x,h,f,w,height,d,role):
-    block('Entrance gallery',x,h,f,w,height,d,role)
+# Recessed entrance and open truss between the two reading wings.
+def porch(x,h,f,w,height,d,role,tilt=0):
+    block('Entrance gallery',x,h,f,w,height,d,role,0,tilt)
 
 
-porch(24,6.1,474,33,12.2,10,'limestone')
-porch(24,5.55,468.81,27,10.39,.53,'shade')
-for k in range(6):
-    x = 12.75+k*4.5
-    for h in [2.43,7.97]:
-        porch(x,h,468.48,4.19,3.69,.25,'glass' if k%2 else 'deep')
-        porch(x,h,468.28,.12,3.72,.16,'piers')
-        porch(x,h+.88,468.22,4.28,.16,.11,'piers')
-    porch(x,5.05,468.21,4.48,1.14,.86,'piers')
-for i in range(7):
-    porch(10.5+4.5*i,5.67,467.57,.56,11.34,2.37,'piers')
-porch(24,11.69,468.7,34.1,.42,5.81,'bronze')
-porch(24,12.38,471,34.29,.48,11.34,'piers')
-porch(24,11.32,465.61,11.96,2.07,.52,'frames')
+porch(0, 22.7, 480, 19, .55, 16, 'frames')
+porch(0, 16, 491, 13, 11.8, .6, 'deep')
+for k in (13,17,21):
+    porch(0,k,490,13,.26,1.64,'piers')
+    porch(0,k+.51,489.25,13,.1,.13,'frames')
+for i in range(-5,6):
+    porch(i*1.1, 15, 490.6, .13, 9, .2, 'frames')
+porch(0, 11, 480, 16, 1, 14, 'piers')
+porch(0, 9.8, 474, 15, 1.9, 1, 'frames')
+porch(0, 5, 487, 14, 10, .3, 'deep')
+for i in range(3):
+    porch(0, 2.4+i*2.4, 486.65, 13, .16, .3, 'frames')
+for i in range(-3,4):
+    porch(i*1.8, 4.9, 486.7, .13, 9.8, .25, 'piers')
+    for sign in (-1,1):
+        porch(i*1.8+sign*.45, 21.23, 472.6, .15, 2.7, .25, 'frames', -sign*21)
 for sign in (-1,1):
-    porch(24,11.32+sign*.9,465.29,11.78,.078,.16,'gold')
+    porch(sign*5.85, 11.2, 473, .86, 22.4, .86, 'piers')
 
 for name, (vertices, polygons, slots) in parts.items():
     mesh = bpy.data.meshes.new(name)

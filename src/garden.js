@@ -345,12 +345,10 @@ function campusGarden(T,scene,ground,parts,quality){
   // Library core follows OSM 938330356. One palette and one shared cube
   // replace hundreds of separate draws for the Blender facade components.
   for(const [x,y,f,w,h,d,tint,q=0,a=0] of libraryModel.blocks){
-    box(avenue(470+f/100,x/100),y/100,w/100,h/100,d/100,
+    shape(parts.libraryCube,avenue(470+f/100,x/100),y/100,w/100,h/100,d/100,
       libraryModel.palette[tint],axis+q*Math.PI/18000,a*Math.PI/18000)
   }
-  ground.box(avenue(468,-2.2),axis,9.1,9.1)
-  ground.box(avenue(474,24),axis,33,15.3)
-  write('福州大学图书馆',avenue(465.149,24),11.345,axis,1.28,1.195)
+  lettering(T,ground.library)('福州大学图书馆',avenue(473.48),9.8,axis,1.14,1.02)
   // Four curved beds leave a clear path between the dial and each bridge.
   wall(0,.063,441,84,.15,44,0xb2afa6)
   wall(6,.054,474,32,.14,22,0x979489)

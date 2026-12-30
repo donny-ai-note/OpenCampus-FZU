@@ -3,6 +3,9 @@
 function scenery(T,scene,east,route,shadows) {
   const ground=campusGround()
   const cube=new T.BoxGeometry()
+  const libraryCube=new T.BoxGeometry()
+  ground.library=new T.Group()
+  scene.add(ground.library)
   const leaves=new T.IcosahedronGeometry(.5,1)
   const rock=new T.DodecahedronGeometry(.5,0)
   const trunk=new T.CylinderGeometry(.39,.54,1,7)
@@ -231,8 +234,11 @@ function scenery(T,scene,east,route,shadows) {
     geometry.rotateX(-Math.PI/2)
     const building=new T.Mesh(geometry,new T.MeshLambertMaterial({color:high?0xeecc99:0xf8deb3}))
     building.castShadow=building.receiveShadow=!!shadows
+    if(id===938330356){
+      ground.library.add(building)
+      continue
+    }
     scene.add(building)
-    if(id===938330356)continue
     for(let i=1;i<points.length;i++){
       const a=points[i-1], b=points[i]
       const yaw=Math.atan2(a[1]-b[1],b[0]-a[0])
@@ -341,7 +347,7 @@ function scenery(T,scene,east,route,shadows) {
     }
   }
   campusDetails(T,scene,route,{facade,post,round,tree,shrub,lamp,bench,ground,random,tyre})
-  ground.lake=campusGarden(T,scene,ground,{box,facade,post,round,tree,shrub,lamp,bench,lane,shape,rock,random},!!shadows)
+  ground.lake=campusGarden(T,scene,ground,{box,facade,post,round,tree,shrub,lamp,bench,lane,shape,rock,random,libraryCube},!!shadows)
   for(const {geo,items} of groups.values()) {
     const mesh=new T.InstancedMesh(geo,surface,items.length)
     items.forEach(([mat,tint],i)=>{
@@ -349,7 +355,8 @@ function scenery(T,scene,east,route,shadows) {
       mesh.setColorAt(i,tint)
     })
     mesh.castShadow=mesh.receiveShadow=!!shadows
-    scene.add(mesh)
+    if(geo===libraryCube)ground.library.add(mesh)
+    else scene.add(mesh)
   }
   groups.clear()
   return ground

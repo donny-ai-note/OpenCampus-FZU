@@ -28,7 +28,8 @@ function campusGround() {
   function resolve(p){
     // The bounds include the plaza, axial gardens, lake shore and teaching area.
     const [right,front]=localPoint(p,[806,-167],axis)
-    const f=clamp(front,-11.1,Math.abs(right)<44?470:462)
+    // The southern end wall projects 2.5 m in front of the library origin.
+    const f=clamp(front,-11.1,Math.abs(right)<44?467:462)
     const bound=avenue(f,clamp(right,-46,clamp(58+(f-102)*1.23,58,291)))
     p[0]=bound[0];p[1]=bound[1]
     const obstacles=cells.get(key(cell(p[0]),cell(p[1])))
