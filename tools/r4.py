@@ -104,7 +104,8 @@ def main():
     setup = tasks.add_parser("prepare")
     setup.add_argument("--downloads", type=Path, default=CACHE / "downloads")
     setup.add_argument("--mesh-only", action="store_true", help="Skip the original .blend archive")
-    tasks.add_parser("verify")
+    audit = tasks.add_parser("verify")
+    audit.add_argument("--expanded", action="store_true", help="Audit the rebuilt OpenCampus scene")
     render = tasks.add_parser("frame")
     render.add_argument("frame", type=int)
     render.add_argument("--quality", choices=("preview", "full"), default="preview")
@@ -112,7 +113,10 @@ def main():
     if args.task == "prepare":
         install(args.downloads.resolve(), not args.mesh_only)
     elif args.task == "verify":
-        verify(ORIGINAL, MESH)
+        if args.expanded:
+            verify("OpenCampus-FZU.blend", "opencampus")
+        else:
+            verify(ORIGINAL, MESH)
     else:
         run([sys.executable, "tools/frame.py", str(args.frame), "--quality", args.quality])
 

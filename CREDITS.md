@@ -25,4 +25,10 @@ Mapzen Terrain Tiles. Global GMTED2010 and SRTM terrain data courtesy of the U.S
 
 ## 本项目
 
-[MIT](LICENSE) 适用于本仓库原创程序。各项资产沿用其声明的许可。
+[MIT](LICENSE) 适用于本仓库原创程序。OpenCampus-FZU 贡献者可授权的新增三维造型、场景布置及渲染图使用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。校区要素和扩建清单中的地图数据按 ODbL 1.0 开放，见 [data/](data/)。各第三方资产沿用其原许可。
+
+相对 R4 的调整包括新增宿舍、南区运动设施、道路和水岸，裁去相交的绿化带和背景建筑，调整树木等静态实例。扩建文件沿用上游色板、建模接口和坐标。西区、南区、西南片区及东南水岸四张图使用新机位在合并场景中渲染。覆盖图使用对齐后的公开地物和 R4 建筑索引绘制。
+
+建议署名如下。
+
+> OpenCampus-FZU 贡献者，基于 LILTJAYGOIN 的[《循弧入湖》](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0)扩建，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0。详见[修改与第三方来源](https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/CREDITS.md)。

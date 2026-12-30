@@ -73,6 +73,7 @@ def read_layers():
 def index():
     sys.path.insert(0, str(ENGINE))
     from baseplan import SITE
+    from terrain import hillring
     path = MODELS / (MESH + ".zip")
     if sha(path) != SOURCE_SHA:
         raise ValueError("Use the unmodified R4 archive")
@@ -86,6 +87,7 @@ def index():
     out = dict(attribution="LILTJAYGOIN / 循弧入湖 v1.0.0, CC BY 4.0 — see CREDITS.md",
                grid="R4 metres, X east / Y north", mesh_sha256=SOURCE_SHA,
                focus=sh.to_wkt(SITE, rounding_precision=3),
+               hill=sh.to_wkt(hillring, rounding_precision=3),
                buildings=buildings, backdrop=backdrop)
     dest = ROOT / "data/r4-index.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf8")

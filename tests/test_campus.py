@@ -1,0 +1,109 @@
+"""Offline plan checks, plus binary checks when both local mesh archives exist."""
+from collections import Counter
+from io import BytesIO
+import json
+from pathlib import Path
+import sys
+import unittest
+from zipfile import ZipFile
+
+import numpy as np
+import shapely as sh
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
+from atlas import SOURCE_SHA
+from layout import Plan, FIELD, TRACK, PENDING
+from r4 import MODELS, MESH, ROOT, sha
+
+
+class Geodata(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.plan = Plan()
+
+    def test_source_inventory(self):
+        q = self.plan
+        self.assertEqual(len(q.original), 84)
+        self.assertEqual(Counter(f.layer for f in q.ways.values()),
+                         dict(boundary=2, building=72, water=5, sport=41, road=182))
+        self.assertEqual(len(q.site.geoms), 2)
+        self.assertEqual(len(q.fit["anchors"]), 14)
+        self.assertAlmostEqual(q.fit["rmse_m"], 6.04, places=2)
+        self.assertTrue(all(f.geom.is_valid for f in q.ways.values()))
+
+    def test_separation(self):
+        q = self.plan
+        self.assertTrue(q.site.covers(q.occupied))
+        self.assertTrue(q.ground.covers(q.occupied))
+        self.assertTrue(q.ground.disjoint(sh.union_all(list(q.original.values()))))
+        self.assertTrue(q.ground.disjoint(sh.from_wkt(q.base["focus"])))
+        self.assertTrue(q.occupied.disjoint(sh.from_wkt(q.base["hill"])))
+        self.assertTrue(q.road.disjoint(q.occupied))
+        self.assertAlmostEqual(sum(b.geom.area for b in q.blocks), q.built.area)
+        self.assertAlmostEqual(q.occupied.area, q.play.area+q.water.area+q.built.area)
+        self.assertTrue(q.ways[TRACK].geom.covers(q.ways[FIELD].geom))
+
+    def test_traceable_estimates(self):
+        q = self.plan
+        report = json.loads((ROOT/"data/expansion.json").read_text(encoding="utf8"))
+        rows = q.listing()
+        for key in ("buildings", "road_segments", "sport", "water", "low_overlap_review"):
+            self.assertEqual(rows[key], report[key])
+        self.assertEqual(len(q.blocks), 32)
+        self.assertEqual(sum(b.measured_tag for b in q.blocks), 14)
+        self.assertEqual(len(q.pitches), 38)
+        self.assertEqual(len(q.road_ids), 87)
+        self.assertEqual(len(q.ponds), 2)
+        self.assertFalse(set(PENDING) & {b.key for b in q.blocks})
+        questionable = next(b for b in q.blocks if b.key == 1386300563)
+        self.assertEqual((questionable.levels, questionable.measured_tag), (6, False))
+        self.assertEqual([b.label for b in q.blocks[:12]], [f"{i}号楼" for i in range(52, 64)])
+
+
+REF = MODELS/(MESH+".zip")
+OUTPUT = MODELS/"opencampus.zip"
+
+
+@unittest.skipUnless(OUTPUT.exists() and REF.exists(), "local archive checks require tools/expand.py")
+class Archive(unittest.TestCase):
+    def test_mesh_and_instances(self):
+        q = Plan()
+        self.assertEqual(sha(REF), SOURCE_SHA)
+        with ZipFile(REF) as a, ZipFile(OUTPUT) as b:
+            original, merged = [json.loads(z.read("scene.json")) for z in (a, b)]
+            old = {r["key"]: r for r in original["objects"]}
+            new = {r["key"]: r for r in merged["objects"]}
+            self.assertEqual(len(new), len(merged["objects"]))
+            self.assertEqual(len(new)-len(old), 75)
+            self.assertEqual(original["materials"], merged["materials"])
+            self.assertEqual(sum(r["props"].get("kind") == "building" for r in new.values()), 116)
+            self.assertEqual(b.testzip(), None)
+            for key in q.original:
+                self.assertEqual(old[key], new[key])
+                for suffix in ("_p.npy", "_m.npy"):
+                    self.assertEqual(a.read(key+suffix), b.read(key+suffix))
+
+            def load(name):
+                return np.load(BytesIO(b.read(name+".npy")), allow_pickle=False)
+
+            for key, r in new.items():
+                if key.startswith("FZU_") or key in ("Rd02", "Out01", "Out02", "Out04"):
+                    p, m = load(key+"_p"), load(key+"_m")
+                    self.assertEqual(p.shape, (r["count"], 4, 3))
+                    self.assertEqual(len(m), len(p))
+                    self.assertLess(m.max(), len(merged["materials"]))
+                    self.assertTrue(np.isfinite(p).all())
+                if r["instances"]:
+                    self.assertEqual(load(key+"_i").shape, (r["instances"], 8))
+            for i in range(7):
+                rows = load(f"camphor{i}_i")
+                np.testing.assert_array_equal(rows, load(f"camphor{i}_end_i"))
+                self.assertFalse(sh.intersects_xy(q.occupied, rows[:, 0], rows[:, 1]).any())
+            for block in q.blocks:
+                r = new[f"FZU_{block.key}"]
+                self.assertLess(sh.from_wkt(r["footprint"]).hausdorff_distance(block.geom), .001)
+                self.assertEqual(r["props"]["estimated"], not block.measured_tag)
+
+
+if __name__ == "__main__":
+    unittest.main()
