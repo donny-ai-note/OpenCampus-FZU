@@ -2,6 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import vm from 'node:vm'
+import {gunzipSync} from 'node:zlib'
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8')
 const env=vm.createContext({console,TextDecoder,TextEncoder,URL})
@@ -312,4 +313,19 @@ test('library facade data contains finite, renderable blocks from the Blender ex
     assert.ok(block.slice(3,6).every(n=>n>0))
     assert.ok(Number.isInteger(palette[block[6]]))
   }
+})
+
+test('offline detailed library preserves the four building groups, metre scale and attribution',async()=>{
+  const packed=vm.runInContext(read('models/library-detail.js')+'\nlibraryDetailGzip',env)
+  const bytes=gunzipSync(Buffer.from(packed,'base64'))
+  const input=vm.runInContext('new Uint8Array('+bytes.length+')',env)
+  input.set(bytes)
+  const asset=await new env.CampusLoaders.GLTFLoader().parseAsync(input.buffer,'')
+  assert.match(asset.asset.copyright,/循弧入湖.*LILTJAYGOIN.*CC BY 4.0.*改编/)
+  for(const key of ['L01','L02','L03','L04']){
+    assert.ok(asset.scene.children.some(o=>o.isMesh&&o.name.startsWith(key)),key)
+  }
+  const bounds=new T.Box3().setFromObject(asset.scene)
+  assert.ok(bounds.max.y>45&&bounds.max.y<55)
+  assert.ok(bounds.max.z<2.64,'keep the nearest facade beyond the walking boundary')
 })
