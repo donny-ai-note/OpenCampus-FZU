@@ -104,7 +104,7 @@ function gardenWater(T,scene,reflect){
       surface.visible=true
     }
   }
-  return {frame,dispose(){target?.dispose()}}
+  return {frame,invalidate(){lastLight=undefined},dispose(){target?.dispose()}}
 }
 
 function campusGarden(T,scene,ground,parts,quality){

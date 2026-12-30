@@ -25,6 +25,7 @@ async function run(){
     }
     await page.goto(url)
     await ready()
+    assert.equal(await page.getAttribute('body','data-library'),null)
     await shot('walk')
     const initial=await page.getAttribute('#minimap svg','viewBox')
     const arrow=await page.getAttribute('#you','transform')
@@ -60,6 +61,7 @@ async function run(){
     await ready()
     assert.equal(await page.textContent('#location'),'湖畔步道')
     assert.equal(await page.textContent('#time span'),'黄昏')
+    await page.waitForSelector('body[data-library=detail]',{timeout:15000})
     await shot('lake')
     await page.waitForFunction(v=>document.querySelector('#minimap svg').getAttribute('viewBox')!==v,initial)
     for(const [id,name] of [['panorama','卧龙桥'],['bridge','卧龙桥'],['dial','日晷广场'],['library','图书馆'],['music','音乐厅']]){
@@ -128,6 +130,7 @@ async function run(){
       await page.click('#explore')
       await page.click('[data-view="library"]')
       assert.equal(await page.textContent('#location'),'图书馆')
+      assert.equal(await page.getAttribute('body','data-library'),null)
     }
     // Exercise the browser's touch -> pointer dispatch, with two simultaneous
     // contacts and a different release order from the original press order.

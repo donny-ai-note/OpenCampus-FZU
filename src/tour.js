@@ -1,6 +1,6 @@
 // Host applications supply the scoped Three.js runtime, the renderer, and
 // a model loader. No DOM globals, networking or platform APIs are used here.
-function createCampus(T,east,renderer,{width,height,loadModel,update,onView,quality=false}) {
+function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update,onView,quality=false}) {
   const scene=new T.Scene()
   const camera=new T.PerspectiveCamera(60,width/height,.14,1080)
   const route=campusRoute(east.route)
@@ -120,6 +120,22 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,onView,qual
     }
     notify()
   }
+  const libraryOrigin=avenue(470)
+  async function showLibrary(){
+    const detail=await loadLibrary()
+    if(!detail)return
+    if(closed){disposeRoot(detail);return}
+    detail.position.set(libraryOrigin[0],.045,libraryOrigin[1])
+    detail.rotation.y=axis
+    detail.traverse(o=>{
+      if(o.isMesh)o.castShadow=o.receiveShadow=!!shadows
+    })
+    ground.library.visible=false
+    scene.add(detail)
+    ground.lake.invalidate()
+    if(shadows)shadows.needsUpdate=true
+    invalidate()
+  }
   function draw(time){
     if(!visible||closed)return
     if(!running&&!forward&&!side&&!spin&&!pending){last=0;return}
@@ -131,6 +147,10 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,onView,qual
     }
     yaw-=spin*dt*1.94
     const view=foot?walk(dt):route.view(distance,camera.aspect)
+    if(quality&&loadLibrary&&Math.hypot(view.position[0]-libraryOrigin[0],view.position[1]-libraryOrigin[1])<220){
+      showLibrary()
+      loadLibrary=null
+    }
     camera.position.set(view.position[0],view.height,view.position[1])
     camera.rotation.set(clamp(view.pitch+pitch,-1.35,1.35),view.yaw+yaw,0,'YXZ')
     camera.fov=view.fov

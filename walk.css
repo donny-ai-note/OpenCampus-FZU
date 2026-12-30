@@ -45,6 +45,7 @@ input::-moz-range-progress{background:#25876b}
 #stops .active{background:#d9ebcf}
 footer{bottom:max(12px,env(safe-area-inset-bottom));color:white;text-shadow:0 1px 6px #14251e,0 1px 3px #14251ecc;font-size:12px}
 footer a{pointer-events:auto}
+@media(max-width:420px){footer span{display:none}}
 #notice{top:36%;left:50%;transform:translateX(-50%);background:var(--paper);border-radius:20px;padding:18px;text-align:center;min-width:min(86vw,290px);box-shadow:var(--shadow)}
 #notice a,#notice button{font-weight:bold;text-decoration:underline}
 @media(hover:hover){button:not(:disabled):hover,nav a:hover{background:#e4ebd8;color:var(--green)}#play:hover{background:#16705b}}
@@ -66,7 +67,6 @@ footer a{pointer-events:auto}
 }
 @media(max-width:345px){
  header{left:7px;right:7px}.brand{gap:0}.brand svg{display:none}
- footer span{display:none}
 }
 @media(min-width:686px) and (min-height:521px) and (max-height:670px){
  header{top:15px}.brand{padding:6px 11px}.brand svg{width:36px}small{display:none}

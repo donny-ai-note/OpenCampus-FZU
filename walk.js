@@ -52,6 +52,30 @@ async function loadModel(){
   return asset.scene
 }
 
+// A classic script works from file:// as well as GitHub Pages.
+async function loadLibrary(){
+  try{
+    await new Promise((resolve,reject)=>{
+      const script=document.createElement('script')
+      script.onload=resolve
+      script.onerror=reject
+      script.src='models/library-detail.js'
+      document.head.append(script)
+    })
+    const raw=atob(libraryDetailGzip)
+    const packed=new Uint8Array(raw.length)
+    for(let i=0;i<raw.length;i++)packed[i]=raw.charCodeAt(i)
+    const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
+    const bytes=await new Response(stream).arrayBuffer()
+    const asset=await new CampusLoaders.GLTFLoader().parseAsync(bytes,'')
+    document.body.dataset.library='detail'
+    return asset.scene
+  }catch(error){
+    console.warn('图书馆精细模型不可用，保留简化模型。',error)
+    document.body.dataset.library='fallback'
+  }
+}
+
 function postcard(canvas){
   tour.frame()
   const card=document.createElement('canvas')
@@ -72,6 +96,10 @@ function postcard(canvas){
   ctx.fillText((evening?'黄昏':'晴天')+'  ·  '+counter,1488,h+136)
   ctx.font='24px sans-serif'
   ctx.fillText('非官方漫游   /   © OpenStreetMap contributors   ·   openstreetmap.org/copyright',1488,h+201)
+  if(document.body.dataset.library==='detail'){
+    ctx.font='17px sans-serif'
+    ctx.fillText('图书馆改编自《循弧入湖》 · LILTJAYGOIN（AI 参与制作） · github.com/LILTJAYGOIN/fzu-qishan-campus · CC BY 4.0 · creativecommons.org/licenses/by/4.0/',1488,h+235,w)
+  }
   const a=document.createElement('a')
   a.download='OpenCampus-FZU-'+meters+'m.png'
   a.href=card.toDataURL()
@@ -85,7 +113,7 @@ function boot(){
   renderer.setPixelRatio(Math.min(1.6,devicePixelRatio))
   renderer.setSize(innerWidth,innerHeight,false)
   tour=createCampus(THREE,east,renderer,{
-    width:innerWidth,height:innerHeight,loadModel,update,onView:setupMap(),
+    width:innerWidth,height:innerHeight,loadModel,loadLibrary:window.DecompressionStream&&loadLibrary,update,onView:setupMap(),
     quality:!query.has('lite') && renderer.capabilities.isWebGL2,
   })
   slider.max=total
