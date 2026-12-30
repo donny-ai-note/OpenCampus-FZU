@@ -1,6 +1,7 @@
 """Register campus footprints onto the R4 metre grid without changing the original mesh."""
 from collections import Counter
 from dataclasses import dataclass
+from io import BytesIO
 import json
 from pathlib import Path
 import sys
@@ -79,6 +80,8 @@ def index():
         raise ValueError("Use the unmodified R4 archive")
     with ZipFile(path) as z:
         doc = json.loads(z.read("scene.json"))
+        lakes = np.load(BytesIO(z.read("Lakes_p.npy")), allow_pickle=False)
+        water = sh.union_all(sh.polygons(lakes[:, :, :2]))
     items = doc["objects"]
     buildings = [dict(key=x["key"], name=x["name"], zone=x["zone"], footprint=x["footprint"])
                  for x in items if x["props"].get("kind") == "building"]
@@ -88,6 +91,7 @@ def index():
                grid="R4 metres, X east / Y north", mesh_sha256=SOURCE_SHA,
                focus=sh.to_wkt(SITE, rounding_precision=3),
                hill=sh.to_wkt(hillring, rounding_precision=3),
+               water=sh.to_wkt(water, rounding_precision=3),
                buildings=buildings, backdrop=backdrop)
     dest = ROOT / "data/r4-index.json"
     dest.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf8")

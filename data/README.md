@@ -16,7 +16,7 @@
 
 ## R4 对齐
 
-[r4-index.json](r4-index.json) 从 LILTJAYGOIN 的[《循弧入湖》R4](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0) 提取，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。保留 84 个建筑对象的投影、原作重点区、长湾山范围和四组补景的包围盒。包围盒只描述对象范围，不能据此判断其中的每一栋楼已建模。
+[r4-index.json](r4-index.json) 从 LILTJAYGOIN 的[《循弧入湖》R4](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0) 提取，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 提供。保留 84 个建筑对象的投影、原作重点区、长湾山范围、水面投影和四组补景的包围盒。包围盒只描述对象范围，不能据此判断其中的每一栋楼已建模。
 
 [配准脚本](../tools/atlas.py) 在校区尺度内把经纬度线性换算成米，再用 14 组对应建筑的面积质心求二维相似变换。所有地物共享同一组平移、旋转、缩放参数。控制点均方根残差约 6.04 米，反映这组匹配的拟合情况，不能用作测绘精度。两套数据的粒度和年代不同，不宜把轮廓数量直接相加或据此计算全校完成率。
 
