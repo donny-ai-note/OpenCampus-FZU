@@ -28,6 +28,7 @@ https://github.com/donny-ai-note/OpenCampus-FZU
 """
 
 
+@bpy.app.handlers.persistent
 def credit(*_):
     scene = bpy.context.scene
     scene["项目"] = "OpenCampus-FZU · 旗山校区"

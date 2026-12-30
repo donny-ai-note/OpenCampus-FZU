@@ -94,8 +94,9 @@ def install(folder, with_blend):
 
 def verify(blend, mesh):
     (R4 / "核验/工程").mkdir(parents=True, exist_ok=True)
+    checks = ["-P", ROOT/"tests/check_portable.py"] if mesh == "opencampus" else []
     run([BLENDER, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
-         MODELS / blend, "-P", "制作/blend_verify.py", "--", mesh + ".zip"])
+         MODELS / blend, *checks, "-P", "制作/blend_verify.py", "--", mesh + ".zip"])
 
 
 def main():
