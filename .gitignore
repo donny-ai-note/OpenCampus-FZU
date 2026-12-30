@@ -1,7 +1,9 @@
-node_modules/
-dist/
+# Local release dependencies and generated working scenes
+.campus/
+.venv/
+__pycache__/
+*.py[cod]
+*.blend[0-9]*
 .env*
-*.blend1
-*.blend2
 .DS_Store
 Thumbs.db
