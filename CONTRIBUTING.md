@@ -36,13 +36,34 @@ node tools/embed-gate.mjs
 
 ## 图书馆与湖畔
 
+### 简化模型
+
 [图书馆脚本](tools/make_library.py)读取 `data/east.js` 的建筑 938330356，分别输出可编辑的 [Blender 文件](models/library.blend) 和网页使用的[实例数据](models/library.js)。脚本以入口中轴线 470 米处为原点，X 向右，Y 沿中轴线向前，Z 向上。数据中的长度用厘米，角度用百分之一度。修改脚本后运行下面的命令会覆盖两个输出。直接编辑 Blender 文件不会自动更新网页。
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 --python tools/make_library.py
 ```
 
-[地标起点、岸线与桥面高度](src/route.js)由三维场景、碰撞与路线图共用。修改[湖畔场景](src/garden.js)后，请从岸边连续走过石桥，并检查 `?lite=1` 模式。默认 WebGL 2 模式只在湖面附近且可能入镜时渲染倒影。简化模式不分配倒影渲染目标。
+### 精细模型
+
+直接编辑并保存 [Blender 精细模型](models/library-detail.blend)后，在仓库根目录执行以下命令。导出沿用上面的坐标系，将材质颜色和环境遮蔽写入网格，更新 `dist/library-detail.glb` 与 [网页离线数据](models/library-detail.js)。仅重新导出时无需上游工程。
+
+```sh
+python3.11 -m pip install bpy==4.3.0 numpy==1.26.4
+python3.11 tools/library_detail.py
+```
+
+若需**从上游重新生成**整个图书馆，请先备份自己编辑的 Blender 文件。以下命令会执行[《循弧入湖》v1.0.0](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0) 的建模脚本，并覆盖精细模型及两个导出文件。无需下载整套 Blender 场景。改编时请保留[署名与修改说明](CREDITS.md)。
+
+```sh
+python3.11 -m pip install shapely==2.1.2 mapbox-earcut==2.0.0
+GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --branch v1.0.0 https://github.com/LILTJAYGOIN/fzu-qishan-campus.git ../fzu-qishan-campus
+python3.11 tools/library_detail.py ../fzu-qishan-campus
+```
+
+### 湖区检查
+
+[地标起点、岸线与桥面高度](src/route.js)由三维场景、碰撞与路线图共用。修改[湖畔场景](src/garden.js)后，请分别走过两座桥，检查护栏、推行坡道、日晷和花坛碰撞，并在 `?view=library&lite=1` 下确认简化模型可见。默认 WebGL 2 模式只在湖面附近且可能入镜时渲染倒影。简化模式不分配倒影渲染目标。
 
 网页已内置渲染依赖。需要重新打包 GLTFLoader 时，向脚本传入本地解包的 Three.js 0.160.1 和 esbuild 0.25.12 目录。
 
