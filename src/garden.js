@@ -252,9 +252,64 @@ function campusGarden(T,scene,ground,parts,quality){
     }
   }
 
-  // The four beds centre on the axis between the two bridge exits.
+  // The inclined stone dial is on the axis between the two bridge exits.
   const dial=avenue(437,7)
   const drum=new T.CylinderGeometry(.5,.5,1,64)
+  ground.disk(dial,4.36)
+  ground.box(avenue(432.44,7),axis,3.46,1.12)
+  shape(drum,dial,.20,8.72,.12,8.72,0x918b84)
+  shape(drum,dial,.31,8.24,.10,8.24,0xbeb7ae)
+  for(let i=0;i<3;i++)wall(7,.17+i*.035,432.24+i*.25,3.46,.07+i*.07,.72,0xb1aaa2)
+
+  // Shear the upper rings and inscriptions together, leaving the plinth level.
+  const slope=.222
+  const profile=[
+    [3.62,.34],[3.62,1.23],[3.70,1.24],[3.70,1.41],[3.68,1.43],
+    [3.55,1.43],[3.52,1.35],[2.87,1.35],[2.85,1.49],[2.71,1.49],
+    [2.69,1.42],[2.09,1.42],[2.05,1.45],[.39,1.45],[.36,1.52],[0,1.52],
+  ]
+  const face=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),96)
+  const pos=face.attributes.position
+  for(let i=0;i<pos.count;i++){
+    if(pos.getY(i)>1)pos.setY(i,pos.getY(i)-slope*pos.getZ(i))
+  }
+  face.computeVertexNormals()
+  shape(face,dial,0,1,1,1,0xb9b1a6,axis)
+
+  const marks=[],indices=[]
+  function inlay(degrees,rise,radius,size,char){
+    const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a)
+    const [xy,tri]=char?campusLetters[char]:[[-12,0,12,0,12,1024,-12,1024],[0,1,2,0,2,3]]
+    const base=marks.length/3
+    for(let i=0;i<xy.length;i+=2){
+      const u=xy[i]*size/1024,v=xy[i+1]*size/1024-radius
+      const front=u*s+v*c
+      marks.push(u*c-v*s,1.35+rise+front*slope,-front)
+    }
+    for(const k of tri)indices.push(base+k)
+  }
+  const hourAngles=[-106,-121,-150,-196,-234,-261,-278,-314,-348,-397,-425,-439]
+  for(const [i,ch] of [...'子丑寅卯辰巳午未申酉戌亥'].entries()){
+    const a=hourAngles[i],mid=(a+(hourAngles[i+1]??hourAngles[0]-360))/2
+    inlay(a,.085,2.38,.46,ch)
+    inlay(mid,.11,2.04,1.64)
+    inlay(mid,.085,2.69,.60)
+    inlay(i*30+9,.009,3.52,.65)
+    inlay(i*30+9,.09,3.69,.15)
+  }
+  for(const [i,ch] of [...'福州1958大学'].entries()){
+    inlay([-25,-13,-5,-1.7,1.7,5,13,25][i],.012,3.21,i>=2&&i<6?.34:.6,ch)
+  }
+  const engravings=new T.BufferGeometry()
+  engravings.setAttribute('position',new T.Float32BufferAttribute(marks,3))
+  engravings.setIndex(indices)
+  engravings.computeVertexNormals()
+  shape(engravings,dial,0,1,1,1,0x584f46,axis)
+  // The copper gnomon points north, independently of the avenue's bearing.
+  shape(drum,dial,1.55,.33,.13,.33,bronze)
+  shape(new T.CylinderGeometry(.043,.08,1,16),offset(dial,0,0,1.31),2.19,
+    1,Math.hypot(2.62,1.32),1,0x795234,Math.PI/2,-Math.atan2(2.62,1.32))
+
   // Lily pads collect along the sheltered banks, clear of the bridge decks.
   for(const side of [-1,1]){
     for(let i=0;i<180;i++){

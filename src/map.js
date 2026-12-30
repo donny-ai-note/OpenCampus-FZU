@@ -27,6 +27,7 @@ function drawCampusMap(base){
     line(deck,'#607c8d',bridgeHalf*2+2)
     line(deck,'#fff8dd',bridgeHalf*2)
   }
+  line([avenue(437,7),avenue(437.1,7)],'#b49060',8.8)
   line([avenue(198,54),avenue(271,110),avenue(321,99)],'#fff9e3',6)
   const hall=avenue(322,99)
   line([[-30,0],[30,0],[30,34],[-30,34],[-30,0]].map(([x,z])=>offset(hall,axis+.21,x,z)),'#899e97',2,'#b2bfaf')

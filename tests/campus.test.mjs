@@ -315,6 +315,8 @@ test('both bridge decks connect the lakeside to the plaza and block access to wa
     }
   }
   assert.ok(local(ground.step(avenue(383,7),axis,0,20))[1]<389)
+  const dialStop=local(ground.step(avenue(422,7),axis,0,16))[1]
+  assert.ok(dialStop>431&&dialStop<432,'dial steps at '+dialStop)
 })
 
 test('library facade data contains finite, renderable blocks from the Blender export',()=>{

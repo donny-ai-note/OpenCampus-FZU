@@ -17,6 +17,7 @@ const walks = [
   {id:'lake', name:'湖畔步道', at:[-17.55,319], target:[-39,408], pitch:.008},
   {id:'panorama', name:'双桥全景', at:[7,386.7], target:[7,485], pitch:.125},
   {id:'bridge', name:'卧龙桥', at:[bridgeCenters[0],382], target:[bridgeCenters[0],470], pitch:.12},
+  {id:'dial', name:'日晷广场', at:[7,428], target:[7,437], pitch:.055},
   {id:'library', name:'图书馆', at:[7,446], target:[7,487], pitch:.34},
   {id:'music', name:'音乐厅', at:[110.5,270], target:[98,330], pitch:.18},
 ]
