@@ -2,6 +2,7 @@ const $=q=>document.querySelector(q)
 const query=new URLSearchParams(location.search)
 const notice=$('#notice')
 const slider=$('#position')
+const perspective=$('#perspective')
 const total=Math.round(campusRoute(east.route).total)
 const stops=sights.map(({meter,name})=>{
   const el=document.createElement('button')
@@ -21,6 +22,10 @@ function showMessage(text,action,fn) {
   notice.append(button)
   notice.hidden=false
 }
+function routeLink(){
+  const first=perspective.getAttribute('aria-pressed')==='false'
+  $('#map').href='map.html?m='+meters+(first?'&camera=first':'')
+}
 function update(m,running,status,free,walked,direction,area){
   meters=m
   place=area||label(m)
@@ -37,7 +42,7 @@ function update(m,running,status,free,walked,direction,area){
   $('#play span').textContent=free?'回到路线':running?'暂停':m>=total?'再走一次':m?'继续走':'自动行走'
   $('#prev').disabled=!m
   $('#next').disabled=m>=total
-  $('#map').href='map.html?m='+m
+  routeLink()
   if(status==='error')showMessage('东门模型加载失败。','重试',()=>tour.retry())
   else notice.hidden=status==='ok'
   document.body.dataset.model=status
@@ -102,17 +107,20 @@ function postcard(canvas){
   card.width=1536
   const w=1440,h=Math.round(w*canvas.height/canvas.width)
   card.height=h+253
-  ctx.fillStyle='#fffaed'
+  ctx.fillStyle='#fcfbf8'
   ctx.fillRect(0,0,card.width,card.height)
   ctx.drawImage(canvas,48,48,w,h)
-  ctx.fillStyle='#11493f'
-  ctx.font='bold 54px sans-serif'
-  ctx.fillText('福州大学 · '+place,48,h+139)
-  ctx.font='bold 28px sans-serif'
-  ctx.fillText('OPEN CAMPUS   /   QISHAN     01',48,h+202)
+  ctx.fillStyle='#a03529'
+  ctx.fillRect(48,h+90,7,55)
+  ctx.fillStyle='#25272b'
+  ctx.font='600 52px '+getComputedStyle($('#location')).fontFamily
+  ctx.fillText('福州大学 · '+place,79,h+136)
+  ctx.font='25px sans-serif'
+  ctx.fillText('旗山校区   /   OpenCampus-FZU',48,h+201)
   ctx.textAlign='right'
-  ctx.font='bold 33px sans-serif'
+  ctx.font='32px sans-serif'
   ctx.fillText(counter,1488,h+136)
+  ctx.fillStyle='#555960'
   ctx.font='24px sans-serif'
   ctx.fillText('非官方漫游   /   © OpenStreetMap contributors   ·   openstreetmap.org/copyright',1488,h+201)
   if(document.body.dataset.library==='detail'){
@@ -138,10 +146,18 @@ async function boot(){
     quality,maps,
   })
   slider.max=total
-  if(matchMedia('(pointer:fine) and (min-width:686px)').matches)$('#help').textContent='WASD 移动 · 拖动或 Q / E 转向 · Shift 快走'
   slider.oninput=()=>tour.skip(+slider.value)
   if(!tour.visit(query.get('view')))tour.skip(Number(query.get('m')))
   if(query.has('photo'))$('#interface').hidden=true
+  function setPerspective(third){
+    tour.follow(third)
+    perspective.setAttribute('aria-pressed',String(third))
+    $('#perspective span').textContent=third?'第三人称':'第一人称'
+    perspective.title=third?'切换到第一人称 (V)':'切换到第三人称 (V)'
+    routeLink()
+  }
+  setPerspective(query.get('camera')!=='first')
+  perspective.onclick=()=>setPerspective(perspective.getAttribute('aria-pressed')!=='true')
   const explore=$('#explore'), places=$('#places')
   function expand(open){
     places.hidden=!open
@@ -186,6 +202,7 @@ async function boot(){
       if(!keys.has(e.code)){keys.add(e.code);controls()}
     }
     if(e.repeat)return
+    if(e.code==='KeyV')perspective.click()
     if(e.code==='Space'&&e.target===document.body){e.preventDefault();tour.toggle()}
     if(e.code==='Escape'){
       if($('#minimap').getAttribute('aria-expanded')==='true')$('#minimap').click()
@@ -255,17 +272,19 @@ function setupMap(){
     return {el,text,anchor:new THREE.Vector3(x,height,z)}
   })
   const point=new THREE.Vector3()
-  return (camera,view)=>{
-    const {x,z}=camera.position
+  return (camera,view,[x,z])=>{
     svg.setAttribute('viewBox',[x-142,z-142,284,284].join(' '))
     pin.setAttribute('transform','translate('+x+' '+z+') rotate('+(-camera.rotation.y*180/Math.PI)+')')
     const visible=[]
     for(const {el,text,anchor} of sites){
       const dx=Math.abs(anchor.x-x),dy=Math.abs(anchor.z-z)
-      const halfWidth=text.textContent.length*9.5
+      const halfWidth=text.textContent.length*11
       const nearPin=dx<halfWidth+18&&dy<28
-      text.setAttribute('y',nearPin?z-28:anchor.z)
-      text.style.display=dx+halfWidth>140||dy>123?'none':''
+      const labelZ=nearPin?z-28:anchor.z
+      text.setAttribute('y',labelZ)
+      text.style.display=dx+halfWidth>140||dy>116?'none':''
+      // Keep labels inside the round inset and clear of its north mark.
+      text.classList.toggle('edge',labelZ<z-82||Math.hypot(dx+halfWidth,dy+18)>137)
       point.copy(anchor).project(camera)
       const left=(1+point.x)*innerWidth/2,top=(1-point.y)*innerHeight/2
       el.hidden=view==='panorama'||point.z< -1||point.z>1||anchor.distanceTo(camera.position)>185||

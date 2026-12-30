@@ -34,6 +34,7 @@ async function run(){
     assert.equal(icon,'icon.svg')
     assert.ok(await page.locator('.brand img').evaluate(img=>img.naturalWidth>0))
     assert.equal(await page.locator('script[src="models/lakeside.js"]').count(),1)
+    assert.equal(await page.textContent('#perspective span'),'第三人称')
     await shot('walk')
     const initial=await page.getAttribute('#minimap svg','viewBox')
     const arrow=await page.getAttribute('#you','transform')
@@ -82,6 +83,17 @@ async function run(){
       if(id==='panorama'){
         assert.equal(await page.textContent('[data-view="panorama"]'),'双桥全景')
         await page.waitForSelector('#labels span:visible',{state:'hidden'})
+        const pin=await page.getAttribute('#minimap svg','viewBox')
+        const music=page.locator('#terrain text').filter({hasText:'音乐厅'})
+        assert.ok(await music.isHidden())
+        await page.click('#minimap')
+        assert.ok(await music.isVisible())
+        await page.keyboard.press('Escape')
+        await page.click('#perspective')
+        assert.equal(await page.textContent('#perspective span'),'第一人称')
+        await page.keyboard.press('v')
+        assert.equal(await page.textContent('#perspective span'),'第三人称')
+        assert.equal(await page.getAttribute('#minimap svg','viewBox'),pin)
         const [card]=await Promise.all([page.waitForEvent('download'),page.click('#photo')])
         const lake=path.join(process.env.FZU_PREVIEW||tmpdir(),'siqin-lake.png')
         await card.saveAs(lake)
@@ -93,11 +105,14 @@ async function run(){
       await shot(id)
     }
     await page.click('#play')
+    await page.click('#perspective')
     await page.click('#map')
     await page.waitForSelector('#progress')
     await page.locator('nav button').last().click()
     await page.click('.action')
     await ready()
+    assert.equal(await page.textContent('#perspective span'),'第一人称')
+    await page.keyboard.press('v')
     assert.equal(await page.inputValue('#position'),'455')
     await shot('arrival')
     await page.click('#play')
@@ -125,22 +140,25 @@ async function run(){
     await page.click('#stops button:first-child')
     await page.click('#reverse')
     await shot('outside')
-    for(const [width,height] of [[390,844],[320,568],[844,390],[1280,600]]){
+    for(const [width,height] of [[390,844],[320,568],[412,808],[568,320],[844,390],[1280,600]]){
       await page.setViewportSize({width,height})
       await page.goto(url+'?lite&m=90')
       await ready()
       assert.equal(await page.locator('script[src="models/lakeside.js"]').count(),0)
       assert.equal(await page.inputValue('#position'),'90')
+      await page.click('#next')
+      assert.equal(await page.inputValue('#position'),'238')
+      if(width===390)await shot('mobile')
+      await page.click('#next')
+      assert.equal(await page.textContent('#location'),'东区教学楼')
       const layout=await page.evaluate(()=>{
         const b=sel=>document.querySelector(sel).getBoundingClientRect()
-        return b('.brand').right<=b('nav').left && b('.dock').bottom<=innerHeight &&
+        return b('.brand').right<=b('nav').left && b('.dock').bottom<=b('footer').top &&
+          b('#stick').right<=b('.status').left && b('.status').right<=b('#minimap').left &&
           b('#minimap').left>b('#stick').right && (b('#minimap').bottom<=b('.dock').top || b('#minimap').left>=b('.dock').right) &&
           b('#play').right<innerWidth && b('.dock').left>=0
       })
       assert.ok(layout,'overlap on '+width+'x'+height)
-      await page.click('#next')
-      assert.equal(await page.inputValue('#position'),'238')
-      if(width===390)await shot('mobile')
       await page.click('#explore')
       await page.click('[data-view="library"]')
       assert.equal(await page.textContent('#location'),'图书馆')
@@ -176,7 +194,7 @@ async function run(){
     assert.equal(await phone.textContent('output'),idle)
     await phone.close()
     assert.deepEqual(errors,[])
-    console.log('Passed offline navigation, keyboard, replay, postcard, route map, 5 viewport sizes and simultaneous two-finger walking.')
+    console.log('Passed offline navigation, both cameras, keyboard, replay, postcard, route map, 7 viewport sizes and simultaneous two-finger walking.')
   }finally{await browser.close()}
 }
 run().catch(e=>{console.error(e);process.exitCode=1})

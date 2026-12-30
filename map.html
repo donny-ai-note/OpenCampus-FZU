@@ -7,28 +7,44 @@
 <title>路线图 · OpenCampus-FZU</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f9f6e9;color:#10483f;font:15px system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh}
-main{width:min(94vw,800px);padding:20px 0}small{letter-spacing:2px;color:#54776c}
-h1{font-size:clamp(22px,4vw,34px);margin:6px 0 16px}
-svg{display:block;width:100%;background:#d9e7cc;border-radius:22px;max-height:57dvh}
-a{color:inherit}footer,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.row{font-size:13px;margin:12px 0;flex-wrap:wrap}
-input{width:100%;accent-color:#136a54;cursor:pointer}output{font-weight:700}
-nav{margin:12px 0}button{border:none;cursor:pointer;flex:1;padding:9px 0;border-radius:24px;background:#e1ebd9;font:inherit;color:inherit}
-button:hover,button[aria-current=true]{background:#ffdb84}footer{font-size:12px;margin-top:17px}
-.action{background:#10483f;padding:12px 17px;border-radius:30px;color:#fffbe9;text-decoration:none;font-weight:bold;font-size:14px}
-.detours{display:flex;gap:7px;flex-wrap:wrap}
-.detours a{color:#17564c;text-underline-offset:4px;font-weight:600;flex:1;text-align:center;padding:5px 0 9px}
-@media(max-width:470px){.detours{font-size:13px}.detours a{flex-basis:28%}footer{flex-wrap:wrap}}
+body{margin:0;background:#fcfbf8;color:#27282b;font:15px system-ui,sans-serif;display:grid;place-items:center;min-height:100dvh}
+main{width:min(92vw,1070px);padding:22px 0;display:grid;grid-template-columns:1.65fr 1fr;gap:0 clamp(28px,4vw,60px)}
+header,.row,nav,footer{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{grid-column:1/-1;justify-content:start;gap:14px;border-bottom:1px solid #d5d4ce;padding-bottom:18px;margin-bottom:26px;letter-spacing:.1em}
+h1{font:600 clamp(22px,2.3vw,30px)/1.45 "Songti SC","Noto Serif CJK SC",SimSun,serif;margin:0 0 20px}
+svg{display:block;width:100%;background:#e4e6e5;align-self:stretch}
+section{align-self:center}
+a{color:inherit;text-underline-offset:4px}
+nav{border-bottom:1px solid #d5d4ce;margin-bottom:10px}
+button{border:0;border-bottom:2px solid transparent;background:transparent;cursor:pointer;flex:1;padding:11px 0;font:inherit;color:inherit}
+button:hover,button[aria-current=true]{color:#a03529;border-color:currentColor}
+input{width:100%;margin:0;height:30px;accent-color:#a03529;cursor:pointer}
+.row{font-size:12px;color:#585b60;flex-wrap:wrap}
+output{font-size:14px;font-variant-numeric:tabular-nums;color:#27282b}
+.action{display:block;text-align:center;background:#282b2f;padding:13px;color:white;text-decoration:none;margin-top:20px}
+.action:hover{background:#a03529}
+h2{font-size:15px;margin:36px 0 8px}
+.detours{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
+.detours a{text-decoration:none;padding:11px 0;border-bottom:1px solid #dcdbd8;font-size:14px}
+.detours a:hover,footer a:hover{color:#a03529}
+footer{grid-column:1/-1;color:#585b60;font-size:12px;margin-top:16px}
+@media(max-width:840px){
+ main{display:block;width:min(92vw,580px);padding:14px 0}
+ header{padding-bottom:12px;margin-bottom:14px}
+ svg{max-height:45dvh}
+ h1{margin:15px 0 0}h2{margin-top:20px}
+ .action{margin-top:14px}
+ .detours{grid-template-columns:repeat(3,1fr);gap:0 10px}
+ .detours a{font-size:13px}
+}
 </style>
 </head>
 <body>
 <main>
-<small>OPEN CAMPUS　/　旗山 01</small>
-<h1>东门 → 东区教学楼</h1>
+<header><img src="icon.svg" width="32" height="32" alt="">福州大学旗山校区 · 路线图</header>
 <svg viewBox="170 -465 705 630" aria-label="东门沿北环路至东区教学楼的路线">
 <g id="base"></g>
-<g fill="#173931" font-size="21" font-weight="bold" stroke="#f4f7db" stroke-width="5" paint-order="stroke">
+<g fill="#262b32" font-size="21" font-weight="bold" stroke="#fafafa" stroke-width="5" paint-order="stroke">
 <text x="739" y="-211">东门</text><text x="308" y="-302">东区教学楼</text>
 <text x="561" y="-221">北环路</text><text x="679" y="-69">林荫道</text>
 <text x="257" y="6">图书馆</text><text x="418" y="-22">卧龙桥</text>
@@ -36,16 +52,21 @@ button:hover,button[aria-current=true]{background:#ffdb84}footer{font-size:12px;
 <text x="498" y="68">思勤湖</text><text x="343" y="34">日晷广场</text>
 <text x="518" y="119">山北行政楼</text>
 <text x="786" y="-423">↑ 北</text>
-<path d="M727 28h100" stroke="#173931" stroke-width="3"/><text x="747" y="61">100 m</text>
+<path d="M727 28h100" stroke="#262b32" stroke-width="3"/><text x="747" y="61">100 m</text>
 </g>
 <g id="markers"></g>
-<circle id="pin" r="10" fill="#f39732" stroke="white" stroke-width="4"/>
+<circle id="pin" r="10" fill="#262b32" stroke="white" stroke-width="4"/>
 </svg>
+<section>
+<h1>东门 → 东区教学楼</h1>
 <nav aria-label="跳到站点"></nav>
-<div class="detours" aria-label="从地标进入自由漫游"></div>
-<div class="row"><span>虚线末段、湖岸和支路为示意。</span><output for="progress"></output></div>
 <input id="progress" type="range" min="0" value="0" aria-label="预览路线">
-<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a><a class="action" href="walk.html">从这里进入漫游</a></footer>
+<div class="row"><span>虚线末段、湖岸和支路为示意</span><output for="progress"></output></div>
+<a class="action" href="walk.html">从这里进入漫游 →</a>
+<h2>从地标出发</h2>
+<div class="detours" aria-label="从地标进入自由漫游"></div>
+</section>
+<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></footer>
 </main>
 <script src="data/east.js"></script>
 <script src="src/route.js"></script>
@@ -55,19 +76,20 @@ const route=campusRoute(east.route)
 const base=document.querySelector('#base')
 const slider=document.querySelector('input')
 const query=new URLSearchParams(location.search)
+const camera=query.get('camera')==='first'?'&camera=first':''
 slider.max=Math.round(route.total)
 slider.value=Number(query.get('m'))||0
 drawCampusMap(base)
 for(const view of walks){
   const link=document.createElement('a')
   link.textContent=view.name+' ↗'
-  link.href='walk.html?view='+view.id
+  link.href='walk.html?view='+view.id+camera
   document.querySelector('.detours').append(link)
 }
 const buttons=sights.map(({name,meter})=>{
   const [x,z]=route.at(meter)
   const marker=document.createElementNS(base.namespaceURI,'circle')
-  for(const [k,v] of Object.entries({cx:x,cy:z,r:6,fill:'white',stroke:'#1c7769','stroke-width':3}))marker.setAttribute(k,v)
+  for(const [k,v] of Object.entries({cx:x,cy:z,r:6,fill:'white',stroke:'#a03529','stroke-width':3}))marker.setAttribute(k,v)
   document.querySelector('#markers').append(marker)
   const button=document.createElement('button')
   button.textContent=name
@@ -79,7 +101,7 @@ slider.oninput=()=>{
   const [x,z]=route.at(+slider.value)
   document.querySelector('#pin').setAttribute('transform','translate('+x+' '+z+')')
   document.querySelector('output').value=slider.value+' / '+slider.max+' 米'
-  document.querySelector('.action').href='walk.html?m='+slider.value
+  document.querySelector('.action').href='walk.html?m='+slider.value+camera
   buttons.forEach((el,i)=>el.setAttribute('aria-current',String(sights[i].meter===+slider.value)))
 }
 slider.oninput()
