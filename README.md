@@ -6,13 +6,13 @@
 
 ## 打开体验
 
-[在线漫游](https://donny-ai-note.github.io/OpenCampus-FZU/) · [查看路线图](https://donny-ai-note.github.io/OpenCampus-FZU/map.html) · [从图书馆出发](https://donny-ai-note.github.io/OpenCampus-FZU/?view=library)
+[在线漫游](https://donny-ai-note.github.io/OpenCampus-FZU/) · [查看路线图](https://donny-ai-note.github.io/OpenCampus-FZU/map.html) · [双桥全景](https://donny-ai-note.github.io/OpenCampus-FZU/?view=panorama) · [从图书馆出发](https://donny-ai-note.github.io/OpenCampus-FZU/?view=library)
 
 [下载仓库 ZIP](https://github.com/donny-ai-note/OpenCampus-FZU/archive/refs/heads/main.zip) 并解压，保留目录结构，用支持 WebGL 的浏览器打开 [index.html](index.html)。网页版可离线运行，无需安装依赖或启动服务器。
 
-| 林荫道的黄昏 | 北环路的路线图 | 东区教学楼 |
+| 林荫道 | 北环路的路线图 | 东区教学楼 |
 | :---: | :---: | :---: |
-| ![黄昏时的林荫道](docs/grove.png) | ![东门至教学楼的路线图](docs/map.png) | ![教学楼前的台阶和花树](docs/arrival.png) |
+| ![林荫道与绿化带](docs/grove.png) | ![东门至教学楼的路线图](docs/map.png) | ![教学楼前的台阶和花树](docs/arrival.png) |
 
 - **实时小地图**　右下角地图始终朝北，箭头跟随实际位置和视角。点击地图放大或缩小。靠近地标时，画面会显示名称。
 - **地标**　点右上角的「地标」，从湖畔步道、双桥全景、卧龙桥、日晷广场、图书馆或音乐厅开始自由行走。选「回到路线」可以回到最近的导览点。
@@ -20,7 +20,7 @@
 - **电脑**　W / A / S / D 或方向键控制移动，按住 Shift 快走。鼠标拖动环顾四周，也可按 Q / E 左右旋转。按 Esc 回正视角。
 - **自动导览**　点击「自动行走」或按空格，约 46 秒走完全程。手动移动会接管镜头。「回到路线」将你带回最近的导览位置并暂停。
 - **快速定位**　点选四个站点或拖动进度条。也可以在[路线图](https://donny-ai-note.github.io/OpenCampus-FZU/map.html)中选择出发点。自由行走时，已走距离按实际位移累计，进度条指示最近的导览位置。
-- **保存画面**　点击「明信片」导出 PNG，保留当前视角、地点、光照和里程。
+- **保存画面**　点击「明信片」导出 PNG，保留当前视角、地点和里程。
 
 [手机竖屏预览](docs/mobile.png) · [从东门向外看](docs/outside.png)
 
@@ -28,17 +28,19 @@
 
 [![从双桥之间望向日晷、图书馆与钟塔](docs/panorama.png)](https://donny-ai-note.github.io/OpenCampus-FZU/?view=panorama)
 
-从「双桥全景」看两座桥之间的倒影。切到「卧龙桥」，沿桥面走到对岸，绕过日晷和弧形花坛，就能看到图书馆入口上方的采光顶。
+选择「双桥全景」，从思勤湖岸的石栏旁望向卧龙桥和图书馆。拖动画面，能看到钢拱、钟塔和树冠在水面上的倒影随视角变化。往后退两米，地标名称会重新出现。
+
+切到「卧龙桥」，沿桥面走到对岸，绕过日晷和弧形花坛，就能看到图书馆入口上方的采光顶。
 
 | 卧龙桥 | 日晷广场 |
 | :---: | :---: |
 | [![钢拱、扶手与桥头石阶](docs/bridge.png)](https://donny-ai-note.github.io/OpenCampus-FZU/?view=bridge) | [![日晷的铜针、时辰与校名](docs/dial.png)](https://donny-ai-note.github.io/OpenCampus-FZU/?view=dial) |
 | **图书馆** | **湖畔步道** |
-| [![图书馆南北馆、中庭和入口台阶](docs/library.png)](https://donny-ai-note.github.io/OpenCampus-FZU/?view=library) | [![黄昏的湖面和步道](docs/lake.png)](https://donny-ai-note.github.io/OpenCampus-FZU/?view=lake&sunset=1) |
+| [![图书馆南北馆、中庭和入口台阶](docs/library.png)](https://donny-ai-note.github.io/OpenCampus-FZU/?view=library) | [![思勤湖面和步道](docs/lake.png)](https://donny-ai-note.github.io/OpenCampus-FZU/?view=lake) |
 
-可直接打开 `walk.html?view=lake&sunset=1`，或将 `view` 换成 `panorama`、`bridge`、`dial`、`library`、[`music`](docs/music.png)。这些地标与导览共用同一场景，支路不计入 455 米导览里程。
+可直接打开 `walk.html?view=lake`，或将 `view` 换成 `panorama`、`bridge`、`dial`、`library`、[`music`](docs/music.png)。这些地标与导览共用同一场景，支路不计入 455 米导览里程。
 
-支持 WebGL 2 和 gzip 流式解压的浏览器会在靠近湖区时加载精细图书馆。加载失败时保留简化模型。使用 `?view=library&lite=1` 可直接体验简化版，并关闭实时倒影。
+WebGL 2 模式会加载本地天空和材质，靠近湖区时还会尝试解压精细图书馆。浏览器不支持 gzip 流式解压或加载失败时，保留简化模型。性能较低的设备可打开 `walk.html?view=panorama&lite=1`，使用简化模型、植被和天空，关闭实时倒影与动态阴影。
 
 ## 模型来源与致谢
 
@@ -53,6 +55,8 @@
 《循弧入湖》由 LILTJAYGOIN 创作，AI 参与制作。上游原创模型与场景布置按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名使用，建模程序采用 [MIT 许可](models/LICENSE-fzu-qishan-campus.txt)。本项目保留自建的[图书馆简化模型](models/library.blend)、地图、导览与渲染逻辑。上方截图由 OpenCampus-FZU 实时渲染。
 
 也感谢 **[LYFshota](https://github.com/LYFshota/FZU-Campus-3D)** 公开 FZU-Campus-3D 的校园效果图和资料索引，帮助我们对照画面、查找公开数据。我们没有复制该项目的代码、模型、照片、贴图或加工数据。
+
+感谢 [Poly Haven](https://polyhaven.com/) 的 Sergej Majboroda、Jarod Guest、Rico Cilliers 和 Dimitrios Savva 提供天空、枝叶与混凝土纹理（CC0）。感谢 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) 提供高程数据，帮助我们从桥头位置计算远山轮廓。
 
 感谢 [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)绘制校园道路与建筑轮廓，感谢 [Ma Shan Zheng 字体作者](https://github.com/google/fonts/tree/main/ofl/mashanzheng)和 [Three.js 贡献者](https://github.com/mrdoob/three.js)为校园题字和网页漫游提供支持。各项许可和实景参考见[素材记录](CREDITS.md)。
 
@@ -71,7 +75,7 @@ OpenCampus-FZU 是静态网页应用。浏览器从本地数据读取道路和�
 | 目录或文件 | 内容 |
 | --- | --- |
 | [src](src) | 三维场景、移动与碰撞、导览镜头、行人及光照 |
-| [models](models) | 可编辑的 Blender 校名石和图书馆、GLB 及离线模型数据 |
+| [models](models) | 可编辑的 Blender 校名石和图书馆、GLB、离线模型数据与湖畔材质 |
 | [data](data) | 地图快照、坐标系和数据提取说明 |
 | [漫游页面](walk.html)与[交互脚本](walk.js) | 键盘、鼠标、触屏控制，明信片导出和离线模型加载 |
 | [路线图](map.html)与[地图绘制](src/map.js) | 路线总览与实时小地图共用道路、建筑和湖岸数据 |
