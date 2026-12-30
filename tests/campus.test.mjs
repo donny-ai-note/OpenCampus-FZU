@@ -71,7 +71,7 @@ function start(loadModel=async()=>new T.Group()){
     setAnimationLoop(fn){out.draw=fn},dispose(){out.closed=true},
   }
   out.tour=createCampus(T,east,renderer,{width:375,height:445,loadModel,
-    update(m,running,status,evening){Object.assign(out,{m,running,status,evening})}})
+    update(m,running,status){Object.assign(out,{m,running,status})}})
   return out
 }
 test('the camera avoids solid scenery, including entrance walls and tree trunks',()=>{
@@ -122,10 +122,8 @@ test('idle, pause, navigation, replay and platform cleanup',async()=>{
   assert.equal(s.draw,null)
   s.tour.show(true)
   s.tour.skip(238)
-  s.tour.light(true)
   s.draw(55000)
   assert.equal(s.m,238)
-  assert.equal(s.evening,true)
   const before=s.camera.rotation.y
   s.tour.drag(58,0);s.draw(55100)
   assert.notEqual(s.camera.rotation.y,before)
@@ -264,7 +262,9 @@ test('each finger retains its role, including release order and cancellation',()
 test('all garden views enter the same collision map and return to the nearest route point',()=>{
   const state=start()
   const views=vm.runInContext('walks',env)
-  const ground=env.scenery(T,new T.Scene(),east,route,false)
+  const scene=new T.Scene()
+  const ground=env.scenery(T,scene,east,route,true,{leaves:new T.Texture(),stone:new T.Texture()})
+  assert.ok(scene.getObjectByName('Garden lake').receiveShadow)
   assert.equal(state.tour.visit('missing'),false)
   for(const v of views){
     assert.ok(state.tour.visit(v.id))
@@ -272,13 +272,66 @@ test('all garden views enter the same collision map and return to the nearest ro
     const expected=avenue(v.at[1],v.at[0])
     assert.ok(Math.hypot(spawn[0]-expected[0],spawn[1]-expected[1])<.001,v.id)
     const forward=ground.step(spawn,state.camera.rotation.y,0,1.6)
-    assert.ok(Math.hypot(forward[0]-spawn[0],forward[1]-spawn[1])>1.58,v.id)
+    const travel=Math.hypot(forward[0]-spawn[0],forward[1]-spawn[1])
+    if(v.id==='panorama'){
+      assert.ok(travel>.1&&travel<.25,'stop at the railing')
+      const back=ground.step(spawn,state.camera.rotation.y,0,-1.6)
+      assert.ok(Math.hypot(back[0]-spawn[0],back[1]-spawn[1])>1.58)
+    }else assert.ok(travel>1.58,v.id)
+    state.tour.move(1)
+    const walked=sample(state,.5)
+    const detailed=ground.step(spawn,state.camera.rotation.y,0,.5*4.6)
+    assert.ok(Math.hypot(walked[0]-detailed[0],walked[1]-detailed[1])<.01,v.id)
     state.tour.toggle()
     const pos=sample(state,.1)
-    const nearest=route.view(route.nearest(expected),1).position
+    const nearest=route.view(route.nearest(walked),1).position
     assert.ok(Math.hypot(pos[0]-nearest[0],pos[1]-nearest[1])<.01,v.id)
   }
   state.tour.dispose()
+  ground.lake.dispose()
+})
+
+test('offline daylight includes the sky, cutout foliage and stone as WebP',()=>{
+  const images=vm.runInContext(read('models/lakeside.js')+'\nlakeImages',env)
+  for(const key of ['sky','leaves','stone']){
+    assert.match(images[key],/^data:image\/webp;base64,/)
+    const bytes=Buffer.from(images[key].split(',')[1],'base64')
+    assert.equal(bytes.toString('ascii',0,4),'RIFF')
+    assert.equal(bytes.toString('ascii',8,12),'WEBP')
+    assert.equal(bytes.readUInt32LE(4)+8,bytes.length)
+  }
+})
+
+test('lake reflections clip submerged geometry, reuse small turns and resize for portrait',()=>{
+  const scene=new T.Scene(),lake=env.gardenWater(T,scene,true)
+  const water=scene.getObjectByName('Garden lake'),level=water.position.y
+  const camera=new T.PerspectiveCamera(56,16/9,.14,1080)
+  const [x,z]=avenue(388.35,7),[a,b]=avenue(404,7)
+  camera.position.set(x,1.796,z)
+  camera.rotation.set(.045,axis,0,'YXZ')
+  let count=0,target=null
+  const renderer={
+    getRenderTarget:()=>target,
+    setRenderTarget(t){target=t},
+    render(world,mirror){
+      count++
+      assert.equal(world,scene)
+      assert.ok(!water.visible)
+      assert.equal(target.width>target.height,camera.aspect>1)
+      const depth=y=>new T.Vector3(a,y,b).project(mirror).z
+      assert.ok(depth(level-.1)<-1&&depth(level+.1)>-1)
+    },
+  }
+  lake.frame(renderer,camera)
+  camera.rotation.y+=.015
+  lake.frame(renderer,camera)
+  assert.equal(count,1)
+  camera.aspect=9/16
+  camera.updateProjectionMatrix()
+  lake.frame(renderer,camera)
+  assert.equal(count,2)
+  assert.ok(water.visible&&target===null)
+  lake.dispose()
 })
 
 test('both bridge decks connect the lakeside to the plaza and block access to water',()=>{

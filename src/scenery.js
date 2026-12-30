@@ -1,6 +1,14 @@
+// Keep cosmetic detail independent of the stream that places walkable obstacles.
+function sceneryRandom(seed){
+  return ()=>{
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0
+    return seed/4294967296
+  }
+}
+
 // Static geometry is batched into spatial cells, one draw per primitive per
 // visible cell. The web and interest card builds construct exactly the same park.
-function scenery(T,scene,east,route,shadows) {
+function scenery(T,scene,east,route,shadows,maps) {
   const ground=campusGround()
   const cube=new T.BoxGeometry()
   const libraryCube=new T.BoxGeometry()
@@ -14,15 +22,11 @@ function scenery(T,scene,east,route,shadows) {
   const surface=new T.MeshLambertMaterial()
   const dummy=new T.Object3D()
   const groups=new Map()
-  let seed=831
-  function random(){
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0
-    return seed/4294967296
-  }
+  const random=sceneryRandom(831)
   const pick=arr=>arr[Math.floor(random()*arr.length)]
-  function shape(geo, p, y, w,h,d, color, yaw=0, tilt=0) {
-    const key=[geo.id,Math.floor(p[0]/110),Math.floor(p[1]/110)].join('_')
-    if(!groups.has(key))groups.set(key,{geo,items:[]})
+  function shape(geo, p, y, w,h,d, color, yaw=0, tilt=0, material=surface) {
+    const key=[geo.id,material.id,Math.floor(p[0]/110),Math.floor(p[1]/110)].join('_')
+    if(!groups.has(key))groups.set(key,{geo,material,items:[]})
     dummy.position.set(p[0],y,p[1])
     dummy.scale.set(w,h,d)
     dummy.rotation.set(0,yaw,tilt,'YXZ')
@@ -34,8 +38,8 @@ function scenery(T,scene,east,route,shadows) {
   const post=(...args)=>shape(trunk,...args)
   const tyre=(p,a,r,d,color)=>shape(hub,p,.51,r,r,d,color,a)
   // Block in a local facade coordinate system. Positive depth goes into the building.
-  function facade(p,yaw) {
-    return (x,y,z,w,h,d,col,tilt=0)=>box(offset(p,yaw,x,z),y,w,h,d,col,yaw,tilt)
+  function facade(p,yaw,material) {
+    return (x,y,z,w,h,d,col,tilt=0)=>box(offset(p,yaw,x,z),y,w,h,d,col,yaw,tilt,material)
   }
   const limestone=0xffe8bd, ivory=0xfff5dc, terra=0xb7553a
   const stone=0x60737b, ink=0x304554, glass=0x467182
@@ -90,6 +94,9 @@ function scenery(T,scene,east,route,shadows) {
   function shade(p,w,d,y=.095) {
     if(!shadows)round(p,y,w,.022,d,0x63795a,axis)
   }
+  const plants=maps&&lakesideTrees(T,shape,maps.leaves)
+  const [bx,bz]=avenue(388,7)
+  const lakeside=p=>plants&&Math.hypot(p[0]-bx,p[1]-bz)<172
   function tree(p, size=1, flowering=false) {
     ground.disk(p,.28*size)
     const yaw=random()*6.28
@@ -99,18 +106,20 @@ function scenery(T,scene,east,route,shadows) {
         pick([[0x25664b,0x37804d,0x64a849,0x9ac550],
               [0x245744,0x357346,0x64a156,0x81b55d],
               [0x246853,0x41874e,0x76b644,0xafd45e]])
+    const radius=(2.7+.83*random())*size
+    const tips=Array.from({length:5},random)
+    if(lakeside(p))return plants.tree(p,size)
     shade(p,4.9*size,4.5*size)
     post(p,ht*.32,.53*size,ht*.64,.53*size,bark,yaw)
     post(p,.61,.56*size,1.19,.56*size,0xe8e0c5,yaw)
     for(const s of [-1,1]) {
       post(offset(p,yaw,s*.76*size,0),ht*.49,.29*size,ht*.39,.3*size,bark,yaw,-s*.57)
     }
-    const radius=(2.7+.83*random())*size
     round(p,ht*.79,radius*1.87,radius*1.04,radius*1.92,greens[0],yaw)
     for(let j=0;j<5;j++){
       const a=yaw+j*1.2566
       const q=offset(p,a,0,radius*.61)
-      const h=random()
+      const h=tips[j]
       round(q,ht*(.78+h*.21),radius*(1.1+h*.26),radius*(.84+h*.33),
             radius*1.13,greens[1+Math.floor(h*1.95)],a,h*.6-.3)
     }
@@ -118,7 +127,10 @@ function scenery(T,scene,east,route,shadows) {
     round(offset(p,yaw,-.69,-.35),ht*1.15,radius*1.07,radius*.66,radius*1.15,greens[3],yaw,-.12)
   }
   function shrub(p,r,rose=false) {
-    round(p,r*.39,r*1.9,r*1.1,r*1.65,rose?pick([0xb84250,0xe06766,0xe98765]):pick([0x4e893d,0x88ac36,0xa6bf3a,0x6b9e35]),random()*6)
+    const tint=rose?pick([0xb84250,0xe06766,0xe98765]):pick([0x4e893d,0x88ac36,0xa6bf3a,0x6b9e35])
+    const a=random()*6
+    if(lakeside(p))plants.shrub(p,r,a,rose)
+    else round(p,r*.39,r*1.9,r*1.1,r*1.65,tint,a)
   }
   function lamp(p,yaw,s=1) {
     ground.disk(p,.15)
@@ -347,9 +359,9 @@ function scenery(T,scene,east,route,shadows) {
     }
   }
   campusDetails(T,scene,route,{facade,post,round,tree,shrub,lamp,bench,ground,random,tyre})
-  ground.lake=campusGarden(T,scene,ground,{box,facade,post,round,tree,shrub,lamp,bench,lane,shape,rock,random,libraryCube},!!shadows)
-  for(const {geo,items} of groups.values()) {
-    const mesh=new T.InstancedMesh(geo,surface,items.length)
+  ground.lake=campusGarden(T,scene,ground,{box,facade,post,round,tree,shrub,lamp,bench,lane,shape,rock,random,libraryCube,plants},!!shadows,maps)
+  for(const {geo,material,items} of groups.values()) {
+    const mesh=new T.InstancedMesh(geo,material,items.length)
     items.forEach(([mat,tint],i)=>{
       mesh.setMatrixAt(i,mat)
       mesh.setColorAt(i,tint)

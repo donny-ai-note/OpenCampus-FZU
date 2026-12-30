@@ -4,11 +4,7 @@ function dressGranite(T,gate){
   if(!gate.children.length)return
   const w=512,h=256
   const pixels=new Uint8Array(w*h*4)
-  let seed=7911
-  function jitter(){
-    seed=(Math.imul(seed,1664525)+1013904223)>>>0
-    return seed/4294967296
-  }
+  const jitter=sceneryRandom(7911)
   const field=new Float32Array(w*h)
   for(let size=128;size>=2;size/=2){
     const stride=w/size+1
@@ -319,12 +315,6 @@ function campusDetails(T,scene,route,parts) {
   for(let i=0;i<30;i++){
     const f=166+i*5.84
     tree(avenue(f,-146),1.8+random()*.73,i%4===2)
-    const q=avenue(f,-20.1-random()*8)
-    for(let k=0;k<6;k++){
-      const leaf=offset(q,axis,random()*2.81,random()*2.14)
-      round(leaf,.116,.81,.051,.78,k%2?0x54865b:0x85ae5b)
-      if(k===2)round(leaf,.237,.31,.233,.33,0xffb5ad)
-    }
   }
   const arbor=facade(avenue(185,-13),axis)
   arbor(0,.1,0,7,.176,10.72,0xdac5a8)

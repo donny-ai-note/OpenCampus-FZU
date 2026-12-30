@@ -1,6 +1,194 @@
+// Use world metres so mortar, age marks and damp stone keep their scale across instances.
+function lakeStone(material,map,sky){
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.grain={value:map}
+    // The GLB shares one material for blue windows and warm masonry.
+    if(sky){
+      shader.uniforms.clouds={value:sky}
+      shader.fragmentShader='uniform sampler2D clouds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 v=normalize(vViewPosition);
+        vec3 r=inverseTransformDirection(reflect(-v,normal),viewMatrix);
+        vec2 uv=vec2(.444+atan(r.x,r.z)*.159155,asin(clamp(r.y,0.,1.))*.63662);
+        vec3 daylight=pow(texture2D(clouds,uv).rgb,vec3(2.2));
+        #ifdef PHONG
+          float rim=pow(1.-clamp(dot(v,normal),0.,1.),4.);
+          outgoingLight+=mix(vec3(.04,.073,.066),daylight,smoothstep(-.18,.28,r.y))*(.047+.24*rim);
+        #else
+          float pane=smoothstep(.012,.074,diffuseColor.b-diffuseColor.r);
+          outgoingLight+=daylight*vec3(.12,.16,.18)*pane*smoothstep(-.1,.10,r.y);
+        #endif
+        #include <opaque_fragment>
+      `)
+    }
+    shader.vertexShader='varying vec3 surfaceAt;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+      #include <project_vertex>
+      vec4 p=vec4(transformed,1.);
+      #ifdef USE_INSTANCING
+        p=instanceMatrix*p;
+      #endif
+      surfaceAt=(modelMatrix*p).xyz;
+    `)
+    shader.fragmentShader='varying vec3 surfaceAt;uniform sampler2D grain;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      vec3 n=abs(normalize(cross(dFdx(surfaceAt),dFdy(surfaceAt))));
+      vec2 st=n.y>.65?surfaceAt.xz:vec2(n.x>n.z?surfaceAt.z:surfaceAt.x,surfaceAt.y);
+      float fine=texture2D(grain,st*.55).g-.45;
+      float coarse=texture2D(grain,st*.073).g-.45;
+      float stain=texture2D(grain,st*vec2(.32,.044)).g-.45;
+      diffuseColor.rgb*=clamp(1.+1.5*fine+1.32*coarse+1.42*stain,.46,1.32);
+      float wet=1.-smoothstep(-1.31,-.73,surfaceAt.y+stain*1.55);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.32,.39,.21),wet);
+      diffuseColor.rgb*=.69+.31*smoothstep(-.42,1.52,surfaceAt.y);
+    `)
+  }
+  return material
+}
+
+// A tree is instanced as tapered limbs and leaf sprays. Normals follow each
+// cluster rather than the flat twig cards so the crown catches light as a volume.
+function lakesideTrees(T,shape,texture){
+  const foliage=new T.MeshLambertMaterial({
+    map:texture,side:T.DoubleSide,alphaTest:.27,vertexColors:true,
+  })
+  foliage.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',
+      '#include <normal_fragment_begin>\nnormal*=faceDirection;')
+  }
+  const limb=new T.CylinderGeometry(.22,.5,1,7)
+  const rnd=sceneryRandom(173)
+  function treeShape(){
+    const pos=[],uv=[],normals=[],rgb=[],indices=[],wood=[]
+    const point=(az,r,h)=>new T.Vector3(r*Math.cos(az),h,-r*Math.sin(az))
+    function branch(from,to,r){
+      const d=to.clone().sub(from)
+      wood.push([from.clone().lerp(to,.5),d.length(),r,Math.atan2(-d.z,d.x),-Math.acos(d.y/d.length())])
+    }
+    const trunk=point(rnd()*6.28,.24,2.1+rnd()*.84)
+    branch(new T.Vector3(0,-.1,0),trunk,.52)
+    for(let j=0;j<10;j++){
+      const a=j*2.4+rnd()*.47,edge=j<6
+      const fork=point(a,edge?1.56:.68,3.2+rnd()*1.2)
+      branch(trunk,fork,.21+rnd()*.103)
+      for(let k=-1;k<=1;k++){
+        const angle=a+k*.33
+        const center=point(angle,(edge?2.68:1.18)+rnd()*.95,(edge?5.04:6.97)+rnd()*1.64)
+        branch(fork,center,.082+rnd()*.071)
+        for(let i=0;i<43;i++){
+          const dir=point(rnd()*6.283,1,rnd()*2.8-1.3).normalize()
+          const rad=Math.cbrt(rnd())*1.67
+          const p=center.clone().addScaledVector(dir,rad)
+          const normal=dir.clone().add(new T.Vector3(0,.84,0)).normalize()
+          const len=1.09+rnd()*.88,spin=rnd()*6.283
+          const right=point(spin,len*.35,0)
+          const up=point(spin+Math.PI/2,1,rnd()*2.5-.8).setLength(len*.5)
+          const light=(.49+rnd()*.94)*(.56+.23*(p.y-3)+.32*dir.y)
+          const base=pos.length/3
+          for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+            const corner=p.clone().addScaledVector(right,x).addScaledVector(up,y)
+            pos.push(...corner)
+            uv.push((x+1)*.5,(y+1)*.5)
+            normals.push(...normal)
+            rgb.push(light*1.3,light*1.52,light*1.41)
+          }
+          indices.push(base,base+1,base+2,base,base+2,base+3)
+        }
+      }
+    }
+    const crown=new T.BufferGeometry()
+    for(const [key,arr] of [['position',pos],['uv',uv],['normal',normals],['color',rgb]]){
+      crown.setAttribute(key,new T.Float32BufferAttribute(arr,key==='uv'?2:3))
+    }
+    crown.setIndex(indices)
+    return {wood,crown}
+  }
+  const shapes=[treeShape(),treeShape(),treeShape()]
+  function tree(p,height){
+    const {wood,crown}=shapes[Math.floor(rnd()*shapes.length)]
+    const a=rnd()*6.283, size=height*(.86+rnd()*.26)
+    const color=[0xffedb9,0xb6d2da,0xd4dbcc,0xfffdd5][Math.floor(rnd()*4)]
+    shape(crown,p,0,size,size,size,color,a,0,foliage)
+    for(const [m,h,r,yaw,tilt] of wood){
+      shape(limb,offset(p,a,m.x*size,-m.z*size),m.y*size,r*size,h*size,r*size,
+        0x72624e,a+yaw,tilt)
+    }
+  }
+  function shrub(p,r,a,rose){
+    const {crown}=shapes[rose?0:1]
+    shape(crown,p,-.64*r,.245*r,.18*r,.22*r,rose?0xff8152:0xcbde83,a,0,foliage)
+  }
+  return {tree,shrub}
+}
+
+// Cupped leaves, including split and raised pads.
+function lotusBeds(T,parts){
+  const {shape,round,plants}=parts
+  const random=sceneryRandom(229)
+  const top=plants?new T.MeshPhongMaterial({side:T.DoubleSide,vertexColors:true,specular:0x3e4433,shininess:26}):undefined
+  const stem=new T.CylinderGeometry(.5,.72,1,5)
+  function pad(split){
+    const vertices=[],colors=[],indices=[],sides=36
+    for(let i=0;i<=sides;i++){
+      const a=i/sides*(2*Math.PI-split)
+      const lip=.023*Math.cos(a*6)+.012*Math.sin(3*a+2)+.007*Math.sin(a*10)
+      const span=1+.043*Math.sin(a*3)+.022*Math.cos(a*9)
+      for(const r of [0,.42,.84,1]){
+        const d=.5*span*r
+        vertices.push(d*Math.cos(a),r*r*(.082+lip)+.011*Math.sin(a*3)*r+.008*(i%2)*r,d*Math.sin(a))
+        const color=(.58+.38*r+.12*Math.cos(a*2)+.13*(i%2))*(r===1?1.18:1)
+        colors.push(color,color,color)
+        if(i>0&&r>0){
+          const n=vertices.length/3-1
+          indices.push(n-5,n-1,n,n-5,n,n-4)
+        }
+      }
+    }
+    const geo=new T.BufferGeometry()
+    geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
+    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+    geo.setIndex(indices)
+    geo.computeVertexNormals()
+    return geo
+  }
+  const pads=plants?[pad(.34),pad(.02),pad(.63)]:[new T.CircleGeometry(.5,14).rotateX(-Math.PI/2)]
+  const petal=new T.SphereGeometry(.5,7,5)
+  const tint=[0x426548,0x638653,0x77935d,0x3c6550,0x859d5f,0x536c45]
+  function stalk(p,h,yaw,lean){
+    shape(stem,offset(p,yaw,h*.5*Math.tan(lean),0),lakeLevel+h*.5,.014,
+      h/Math.cos(lean),.014,0x8a834f,yaw,lean)
+  }
+  function flower(p,height){
+    stalk(p,height,height*19,.17)
+    for(let i=0;i<12;i++){
+      const a=i*2.399,k=i/12
+      shape(petal,offset(p,a,.054-k*.032,0),lakeLevel+height+.037,.047,.157,.059,
+        i<6?0xe687a1:0xffcbd1,a,-1.27+k*1.05)
+    }
+    round(p,lakeLevel+height+.09,.072,.055,.072,0xf5c35e)
+  }
+  // Uneven pockets, leaving the channel below the two decks clear.
+  const beds=[[-22,406,7,11,189],[21,404,6.5,12,168],
+      [-16,414,4,3,76],[16,415,4,3,54],[-6.4,402,1.8,3.8,32],
+      [-5.7,396,2.6,2.4,51],[-3.8,394.3,2.1,1.28,23],[5.7,400,2.2,2.8,41],
+      [4.1,402.5,1.3,1.2,12],[7,396.6,1.25,1.2,10]]
+  for(let i=0;i<30;i++)beds.push([-31-2*Math.sin(i*3.7),166+i*5.84,2.6,1.7,13])
+  for(const [x,z,w,d,n] of beds){
+    for(let i=0;i<n;i++){
+      const a=random()*Math.PI*2,r=Math.sqrt(random())
+      const f=z+Math.sin(a)*d*r, u=x+Math.cos(a)*w*r
+      if(Math.abs(u)>7&&Math.abs(u)<14.5)continue
+      const p=avenue(f,7+u),diameter=.24+random()*.44
+      const h=.012+(plants&&random()<.34?.125+random()*.73:random()*.018)
+      const tilt=(random()-.5)*(h>.12?.91:.13)
+      shape(pads[i%pads.length],p,lakeLevel+h,diameter,diameter,diameter*.93,tint[i%6],a,tilt,top)
+      if(h>.12)stalk(p,h,a,tilt*.77)
+      if(plants&&i%41===4)flower(offset(p,a,.21,.11),h+.31)
+    }
+  }
+}
+
 // The shore is a stylized outline, not a surveyed water boundary. Build the
 // water, retaining walls and walkable edges from one polygon.
-const lakeLevel=-.94
+const lakeLevel=-1.39
 function gardenWater(T,scene,reflect){
   const points=lakeEdge.map(([r,f])=>avenue(f,r))
   const shape=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)))
@@ -8,117 +196,162 @@ function gardenWater(T,scene,reflect){
   geometry.rotateX(-Math.PI/2)
   const level=lakeLevel
   const virtual=new T.PerspectiveCamera()
+  virtual.zoom=.88
   const projection=new T.Matrix4()
-  const target=reflect?new T.WebGLRenderTarget(512,384,{depthBuffer:true}):null
+  const plane=new T.Plane(),clip=new T.Vector4(),far=new T.Vector4()
+  const target=reflect?new T.WebGLRenderTarget(1024,640,{depthBuffer:true}):null
   const material=new T.ShaderMaterial({
+    lights:reflect,
     defines:reflect?{MIRROR:1}:{},
     uniforms:{
+      ...T.UniformsUtils.clone(T.UniformsLib.lights),
       projection:{value:projection}, reflected:{value:target?.texture||null},
-      warm:{value:0},
     },
     vertexShader:`
+      #include <common>
+      #include <shadowmap_pars_vertex>
       varying vec3 point;
       void main(){
-        point=(modelMatrix*vec4(position,1.)).xyz;
-        gl_Position=projectionMatrix*viewMatrix*vec4(point,1.);
+        vec4 worldPosition=modelMatrix*vec4(position,1.);
+        vec3 transformedNormal=normalMatrix*normal;
+        #include <shadowmap_vertex>
+        point=worldPosition.xyz;
+        gl_Position=projectionMatrix*viewMatrix*worldPosition;
       }`,
     fragmentShader:`
+      #include <common>
+      #include <packing>
+      #include <shadowmap_pars_fragment>
+      uniform bool receiveShadow;
+      #include <shadowmask_pars_fragment>
       varying vec3 point;
-      uniform float warm;
       #ifdef MIRROR
         uniform sampler2D reflected;
         uniform mat4 projection;
       #endif
+      float hash(vec2 p){
+        vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
+        q+=dot(q,q.yzx+33.33);
+        return fract((q.x+q.y)*q.z);
+      }
+      float swell(vec2 p){
+        vec2 i=floor(p),f=fract(p);
+        f=f*f*(3.-2.*f);
+        return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+                   mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y)-.5;
+      }
       void main(){
         vec3 delta=cameraPosition-point;
-        float distanceToEye=length(delta);
-        vec3 eye=delta/distanceToEye;
+        vec3 eye=normalize(delta);
         vec2 p=point.xz;
-        float wave=sin(dot(p,vec2(.81,2.13))+.87*sin(p.x*1.88))
-                 +.57*sin(dot(p,vec2(1.4,4.1))+.83*cos(p.y*2.12));
-        float fine=sin(p.y*12.+sin(p.x*4.)*1.21+p.x*1.62);
-        wave+=fine*.38*(1.-smoothstep(5.,33.,distanceToEye));
-        float ripple=wave*(1.-smoothstep(18.,127.,distanceToEye));
-        vec3 deep=mix(vec3(.062,.25,.238),vec3(.124,.295,.378),warm);
-        vec3 sky=mix(vec3(.63,.855,.92),vec3(.996,.722,.516),warm);
-        float fresnel=pow(1.-max(0.,eye.y),3.);
-        vec3 reflection=sky;
+        vec2 t=vec2(dot(p,vec2(-.299,-.954)),dot(p,vec2(-.954,.299)));
+        float a=swell(t*vec2(1.34,6.8));
+        float b=swell(t*vec2(3.3,19.6)+a);
+        float c=swell(t*vec2(5.4,39.2)-b);
+        float band=1.-smoothstep(8.,43.,length(delta));
+        vec2 slope=vec2(a*.36+b,b*.65+a+c*.6*band);
+        vec3 deep=vec3(.023,.052,.035)*(.96+.25*a+.24*b);
+        float fresnel=pow(1.-clamp(eye.y+.018*slope.y,0.,1.),4.);
         #ifdef MIRROR
           vec4 clip=projection*vec4(point,1.);
           vec2 uv=clip.xy/clip.w*.5+.5;
-          uv+=vec2(.0009*ripple,.0018*ripple);
-          vec3 tint=texture2D(reflected,clamp(uv,.002,.998)).rgb;
-          reflection=mix(sky,pow(max(vec3(.001),tint),vec3(.455)),.92);
+          uv+=slope*vec2(.003,.011)*(.46+.78*band);
+          vec3 reflection=texture2D(reflected,clamp(uv,.001,.999)).rgb;
         #else
-          reflection*=.88+.09*sin(p.y*.146+p.x*.14)+.025*ripple;
+          vec3 reflection=vec3(.32,.5,.61)*(.92+.15*a+.18*b);
         #endif
-        vec3 water=mix(deep,reflection,.21+.51*fresnel);
-        float glint=smoothstep(1.14,1.68,ripple)*(1.-smoothstep(8.,38.,distanceToEye));
-        water+=vec3(.022,.042,.039)*ripple+glint*vec3(.38,.36,.28);
-        gl_FragColor=vec4(water,1.);
+        vec3 water=mix(deep,reflection*vec3(.96,.98,.94),.216+.71*fresnel);
+        gl_FragColor=vec4(water*mix(.57,1.,getShadowMask()),1.);
+        #include <colorspace_fragment>
       }`,
   })
   const surface=new T.Mesh(geometry,material)
+  surface.receiveShadow=reflect
   surface.position.y=level
   surface.name='Garden lake'
   scene.add(surface)
   const look=new T.Vector3(), lastLook=new T.Vector3()
   const frustum=new T.Frustum(), view=new T.Matrix4()
   const bounds=new T.Box3().setFromObject(surface)
-  let lastLight
-  function frame(renderer,camera,night){
-    material.uniforms.warm.value=night?1:0
+  let valid=false
+  function frame(renderer,camera){
     if(!target||!renderer.setRenderTarget||bounds.distanceToPoint(camera.position)>144)return
     camera.updateMatrixWorld()
     view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
     if(!frustum.setFromProjectionMatrix(view).intersectsBox(bounds))return
-    // Reuse a projection while panning at sub-pixel angles. The custom
-    // projection keeps reflections anchored to the scene between refreshes.
+    // The extra field around the mirror covers small turns and ripple offsets.
     camera.getWorldDirection(look)
     look.y=-look.y
     const p=camera.position
-    if(lastLight===night && Math.hypot(virtual.position.x-p.x,virtual.position.z-p.z,
-        virtual.position.y+p.y-2*level)<.24 && virtual.getWorldDirection(lastLook).dot(look)>.9997 &&
+    if(valid && Math.hypot(virtual.position.x-p.x,virtual.position.z-p.z,
+        virtual.position.y+p.y-2*level)<.24 && virtual.getWorldDirection(lastLook).dot(look)>.999 &&
         camera.aspect===virtual.aspect && Math.abs(camera.fov-virtual.fov)<.15)return
-    lastLight=night
+    valid=true
     virtual.position.set(p.x,2*level-p.y,p.z)
     virtual.up.set(0,-1,0)
     virtual.lookAt(look.add(virtual.position))
+    if(camera.aspect<1)target.setSize(640,1024)
+    else target.setSize(1024,640)
     virtual.aspect=camera.aspect
     virtual.fov=camera.fov
     virtual.near=camera.near
     virtual.far=camera.far
     virtual.updateProjectionMatrix()
     virtual.updateMatrixWorld()
+    // Set the near plane to the water surface so submerged foundations cannot reflect.
+    plane.setComponents(0,1,0,-level).applyMatrix4(virtual.matrixWorldInverse)
+    clip.set(...plane.normal,plane.constant)
+    far.set(Math.sign(clip.x),Math.sign(clip.y),1,1).applyMatrix4(virtual.projectionMatrixInverse)
+    clip.multiplyScalar(2/clip.dot(far))
+    const matrix=virtual.projectionMatrix.elements
+    matrix[2]=clip.x;matrix[6]=clip.y;matrix[10]=clip.z+1;matrix[14]=clip.w
+    virtual.projectionMatrixInverse.copy(virtual.projectionMatrix).invert()
     projection.multiplyMatrices(virtual.projectionMatrix,virtual.matrixWorldInverse)
     const saved=renderer.getRenderTarget()
-    const previous=renderer.shadowMap.needsUpdate
+
     surface.visible=false
     try{
-      renderer.shadowMap.needsUpdate=false
       renderer.setRenderTarget(target)
       renderer.render(scene,virtual)
     }finally{
       renderer.setRenderTarget(saved)
-      renderer.shadowMap.needsUpdate=previous
       surface.visible=true
     }
   }
-  return {frame,invalidate(){lastLight=undefined},dispose(){target?.dispose()}}
+  return {frame,invalidate(){valid=false},dispose(){target?.dispose()}}
 }
 
-function campusGarden(T,scene,ground,parts,quality){
-  const {box,facade,post,round,tree,shrub,lamp,bench,lane,shape,rock,random}=parts
+function campusGarden(T,scene,ground,parts,quality,maps){
+  const {box,facade,post,round,tree,shrub,lamp,bench,lane,shape,rock,random,plants}=parts
   const write=lettering(T,scene)
-  const wall=facade(avenue(0),axis)
+  const stoneFinish=maps?lakeStone(new T.MeshLambertMaterial(),maps.stone):undefined
+  const paint=maps?lakeStone(new T.MeshPhongMaterial({specular:0x626d7a,shininess:55}),maps.stone,maps.sky):undefined
+  const wall=facade(avenue(0),axis,stoneFinish)
+  const girder=facade(avenue(0),axis,paint)
   const trim=0xffefd0, bronze=0x765038, slate=0x40575d
   const green=0x145348, curb=0xa29a83
   const water=gardenWater(T,scene,quality)
+  const foliage=sceneryRandom(79)
   for(let i=0;i<lakeEdge.length;i++){
     const [r,f]=lakeEdge[i],[u,v]=lakeEdge[(i+1)%lakeEdge.length]
     const a=avenue(f,r),b=avenue(v,u)
     const length=Math.hypot(r-u,f-v)
-    box(between(a,b,.5),-.45,.38,1.18,length+.19,0x8e887b,angleTo(a,b))
+    if(f===bridgeEnd&&v===bridgeEnd){
+      // The far balustrade sits on a cantilever, above a recessed bank.
+      wall(0,-.79,421.7,84,1.78,.72,0x464136)
+      wall(0,-.145,420.55,84,.43,3.12,0xaea592)
+      wall(0,.061,419,84,.094,.18,0xd7cec2)
+      wall(0,-.321,419,84,.064,.14,0x6d6355)
+      for(let k=-19;k<=19;k++){
+        const x=7+k*2.2
+        wall(x,-.116,418.978,.017,.34,.03,0x675f58)
+        if(k%2||bridgeCenters.some(c=>Math.abs(c-x)<3.7))continue
+        const p=avenue(420.12,x)
+        post(p,-.97,.66,1.52,.66,0x5c5649)
+        post(p,-.47,.86,.27,.86,0x756e60)
+        wall(x,-.472,420.19,.32,.27,2.34,0x5f5a4d)
+      }
+    }else box(between(a,b,.5),-.71,.38,1.67,length+.19,0x8e887b,angleTo(a,b),0,stoneFinish)
     if(f===v && (f===bridgeStart||f===bridgeEnd)){
       let left=Math.min(r,u)
       function rail(right){
@@ -152,7 +385,7 @@ function campusGarden(T,scene,ground,parts,quality){
     const count=Math.ceil(length/6.9)
     for(let j=0;j<count;j++){
       const p=between(a,b,j/count)
-      tree(p,.93+random()*.78,j%9===3)
+      grove(p,.93+random()*.68)
       for(let k=0;k<3;k++){
         shape(rock,offset(p,axis,random()*4-2,random()*3-1),.34,2.7,
           .75+random(),1.8,random()>.62?0x998878:0x6c7970,random()*5)
@@ -169,33 +402,53 @@ function campusGarden(T,scene,ground,parts,quality){
     const border=i===8||i===10||i===17||i===19||j===22
     wall(x,.138,353.75+j*1.5,1.48,.016,1.48,border?0x797e82:tiles[(i*13+j*17+i*j)%5])
   }
-  const steel=0x55708b,stone=0xc3bcb1
+  const steel=0x3e6585,stone=0xc3bcb1
   const span=bridgeEnd-bridgeStart,mid=bridgeStart+span/2
   const crown=bridgeLevel(mid),end=bridgeLevel(bridgeStart)
   // A parabolic steel rib runs both higher and farther out than the deck.
   function rib(half,[x,h],[topX,topH],radius){
     const path=new T.QuadraticBezierCurve3(new T.Vector3(x,h,-half),
       new T.Vector3(2*topX-x,2*topH-h,0),new T.Vector3(x,h,half))
-    return new T.TubeGeometry(path,48,radius,12)
+    return new T.TubeGeometry(path,64,radius,20)
   }
   const arch=rib(12.5,[2.5,crown+.75-4],[4.9,crown+.75],.217)
   const chord=rib(9.3,[3.55,bridgeLevel(mid+9.3)-.61],[3.55,crown-.61],.18)
   const handrail=rib(span/2,[bridgeRail,end+1.07],[bridgeRail,crown+1.07],.048)
+  // Steel sleeves at the springings, and welds along the arch tubes.
+  const sleeve=new T.CylinderGeometry(.5,.5,1,24)
+  function joint(r,side,t,halfLength,diameter,color){
+    const path=arch.parameters.path
+    const u=path.getPoint((t-halfLength)/25+.5),v=path.getPoint((t+halfLength)/25+.5)
+    const a=avenue(mid+u.z,r+u.x*side),b=avenue(mid+v.z,r+v.x*side)
+    const len=u.distanceTo(v)
+    shape(sleeve,between(a,b,.5),(u.y+v.y)*.5,diameter,len,diameter,color,
+      Math.atan2(a[1]-b[1],b[0]-a[0]),-Math.acos((v.y-u.y)/len),paint)
+  }
   const stairs=11,run=4.94,step=run/stairs
   const inner=2.14
   for(const r of bridgeCenters){
     for(const s of [-1,1]){
       const yaw=s>0?axis:axis+Math.PI
       for(const pipe of [arch,chord,handrail]){
-        shape(pipe,avenue(mid,r),0,1,1,1,0x8ba5c0,yaw)
+        shape(pipe,avenue(mid,r),0,1,1,1,0x91a6bf,yaw,0,paint)
+      }
+      for(const t of [-9.55,-4.77,0,4.77,9.55]){
+        joint(r,s,t,.021,.45,0x6a869e)
+        joint(r,s,t+.017,.009,.453,0x93a9c2)
+      }
+      for(const end of [-1,1]){
+        joint(r,s,end*11.96,.275,.493,0x536682)
+        joint(r,s,end*11.926,.053,.659,0x7388a3)
+        joint(r,s,end*12.22,.114,.62,0x35425a)
+        joint(r,s,end*11.674,.021,.52,0x3e5871)
       }
       const x=r+s*bridgeRail
       ground.box(avenue(mid,x),axis,.1,span)
       for(let i=0;i<=216;i++){
         const f=bridgeStart+i*span/216,h=bridgeLevel(f)
-        if(i%12)wall(x,h+.59,f,.027,.83,.033,steel)
+        if(i%12)girder(x,h+.59,f,.027,.83,.033,steel)
         else {
-          wall(x,h+.55,f,.065,1,.072,steel)
+          girder(x,h+.55,f,.065,1,.072,steel)
           wall(x,h+.08,f,.14,.052,.14,slate)
         }
       }
@@ -204,12 +457,23 @@ function campusGarden(T,scene,ground,parts,quality){
       const d=i*9.3/4,f=mid+d
       const lower=chord.parameters.path.getPoint(.5+i/8)
       const upper=arch.parameters.path.getPoint(.5+d/25)
-      wall(r,lower.y+.12,f,7.12,.29,.2,steel)
-      if(Math.abs(i)===4)continue
+      girder(r,lower.y+.115,f,7.12,.25,.171,0x344759)
+      girder(r,lower.y-.008,f,7.12,.035,.243,steel)
+      if(Math.abs(i)===4){
+        const drop=lower.y+.4
+        for(const side of [-1,1]){
+          const p=avenue(f+Math.sign(i)*1.49,r+side*2.54)
+          box(p,lower.y-drop/2,Math.hypot(drop,3),.25,.23,0x515e70,
+            axis+Math.PI/2,-Math.sign(i)*Math.atan2(drop,3),paint)
+        }
+        continue
+      }
       for(const s of [-1,1]){
         const dx=upper.x-lower.x,dy=upper.y-lower.y
-        wall(r+s*(lower.x+upper.x)/2,(upper.y+lower.y)/2,f,
-          Math.hypot(dx,dy),.165,.18,steel,Math.atan2(dy,s*dx))
+        const x=r+s*(lower.x+upper.x)/2,top=(upper.y+lower.y)/2
+        const tilt=Math.atan2(dy,s*dx),len=Math.hypot(dx,dy)
+        girder(x,top,f,len,.149,.135,0x365c7d,tilt)
+        for(const k of [-1,1])girder(x,top,f+.077*k,len,.194,.021,0x7799b6,tilt)
       }
     }
     // Eleven shallow treads at either end leave both pushing strips smooth.
@@ -223,10 +487,14 @@ function campusGarden(T,scene,ground,parts,quality){
       const a=join(i),b=join(i+1),c=(a+b)/2
       const y=bridgeLevel(a),z=bridgeLevel(b)
       const len=Math.hypot(b-a,z-y),tilt=Math.atan2(z-y,b-a)
-      const strip=(x,h,w,t,color)=>box(avenue(c,r+x),(y+z)/2+h,len+.003,t,w,color,axis+Math.PI/2,tilt)
-      strip(0,-.19,2*bridgeHalf,.34,0x858485)
+      const strip=(x,h,w,t,color)=>box(avenue(c,r+x),(y+z)/2+h,len+.003,t,w,color,
+        axis+Math.PI/2,tilt,color===steel?paint:stoneFinish)
+      strip(0,-.19,2*bridgeHalf,.34,0x9b9690)
+      for(const x of [-1.16,1.16])strip(x,-.41,.28,.11,0x625e5c)
       for(const s of [-1,1]){
         strip(s*2.44,-.017,.6,.034,0x9d9a93)
+        strip(s*2.998,-.306,.028,.047,0x454f55)
+        strip(s*2.996,-.052,.048,.064,0xd5d0c9)
         strip(s*bridgeRail,.013,.26,.088,stone)
         strip(s*bridgeRail,.185,.043,.044,steel)
         strip(s*bridgeRail,.989,.043,.036,steel)
@@ -245,10 +513,24 @@ function campusGarden(T,scene,ground,parts,quality){
     }
     for(const s of [-1,1]){
       const f=mid+s*12.5
-      wall(r,-.68,f+s*.95,6.42,1.05,3.24,0x727782)
-      wall(r,-.2,f+s*.9,6.5,.14,3.09,0x939395)
-      wall(r,.07,f+s*.53,6.23,.45,2.2,0x8c8984)
-      wall(r,.36,f,6.1,.15,1.44,0xb4b1a9)
+      wall(r,-1.46,f+s*1.82,7.12,.51,4.96,0x6d5d51)
+      wall(r,-1.14,f+s*1.36,6.53,.21,3.68,0x686055)
+      wall(r,-.69,f+s*1.44,6.38,.94,2.41,0x867b6d)
+      wall(r,-.16,f+s*1.66,6.49,.14,2.01,0x8b8276)
+      wall(r,-.32,f+s*.25,6.44,.082,.086,0x65594b)
+      for(let k=-2;k<=2;k++){
+        const x=r+k*1.22
+        wall(x,-.682,f+s*.224,.026,.96,.024,0x594e45)
+        for(const y of [-.47,-.87])wall(x+.31,y,f+s*.226,.046,.046,.023,0x514d44)
+      }
+      for(const k of [-1,1]){
+        const x=r+k*2.5
+        wall(x,-.984,f,1.09,.24,1.04,0x534e44)
+        girder(x,-.84,f,.85,.064,.75,0x38404a)
+        for(const u of [-.32,.32]){
+          for(const v of [-.28,.28])post(avenue(f+v,x+u),-.78,.069,.072,.069,0xa79e90)
+        }
+      }
     }
   }
 
@@ -310,36 +592,18 @@ function campusGarden(T,scene,ground,parts,quality){
   shape(new T.CylinderGeometry(.043,.08,1,16),offset(dial,0,0,1.31),2.19,
     1,Math.hypot(2.62,1.32),1,0x795234,Math.PI/2,-Math.atan2(2.62,1.32))
 
-  // Lily pads collect along the sheltered banks, clear of the bridge decks.
-  for(const side of [-1,1]){
-    for(let i=0;i<180;i++){
-      const x=7+side*(16+random()*15),f=391+random()*26
-      const size=.21+random()*.48
-      shape(drum,avenue(f,x),lakeLevel+.017+random()*.035,size,.016,size*.92,
-        [0x385832,0x547338,0x708946,0x647932][i%4],i,.13*random())
-      if(i%19===0)round(avenue(f,x),lakeLevel+.113,.18,.19,.18,0xffc5c7)
-    }
-  }
+  lotusBeds(T,parts)
 
-  // Reuse a spray of small leaf triangles to break up the canopy silhouette.
-  const spray=new T.BufferGeometry(),vertices=[]
-  for(let i=0;i<140;i++){
-    const a=random()*Math.PI*2,r=Math.sqrt(random())
-    const x=r*Math.cos(a),y=random()-.45*r,z=r*Math.sin(a)
-    vertices.push(x,y,z,x+.21,y+random()*.33,z+.1,x-.1,y-.06,z+.29)
-  }
-  spray.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
-  spray.computeVertexNormals()
   function grove(p,size){
     ground.disk(p,.27*size)
+    if(plants)return plants.tree(p,size)
     post(p,2.8*size,.53*size,5.6*size,.52*size,0x534739)
     for(let j=0;j<33;j++){
-      const a=j*2.4,d=Math.sqrt(random())*3.8*size
-      const q=offset(p,a,d,0),h=(5.3+random()*3.9)*size-.28*d
+      const a=j*2.4,d=Math.sqrt(foliage())*3.8*size
+      const q=offset(p,a,d,0),h=(5.3+foliage()*3.9)*size-.28*d
       const tint=[0x2d5032,0x3e602e,0x49632d,0x6e813d][j%4]
       if(j<6)post(offset(p,a,size,0),4.1*size,.24,4*size,.22,0x564733,a,-.58)
       shape(rock,q,h,2.67*size,1.85*size,2.34*size,tint,a,.35)
-      if(quality)shape(spray,q,h,1.63*size,1.62*size,1.63*size,tint,a,(j%5)*.53)
     }
   }
   // Library core follows OSM 938330356. One palette and one shared cube
@@ -413,6 +677,19 @@ function campusGarden(T,scene,ground,parts,quality){
       shrub(avenue(f-3,r),1.5)
     }
   }
+  for(const [r,f,h] of [[-8,459,.91],[-13,455,1.07],[-3,461,.63],[18,455,.8],[26,464,1.2]]){
+    grove(avenue(f,r),h)
+  }
+  for(let i=-4;i<=4;i++)grove(avenue(597+4*(i%2),7+i*6),1.34+random()*.48)
+  // The bank on the left curves back to f=426 beyond the terrace.
+  for(const side of [-1,1]){
+    const bank=side<0?427:418
+    for(let i=0;i<11;i++)grove(avenue(bank+i*1.4,side*(59+i*7)),.79+random()*.58)
+  }
+  for(const [r,f] of [[61,385],[55,378],[67,374],[63,362],[70,345],[74,368],[81,381],[92,384],[110,391]]){
+    grove(avenue(f,r),1.08+random()*.52)
+    shrub(avenue(f-2,r-1),1.51)
+  }
   // Small plantings along the walk split up the long beds. A coarse,
   // low-sided mesh keeps these accents cheap on the mobile renderer.
   for(let i=0;i<13;i++){
@@ -438,7 +715,7 @@ function campusGarden(T,scene,ground,parts,quality){
   // Break up the horizon between buildings without blocking either approach.
   for(const side of [-1,1]){
     for(let i=0;i<20;i++){
-      const f=417+i*5.48+random()*4
+      const f=(side<0?427:417)+i*5.48+random()*4
       const r=side*(55+random()*25+(f-417)*.29)
       grove(avenue(f,r),1+random()*.66)
     }
@@ -468,6 +745,7 @@ function campusGarden(T,scene,ground,parts,quality){
   }
   for(const [f,r] of [[340,-7.7],[421,-41],[340,36],[288,47],[266,71],[394,51],[348,148]]){
     const p=avenue(f,r)
+    if(f>=340&&r<60){grove(p,1.09);continue}
     ground.disk(p,.49)
     post(p,3.54,.86,7.06,.85,bronze)
     for(let j=0;j<11;j++){

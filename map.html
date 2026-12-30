@@ -60,7 +60,7 @@ drawCampusMap(base)
 for(const view of walks){
   const link=document.createElement('a')
   link.textContent=view.name+' ↗'
-  link.href='walk.html?view='+view.id+(query.has('sunset')?'&sunset=1':'')
+  link.href='walk.html?view='+view.id
   document.querySelector('.detours').append(link)
 }
 const buttons=sights.map(({name,meter})=>{
@@ -78,7 +78,7 @@ slider.oninput=()=>{
   const [x,z]=route.at(+slider.value)
   document.querySelector('#pin').setAttribute('transform','translate('+x+' '+z+')')
   document.querySelector('output').value=slider.value+' / '+slider.max+' 米'
-  document.querySelector('.action').href='walk.html?m='+slider.value+(query.has('sunset')?'&sunset=1':'')
+  document.querySelector('.action').href='walk.html?m='+slider.value
   buttons.forEach((el,i)=>el.setAttribute('aria-current',String(sights[i].meter===+slider.value)))
 }
 slider.oninput()

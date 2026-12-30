@@ -1,10 +1,10 @@
 // Host applications supply the scoped Three.js runtime, the renderer, and
 // a model loader. No DOM globals, networking or platform APIs are used here.
-function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update,onView,quality=false}) {
+function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,maps,update,onView,quality=false}) {
   const scene=new T.Scene()
   const camera=new T.PerspectiveCamera(60,width/height,.14,1080)
   const route=campusRoute(east.route)
-  const sky=campusSky(T,scene)
+  const sky=campusSky(T,scene,maps)
   const shadows=quality && renderer.shadowMap
   if(shadows){
     shadows.enabled=true
@@ -13,20 +13,19 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update
     sky.sun.castShadow=true
     const shadow=sky.sun.shadow
     shadow.mapSize.set(2048,2048)
-    Object.assign(shadow.camera,{left:-56,right:56,top:56,bottom:-56,near:1,far:255})
+    Object.assign(shadow.camera,{left:-67,right:67,top:67,bottom:-67,near:1,far:290})
     shadow.camera.updateProjectionMatrix()
     shadow.normalBias=.065
     shadow.bias=-.00027
   }
-  const ground=scenery(T,scene,east,route,shadows)
+  const ground=scenery(T,scene,east,route,shadows,maps)
   let graniteMap
   const pose=walkers(T,scene,route,shadows)
   let distance=0, yaw=0, pitch=0, running=false, closed=false, visible=true
-  let last=0,previous='',pending=0,status='loading',evening=false
+  let last=0,previous='',pending=0,status='loading'
   let foot=null,forward=0,side=0,spin=0,speed=4.6
   let walked=0,gait=0,elapsed=0
-  // Let the host canvas present a complete frame after jumps, model loads
-  // and lighting changes, then stop issuing draw calls while stationary.
+  // Let the host canvas present a complete frame after jumps and model loads.
   function invalidate(){pending=3}
   const total=route.total
   function report(){
@@ -35,7 +34,7 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update
     const direction=['北','东北','东','东南','南','西南','西','西北'][
       ((Math.round(-(bearing+yaw)*4/Math.PI)%8)+8)%8]
     const label=foot?foot.place:''
-    const fields=[m,running,status,evening,!!foot,Math.floor(walked),direction,label]
+    const fields=[m,running,status,!!foot,Math.floor(walked),direction,label]
     const key=fields.join('/')
     if(previous!==key){previous=key;update(...fields)}
   }
@@ -77,7 +76,12 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update
     const blend=smooth(0,.42,elapsed)
     if(blend<1)invalidate()
     const height=1.65+ground.height(next)+.025*Math.sin(gait*2*Math.PI)
-    const fov=clamp(86-(camera.aspect-.48)*16,59,85)
+    let fov=clamp(86-(camera.aspect-.48)*16,59,85)
+    if(foot.view==='panorama'){
+      // Keep both arches in shot, then ease back into the walking lens.
+      const wide=clamp(2*Math.atan(.92/camera.aspect)*180/Math.PI,54,96)
+      fov=mix(wide,fov,smooth(0,5,walked))
+    }
     return {
       position:next,yaw:foot.yaw,pitch:mix(foot.pitch,0,blend),
       height:mix(foot.height,height,blend),fov:mix(foot.fov,fov,blend),
@@ -128,7 +132,12 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update
     detail.position.set(libraryOrigin[0],.045,libraryOrigin[1])
     detail.rotation.y=axis
     detail.traverse(o=>{
-      if(o.isMesh)o.castShadow=o.receiveShadow=!!shadows
+      if(!o.isMesh)return
+      o.castShadow=o.receiveShadow=!!shadows
+      if(maps){
+        o.material.color.setRGB(1.14,1.22,1.26)
+        lakeStone(o.material,maps.stone,maps.sky)
+      }
     })
     ground.library.visible=false
     scene.add(detail)
@@ -156,10 +165,10 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update
     camera.fov=view.fov
     camera.updateProjectionMatrix()
     pose(foot?foot.progress+walked:distance)
-    sky.frame(camera,evening,shadows)
-    ground.lake.frame(renderer,camera,evening)
+    sky.frame(camera,shadows)
+    ground.lake.frame(renderer,camera)
     renderer.render(scene,camera)
-    onView?.(camera)
+    onView?.(camera,walked<2?foot?.view:undefined)
     report()
     pending=Math.max(0,pending-1)
   }
@@ -177,7 +186,7 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update
     const heading=angleTo(position,avenue(view.target[1],view.target[0]))
     skip(route.nearest(position))
     startWalking()
-    Object.assign(foot,{position,yaw:heading,place:locationName(position)})
+    Object.assign(foot,{position,yaw:heading,view:id,place:locationName(position)})
     pitch=view.pitch
     elapsed=1
     notify()
@@ -195,24 +204,17 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update
     running=!running
     notify()
   }
-  function light(on){
-    evening=on
-    sky.timeOfDay(on)
-    if(shadows)shadows.needsUpdate=true
-    notify()
-  }
   function show(on){
     visible=on
     if(!on)pause()
     else notify()
     renderer.setAnimationLoop(on?draw:null)
   }
-  sky.timeOfDay(false)
   loadGate()
   draw(0)
   renderer.setAnimationLoop(draw)
   return {
-    skip,visit,pause,toggle,show,light,
+    skip,visit,pause,toggle,show,
     resize(w,h){
       renderer.setSize(w,h,false)
       camera.aspect=w/h
@@ -250,6 +252,7 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,update
       disposeRoot(scene)
       graniteMap?.dispose()
       ground.lake.dispose()
+      if(maps)Object.values(maps).forEach(map=>map.dispose())
       if(shadows)sky.sun.shadow.dispose()
       renderer.dispose()
     },

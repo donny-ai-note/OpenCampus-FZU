@@ -14,18 +14,23 @@ async function run(){
     const page=await browser.newPage({viewport:{width:1366,height:836}})
     const errors=[]
     page.on('pageerror',e=>errors.push(e.message))
-    page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+    page.on('console',m=>{
+      if(m.type()==='error'||m.text().includes('天空和材质未加载'))errors.push(m.text())
+    })
     page.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Network request '+r.url())})
     const url=pathToFileURL(path.join(root,'index.html')).href
     const ready=()=>page.waitForSelector('body[data-model=ok] canvas',{timeout:12000})
     const shot=async name=>{
       if(!capture)return
       await page.waitForTimeout(450)
-      await page.screenshot({path:path.join(root,'docs',name+'.png')})
+      const style=name==='panorama'?'#interface{display:none!important}':''
+      await page.screenshot({path:path.join(root,'docs',name+'.png'),style})
     }
     await page.goto(url)
     await ready()
     assert.equal(await page.getAttribute('body','data-library'),null)
+    assert.equal(await page.locator('#time').count(),0)
+    assert.equal(await page.locator('script[src="models/lakeside.js"]').count(),1)
     await shot('walk')
     const initial=await page.getAttribute('#minimap svg','viewBox')
     const arrow=await page.getAttribute('#you','transform')
@@ -40,7 +45,6 @@ async function run(){
     await page.waitForFunction(()=>Number(document.querySelector('input').value)>0)
     await page.click('#play')
     await page.click('#stops button:nth-child(2)')
-    await page.click('#time')
     await shot('grove')
     assert.equal(await page.inputValue('#position'),'90')
     await page.mouse.move(401,390)
@@ -55,12 +59,13 @@ async function run(){
     await page.click('#next')
     await page.click('#map')
     await page.waitForSelector('#progress')
+    assert.equal(new URL(page.url()).search,'?m=238')
     assert.equal(await page.inputValue('#progress'),'238')
+    assert.equal(await page.locator('.detours a[href="walk.html?view=panorama"]').textContent(),'双桥全景 ↗')
     await shot('map')
     await page.locator('.detours a').first().click()
     await ready()
     assert.equal(await page.textContent('#location'),'湖畔步道')
-    assert.equal(await page.textContent('#time span'),'黄昏')
     await page.waitForSelector('body[data-library=detail]',{timeout:15000})
     await shot('lake')
     await page.waitForFunction(v=>document.querySelector('#minimap svg').getAttribute('viewBox')!==v,initial)
@@ -70,13 +75,19 @@ async function run(){
       assert.equal(await page.textContent('#location'),name)
       assert.equal(await page.getAttribute('#explore','aria-expanded'),'false')
       assert.equal(await page.getAttribute('body','data-mode'),'free')
+      if(id==='panorama'){
+        assert.equal(await page.textContent('[data-view="panorama"]'),'双桥全景')
+        await page.waitForSelector('#labels span:visible',{state:'hidden'})
+        const [card]=await Promise.all([page.waitForEvent('download'),page.click('#photo')])
+        const lake=path.join(process.env.FZU_PREVIEW||tmpdir(),'siqin-lake.png')
+        await card.saveAs(lake)
+        assert.ok(statSync(lake).size>50000)
+      }
       if(id==='library'){
-        await page.click('#time')
         await page.locator('#labels').getByText('图书馆').first().waitFor({timeout:5000})
       }
       await shot(id)
     }
-    await page.click('#time')
     await page.click('#play')
     await page.click('#map')
     await page.waitForSelector('#progress')
@@ -84,8 +95,6 @@ async function run(){
     await page.click('.action')
     await ready()
     assert.equal(await page.inputValue('#position'),'455')
-    assert.equal(await page.textContent('#time span'),'黄昏')
-    await page.click('#time')
     await shot('arrival')
     await page.click('#play')
     await page.waitForFunction(()=>Number(document.querySelector('input').value)<100)
@@ -114,8 +123,9 @@ async function run(){
     await shot('outside')
     for(const [width,height] of [[390,844],[320,568],[844,390],[1280,600]]){
       await page.setViewportSize({width,height})
-      await page.goto(url+'?lite&m=90&sunset=1')
+      await page.goto(url+'?lite&m=90')
       await ready()
+      assert.equal(await page.locator('script[src="models/lakeside.js"]').count(),0)
       assert.equal(await page.inputValue('#position'),'90')
       const layout=await page.evaluate(()=>{
         const b=sel=>document.querySelector(sel).getBoundingClientRect()

@@ -1,10 +1,11 @@
-// Analytic sky and layered hill silhouettes. There are no downloaded sky maps.
-function campusSky(T, scene) {
-  const hemi=new T.HemisphereLight(0xfff9ed,0xe2e9f6,1.83)
-  const sun=new T.DirectionalLight(0xffeed2,2.18)
-  const warm={value:0}
+// The daylight texture includes the skyline traced from the bridge.
+function campusSky(T,scene,maps) {
+  const hemi=new T.HemisphereLight(0xe5f2ff,0xbeb3a0,1.44)
+  const sun=new T.DirectionalLight(0xfff4de,3.32)
   const sky=new T.Mesh(new T.SphereGeometry(980,32,18),new T.ShaderMaterial({
-    uniforms:{warm},side:T.BackSide,depthWrite:false,
+    side:T.BackSide,depthWrite:false,
+    defines:maps?{CLOUDS:1}:{},
+    uniforms:{clouds:{value:maps?.sky}},
     vertexShader:`
       varying vec3 ray;
       void main(){
@@ -13,7 +14,7 @@ function campusSky(T, scene) {
       }`,
     fragmentShader:`
       varying vec3 ray;
-      uniform float warm;
+      uniform sampler2D clouds;
       float hash(vec2 p){
         vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
         q+=dot(q,q.yzx+33.33);
@@ -22,59 +23,55 @@ function campusSky(T, scene) {
       float noise(vec2 p){
         vec2 i=floor(p), f=fract(p);
         f=f*f*(3.-2.*f);
-        return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
-                   mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+        return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
+                  mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
       }
       float ridge(vec2 p){
-        return noise(p)*.55+noise(p*2.1)*.26+noise(p*5.2)*.12+noise(p*16.)*.055+noise(p*52.)*.015;
+        return noise(p)*.46+noise(p*2.1)*.26+noise(p*4.3)*.15+noise(p*9.)*.08+
+               noise(p*22.)*.035+noise(p*52.)*.015;
       }
       void main(){
         vec3 d=normalize(ray);
         vec2 h=normalize(d.xz+vec2(.00001));
         float v=max(0.,d.y);
-        vec3 top=mix(vec3(.16,.59,.89),vec3(.35,.40,.67),warm);
-        vec3 bottom=mix(vec3(.99,.974,.887),vec3(1.,.81,.58),warm);
-        vec3 sky=mix(bottom,top,smoothstep(.0,.62,pow(v,.69)));
-        float light=max(0.,dot(d,normalize(vec3(-.99,.40-warm*.19,-.165))));
-        vec3 sunlight=vec3(1.,.94,.72);
-        sky+=pow(light,12.)*.21*sunlight;
-        sky=mix(sky,sunlight,.98*smoothstep(.99925,.99934,light));
-        if(d.y>.065){
-          vec2 p=d.xz/(v+.05)*1.45;
-          float cloud=ridge(p+vec2(18.,4.));
-          float opacity=smoothstep(.50,.74,cloud)*smoothstep(.09,.29,v);
-          sky=mix(sky,mix(vec3(1.),vec3(1.,.79,.67),warm),.84*opacity);
-        }
-        if(d.y<.32){
-          float farEdge=.092+.265*ridge(h*3.6+vec2(1.,15.));
-          float nearEdge=.035+.186*ridge(h*6.+vec2(18.,3.));
-          vec3 back=mix(vec3(.49,.69,.78),vec3(.71,.57,.61),warm);
-          vec3 fore=mix(vec3(.27,.54,.60),vec3(.43,.41,.55),warm);
-          sky=mix(sky,mix(bottom,back,smoothstep(.025,.24,v)),1.-smoothstep(farEdge-.002,farEdge+.002,d.y));
-          sky=mix(sky,mix(bottom,fore,smoothstep(-.075,.175,v)),1.-smoothstep(nearEdge-.002,nearEdge+.002,d.y));
-        }
-        gl_FragColor=vec4(sky,1.);
+        vec3 horizon=vec3(.855,.911,.932);
+        #ifdef CLOUDS
+          vec2 uv=vec2(.444+atan(d.x,d.z)*.159155,asin(v)*.63662);
+          vec3 sky=texture2D(clouds,uv).rgb;
+          sky=mix(horizon,sky,smoothstep(-.04,.015,d.y));
+        #else
+          vec3 sky=mix(horizon,vec3(.22,.52,.78),smoothstep(.0,.72,pow(v,.62)));
+          float cloud=ridge(d.xz/(v+.05)*1.65+vec2(18.,4.));
+          sky=mix(sky,vec3(1.),smoothstep(.46,.72,cloud)*smoothstep(.09,.29,v));
+          if(d.y<.26){
+            float high=.036+.199*ridge(h*3.6+vec2(1.,15.));
+            float low=.014+.168*ridge(h*6.+vec2(18.,3.));
+            float slope=ridge(h*42.+d.y*vec2(21.,-13.));
+            vec3 farHill=mix(vec3(.47,.596,.68),vec3(.78,.827,.864),slope);
+            vec3 nearHill=mix(vec3(.23,.36,.37),vec3(.56,.68,.69),slope);
+            float haze=.6*(1.-smoothstep(.0,.14,v));
+            sky=mix(sky,mix(farHill,horizon,haze),1.-smoothstep(high-.001,high+.001,d.y));
+            sky=mix(sky,mix(nearHill,horizon,haze),1.-smoothstep(low-.001,low+.001,d.y));
+          }
+        #endif
+        gl_FragColor=vec4(pow(sky,vec3(2.2)),1.);
+        #include <colorspace_fragment>
       }`
   }))
   sky.renderOrder=-2
   scene.add(hemi,sun,sun.target,sky)
-  scene.fog=new T.FogExp2(0xc9e3e4,.00173)
-  function timeOfDay(evening) {
-    warm.value=evening?1:0
-    sun.color.set(evening?0xffad62:0xfff0d4)
-    sun.intensity=evening?2.85:2.23
-    hemi.color.set(evening?0xffdce1:0xfffdf3)
-    hemi.groundColor.set(evening?0xad98cb:0xd2e0eb)
-    hemi.intensity=evening?1.38:1.94
-    scene.fog.color.set(evening?0xf3c1a1:0xc9e3e4)
-  }
-  function frame(camera,evening,shadows){
+  scene.fog=new T.FogExp2(0xc3d7e4,.00194)
+  function frame(camera,shadows){
     sky.position.copy(camera.position)
-    const [x,z]=[camera.position.x,camera.position.z].map(n=>Math.round(n/22)*22)
+    const p=[camera.position.x,camera.position.z]
+    const [,f]=localPoint(p,avenue(0),axis)
+    // Aim the shadow map into the view so a turn also lights the approach.
+    const focus=offset(p,camera.rotation.y,0,48*smooth(320,385,f)*(1-smooth(407,465,f)))
+    const [x,z]=focus.map(n=>Math.round(n/12)*12)
     const moved=sun.target.position.x!==x || sun.target.position.z!==z
     sun.target.position.set(x,0,z)
-    sun.position.set(x+75,evening?53:109,z-48)
-    if(shadows && moved)shadows.needsUpdate=true
+    sun.position.set(x+88,100,z+59)
+    if(shadows&&moved)shadows.needsUpdate=true
   }
-  return {frame,timeOfDay,sun}
+  return {frame,sun}
 }

@@ -10,7 +10,7 @@ const stops=sights.map(({meter,name})=>{
   $('#stops').append(el)
   return el
 })
-let tour,meters=0,evening=false,place='',counter=''
+let tour,meters=0,place='',counter=''
 const label=m=>m>=total?'东区教学楼':m>=394?'教学区入口':m>=151?'北环路':m>=33?'林荫道':'东门广场'
 
 function showMessage(text,action,fn) {
@@ -21,11 +21,8 @@ function showMessage(text,action,fn) {
   notice.append(button)
   notice.hidden=false
 }
-function update(m,running,status,warm,free,walked,direction,area){
+function update(m,running,status,free,walked,direction,area){
   meters=m
-  evening=warm
-  $('#time span').textContent=warm?'黄昏':'晴天'
-  $('#time').setAttribute('aria-pressed',String(warm))
   place=area||label(m)
   counter=free?'已走 '+walked+' 米':m+' / '+total+' 米'
   $('#location').textContent=place
@@ -40,7 +37,7 @@ function update(m,running,status,warm,free,walked,direction,area){
   $('#play span').textContent=free?'回到路线':running?'暂停':m>=total?'再走一次':m?'继续走':'自动行走'
   $('#prev').disabled=!m
   $('#next').disabled=m>=total
-  $('#map').href='map.html?m='+m+(warm?'&sunset=1':'')
+  $('#map').href='map.html?m='+m
   if(status==='error')showMessage('东门模型加载失败。','重试',()=>tour.retry())
   else notice.hidden=status==='ok'
   document.body.dataset.model=status
@@ -53,15 +50,37 @@ async function loadModel(){
 }
 
 // A classic script works from file:// as well as GitHub Pages.
+function localScript(src){
+  return new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.onload=resolve
+    script.onerror=reject
+    script.src=src
+    document.head.append(script)
+  })
+}
+
+async function loadDaylight(){
+  try{
+    await localScript('models/lakeside.js')
+    const loader=new THREE.TextureLoader()
+    const maps={}
+    await Promise.all(Object.entries(lakeImages).map(async ([key,url])=>{
+      const texture=await loader.loadAsync(url)
+      texture.wrapS=THREE.RepeatWrapping
+      if(key==='stone')texture.wrapT=THREE.RepeatWrapping
+      if(key==='leaves')texture.colorSpace=THREE.SRGBColorSpace
+      maps[key]=texture
+    }))
+    return maps
+  }catch(error){
+    console.warn('天空和材质未加载，使用基础光照。',error)
+  }
+}
+
 async function loadLibrary(){
   try{
-    await new Promise((resolve,reject)=>{
-      const script=document.createElement('script')
-      script.onload=resolve
-      script.onerror=reject
-      script.src='models/library-detail.js'
-      document.head.append(script)
-    })
+    await localScript('models/library-detail.js')
     const raw=atob(libraryDetailGzip)
     const packed=new Uint8Array(raw.length)
     for(let i=0;i<raw.length;i++)packed[i]=raw.charCodeAt(i)
@@ -93,7 +112,7 @@ function postcard(canvas){
   ctx.fillText('OPEN CAMPUS   /   QISHAN     01',48,h+202)
   ctx.textAlign='right'
   ctx.font='bold 33px sans-serif'
-  ctx.fillText((evening?'黄昏':'晴天')+'  ·  '+counter,1488,h+136)
+  ctx.fillText(counter,1488,h+136)
   ctx.font='24px sans-serif'
   ctx.fillText('非官方漫游   /   © OpenStreetMap contributors   ·   openstreetmap.org/copyright',1488,h+201)
   if(document.body.dataset.library==='detail'){
@@ -106,21 +125,22 @@ function postcard(canvas){
   a.click()
 }
 
-function boot(){
+async function boot(){
   const renderer=new THREE.WebGLRenderer({antialias:true})
   const canvas=renderer.domElement
   $('#stage').append(canvas)
   renderer.setPixelRatio(Math.min(1.6,devicePixelRatio))
   renderer.setSize(innerWidth,innerHeight,false)
+  const quality=!query.has('lite') && renderer.capabilities.isWebGL2
+  const maps=quality?await loadDaylight():null
   tour=createCampus(THREE,east,renderer,{
     width:innerWidth,height:innerHeight,loadModel,loadLibrary:window.DecompressionStream&&loadLibrary,update,onView:setupMap(),
-    quality:!query.has('lite') && renderer.capabilities.isWebGL2,
+    quality,maps,
   })
   slider.max=total
   if(matchMedia('(pointer:fine) and (min-width:686px)').matches)$('#help').textContent='WASD 移动 · 拖动或 Q / E 转向 · Shift 快走'
   slider.oninput=()=>tour.skip(+slider.value)
   if(!tour.visit(query.get('view')))tour.skip(Number(query.get('m')))
-  if(query.has('sunset'))tour.light(true)
   if(query.has('photo'))$('#interface').hidden=true
   const explore=$('#explore'), places=$('#places')
   function expand(open){
@@ -148,7 +168,6 @@ function boot(){
   $('#reverse').onclick=()=>tour.reverse()
   $('#prev').onclick=()=>tour.skip([...sights].reverse().find(s=>s.meter<meters)?.meter??0)
   $('#next').onclick=()=>tour.skip(sights.find(s=>s.meter>meters)?.meter??total)
-  $('#time').onclick=()=>tour.light(!evening)
   $('#photo').onclick=()=>postcard(canvas)
   window.onresize=()=>tour.resize(innerWidth,innerHeight)
   const keys=new Set()
@@ -208,10 +227,10 @@ function boot(){
     showMessage('图形上下文已丢失。','重新打开',()=>location.reload())
   })
 }
-try{boot()}catch(error){
+boot().catch(error=>{
   console.error(error)
   showMessage('无法启动三维场景，请检查 WebGL 支持。','查看路线图',()=>location.assign('map.html'))
-}
+})
 
 function setupMap(){
   const button=$('#minimap'),svg=$('#minimap svg'),pin=$('#you')
@@ -236,7 +255,7 @@ function setupMap(){
     return {el,text,anchor:new THREE.Vector3(x,height,z)}
   })
   const point=new THREE.Vector3()
-  return camera=>{
+  return (camera,view)=>{
     const {x,z}=camera.position
     svg.setAttribute('viewBox',[x-142,z-142,284,284].join(' '))
     pin.setAttribute('transform','translate('+x+' '+z+') rotate('+(-camera.rotation.y*180/Math.PI)+')')
@@ -249,7 +268,7 @@ function setupMap(){
       text.style.display=dx+halfWidth>140||dy>123?'none':''
       point.copy(anchor).project(camera)
       const left=(1+point.x)*innerWidth/2,top=(1-point.y)*innerHeight/2
-      el.hidden=point.z< -1||point.z>1||anchor.distanceTo(camera.position)>185||
+      el.hidden=view==='panorama'||point.z< -1||point.z>1||anchor.distanceTo(camera.position)>185||
         left<60||left>innerWidth-60||top<95||top>innerHeight-200||
         visible.some(p=>Math.abs(left-p.left)<115&&Math.abs(top-p.top)<38)
       if(el.hidden)continue
