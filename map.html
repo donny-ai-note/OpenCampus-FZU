@@ -25,13 +25,15 @@ button:hover,button[aria-current=true]{background:#ffdb84}footer{font-size:12px;
 <main>
 <small>OPEN CAMPUS　/　旗山 01</small>
 <h1>东门 → 东区教学楼</h1>
-<svg viewBox="170 -465 705 562" aria-label="东门沿北环路至东区教学楼的路线">
+<svg viewBox="170 -465 705 630" aria-label="东门沿北环路至东区教学楼的路线">
 <g id="base"></g>
 <g fill="#173931" font-size="21" font-weight="bold" stroke="#f4f7db" stroke-width="5" paint-order="stroke">
 <text x="739" y="-211">东门</text><text x="308" y="-302">东区教学楼</text>
 <text x="561" y="-221">北环路</text><text x="679" y="-69">林荫道</text>
 <text x="257" y="6">图书馆</text><text x="418" y="-22">石桥</text>
 <text x="421" y="-153">音乐厅</text><text x="524" y="-18">湖畔步道</text>
+<text x="498" y="68">思勤湖</text><text x="343" y="34">福万广场</text>
+<text x="518" y="119">山北行政楼</text>
 <text x="786" y="-423">↑ 北</text>
 <path d="M727 28h100" stroke="#173931" stroke-width="3"/><text x="747" y="61">100 m</text>
 </g>
@@ -46,6 +48,7 @@ button:hover,button[aria-current=true]{background:#ffdb84}footer{font-size:12px;
 </main>
 <script src="data/east.js"></script>
 <script src="src/route.js"></script>
+<script src="src/map.js"></script>
 <script>
 const route=campusRoute(east.route)
 const base=document.querySelector('#base')
@@ -53,41 +56,13 @@ const slider=document.querySelector('input')
 const query=new URLSearchParams(location.search)
 slider.max=Math.round(route.total)
 slider.value=Number(query.get('m'))||0
-function line(points,stroke,width,fill='none',dash='none'){
-  const p=document.createElementNS(base.namespaceURI,'polyline')
-  for(const [k,v] of Object.entries({points:points.join(' '),stroke,fill,'stroke-width':width,'stroke-dasharray':dash,'stroke-linecap':'round','stroke-linejoin':'round'}))p.setAttribute(k,v)
-  base.append(p)
-  return p
-}
-for(const r of east.roads)if(![837820378,837821911].includes(r.id))line(r.points,'#fffdf1',11)
-line(lakeEdge.map(([r,f])=>avenue(f,r)),'#83bebd',2,'#97d2cf')
-line([avenue(155,-17),avenue(345,-17),avenue(345,0)],'#f3e4bd',5)
-line([avenue(308,115),avenue(354,174)],'#fff9e3',5)
-line([avenue(292,81),avenue(294,39)],'#fff9e3',5)
-for(let f=54;f<335;f+=13){
-  for(const s of [-1,1]){
-    const p=avenue(f,17*s)
-    if(s<0&&f>144)continue
-    line([p,[p[0]+.1,p[1]]],'#68a277',6)
-  }
-}
-line([avenue(24),avenue(348)],'#fff9da',27)
-line([avenue(34),avenue(336)],'#99bf73',11)
-line([avenue(348),avenue(412)],'#c2a576',16)
-line([avenue(348),avenue(412)],'#fff8dd',11)
-line([avenue(410),avenue(465)],'#fff6df',42)
-line([avenue(198,54),avenue(271,110),avenue(321,99)],'#fff9e3',6)
-const hall=avenue(322,99)
-line([[-30,0],[30,0],[30,34],[-30,34],[-30,0]].map(([x,z])=>offset(hall,axis+.21,x,z)),'#899e97',2,'#b2bfaf')
+drawCampusMap(base)
 for(const view of walks){
   const link=document.createElement('a')
   link.textContent=view.name+' ↗'
   link.href='walk.html?view='+view.id+(query.has('sunset')?'&sunset=1':'')
   document.querySelector('.detours').append(link)
 }
-east.buildings.forEach(b=>line(b.points,'#98a79c',1.5,b.id===938330347?'#d7996a':'#b6c7b8'))
-line(east.route.slice(0,-1),'#1c7769',7)
-line(east.route.slice(-2),'#1c7769',6,'none','3 7')
 const buttons=sights.map(({name,meter})=>{
   const [x,z]=route.at(meter)
   const marker=document.createElementNS(base.namespaceURI,'circle')

@@ -23,6 +23,15 @@ test('waypoints, total length and interpolated positions stay aligned',()=>{
   assert.equal(route.at(999),east.route[east.route.length-1])
 })
 
+test('supplementary OSM buildings have closed outlines in campus metres',()=>{
+  for(const [id,first] of [[938330342,[563.7,-408.5]],[938330344,[521.7,-367.7]],[1386307885,[536.1,91.3]]]){
+    const {points}=east.buildings.find(b=>b.id===id)
+    assert.deepEqual([...points[0]],first)
+    assert.deepEqual(points.at(-1),points[0])
+    assert.ok(points.length>=4&&points.flat().every(Number.isFinite))
+  }
+})
+
 test('camera is continuous on landscape and portrait screens',()=>{
   for(const aspect of [16/9,1,375/812]){
     let prev

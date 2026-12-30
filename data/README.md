@@ -9,3 +9,19 @@
 
 参考[校方示意图第 14 页](https://jxxy.fzu.edu.cn/__local/6/6C/B9/41D690FF1C990ADDCD3600974F4_09D727DF_DFD1F.pdf#page=14)辨认相对位置，未嵌入校方图像。东门附近起步，经北环路抵达东区教学楼前。道路取自 269461684、269464976 和 938330363，最后约 16 米为手工连接。门址、东 3 楼栋对应关系及入口待实地核验。路线用于漫游演示，不可用于导航。
 
+
+## 校园地名和轮廓核对
+
+通过[福州大学校园地图](https://map.fzu.edu.cn/)可查询地名。以下资料只用于核对文字和相对位置。网页离线读取本地数据，不请求校方地图或第三方瓦片。
+
+| 对象 | 依据 | 场景采用范围 |
+| --- | --- | --- |
+| 图书馆 | [本馆概况](https://lib.fzu.edu.cn/bggk.htm)、[校区规划](https://hjz.fzu.edu.cn/info/1061/1782.htm)和 [OSM 938330356](https://www.openstreetmap.org/way/938330356) | 主楼地上五层，与现有模型相符。入口位置、塔楼高度仍为示意。 |
+| 福万广场 | [福大校友返校路线](https://es.fzu.edu.cn/info/1411/9972.htm) | 标注图书馆博学厅前的广场，铺装范围为估算。 |
+| 思勤湖 | [校方湖面命名通知](https://xcb.fzu.edu.cn/info/1005/4924.htm) | 仅标注图书馆附近水域。东门附近另有奋楫湖，当前模型未还原两湖分界。 |
+| 山北行政楼 | [校基建管理处地址](https://hjz.fzu.edu.cn/info/1061/1782.htm)和 [OSM 1386307885](https://www.openstreetmap.org/way/1386307885) | 添加建筑轮廓，楼高及外观为示意，位于步行范围外。 |
+| 教学区 | [OSM 938330342](https://www.openstreetmap.org/way/938330342) 和 [938330344](https://www.openstreetmap.org/way/938330344) | 补充两处轮廓，保留通用外观，暂不指定楼号。 |
+
+新增的三个轮廓来自 2026-12-30 读取的 [OSM Map API](https://api.openstreetmap.org/api/0.6/map.json?bbox=119.191,26.060,119.199,26.066)，way 版本依次为 1、2、2。按节点顺序使用上述坐标换算，原有 sources 时间仅对应原始 Overpass 快照。重新生成时，第一条 Overpass 查询已覆盖这三处建筑。
+
+图书馆前的 [837820377](https://www.openstreetmap.org/way/837820377) 和 [837821912](https://www.openstreetmap.org/way/837821912) 标为两条平行步行桥线。现有场景保留一座示意桥，桥面宽度、桥头、湖岸线待核对后再一起调整碰撞与步行路径。

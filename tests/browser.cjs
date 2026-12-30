@@ -26,6 +26,15 @@ async function run(){
     await page.goto(url)
     await ready()
     await shot('walk')
+    const initial=await page.getAttribute('#minimap svg','viewBox')
+    const arrow=await page.getAttribute('#you','transform')
+    await page.click('#minimap')
+    assert.equal(await page.getAttribute('#minimap','aria-expanded'),'true')
+    await page.click('#minimap')
+    await page.click('#reverse')
+    await page.waitForFunction(a=>document.querySelector('#you').getAttribute('transform')!==a,arrow)
+    assert.equal(await page.getAttribute('#minimap svg','viewBox'),initial)
+    await page.click('#center')
     await page.click('#play')
     await page.waitForFunction(()=>Number(document.querySelector('input').value)>0)
     await page.click('#play')
@@ -52,13 +61,17 @@ async function run(){
     assert.equal(await page.textContent('#location'),'湖畔步道')
     assert.equal(await page.textContent('#time span'),'黄昏')
     await shot('lake')
+    await page.waitForFunction(v=>document.querySelector('#minimap svg').getAttribute('viewBox')!==v,initial)
     for(const [id,name] of [['bridge','石桥'],['library','图书馆'],['music','音乐厅']]){
       await page.click('#explore')
       await page.click('[data-view="'+id+'"]')
       assert.equal(await page.textContent('#location'),name)
       assert.equal(await page.getAttribute('#explore','aria-expanded'),'false')
       assert.equal(await page.getAttribute('body','data-mode'),'free')
-      if(id==='library')await page.click('#time')
+      if(id==='library'){
+        await page.click('#time')
+        await page.locator('#labels').getByText('图书馆').first().waitFor({timeout:5000})
+      }
       await shot(id)
     }
     await page.click('#time')
@@ -105,6 +118,7 @@ async function run(){
       const layout=await page.evaluate(()=>{
         const b=sel=>document.querySelector(sel).getBoundingClientRect()
         return b('.brand').right<=b('nav').left && b('.dock').bottom<=innerHeight &&
+          b('#minimap').left>b('#stick').right && (b('#minimap').bottom<=b('.dock').top || b('#minimap').left>=b('.dock').right) &&
           b('#play').right<innerWidth && b('.dock').left>=0
       })
       assert.ok(layout,'overlap on '+width+'x'+height)

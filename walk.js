@@ -85,7 +85,7 @@ function boot(){
   renderer.setPixelRatio(Math.min(1.6,devicePixelRatio))
   renderer.setSize(innerWidth,innerHeight,false)
   tour=createCampus(THREE,east,renderer,{
-    width:innerWidth,height:innerHeight,loadModel,update,
+    width:innerWidth,height:innerHeight,loadModel,update,onView:setupMap(),
     quality:!query.has('lite') && renderer.capabilities.isWebGL2,
   })
   slider.max=total
@@ -141,7 +141,8 @@ function boot(){
     if(e.repeat)return
     if(e.code==='Space'&&e.target===document.body){e.preventDefault();tour.toggle()}
     if(e.code==='Escape'){
-      if(places.hidden)tour.center()
+      if($('#minimap').getAttribute('aria-expanded')==='true')$('#minimap').click()
+      else if(places.hidden)tour.center()
       else {expand(false);explore.focus()}
     }
   }
@@ -182,4 +183,50 @@ function boot(){
 try{boot()}catch(error){
   console.error(error)
   showMessage('无法启动三维场景，请检查 WebGL 支持。','查看路线图',()=>location.assign('map.html'))
+}
+
+function setupMap(){
+  const button=$('#minimap'),svg=$('#minimap svg'),pin=$('#you')
+  drawCampusMap($('#terrain'))
+  button.onclick=()=>button.setAttribute('aria-expanded',button.getAttribute('aria-expanded')!=='true')
+  const sites=[
+    ['东门',avenue(16),6],
+    ['图书馆',avenue(470),28],
+    ['东区教学楼',hallOrigin,13],
+    ['音乐厅 · 示意',avenue(322,99),24],
+    ['山北行政楼',[580,87],21],
+    ['福万广场',avenue(435),3],
+    ['思勤湖',avenue(379,-44),3],
+  ].map(([name,[x,z],height])=>{
+    const el=document.createElement('span')
+    el.textContent=name
+    $('#labels').append(el)
+    const text=document.createElementNS(svg.namespaceURI,'text')
+    text.setAttribute('x',x)
+    text.textContent=name
+    $('#terrain').append(text)
+    return {el,text,anchor:new THREE.Vector3(x,height,z)}
+  })
+  const point=new THREE.Vector3()
+  return camera=>{
+    const {x,z}=camera.position
+    svg.setAttribute('viewBox',[x-142,z-142,284,284].join(' '))
+    pin.setAttribute('transform','translate('+x+' '+z+') rotate('+(-camera.rotation.y*180/Math.PI)+')')
+    const visible=[]
+    for(const {el,text,anchor} of sites){
+      const dx=Math.abs(anchor.x-x),dy=Math.abs(anchor.z-z)
+      const halfWidth=text.textContent.length*9.5
+      const nearPin=dx<halfWidth+18&&dy<28
+      text.setAttribute('y',nearPin?z-28:anchor.z)
+      text.style.display=dx+halfWidth>140||dy>123?'none':''
+      point.copy(anchor).project(camera)
+      const left=(1+point.x)*innerWidth/2,top=(1-point.y)*innerHeight/2
+      el.hidden=point.z< -1||point.z>1||anchor.distanceTo(camera.position)>185||
+        left<60||left>innerWidth-60||top<95||top>innerHeight-200||
+        visible.some(p=>Math.abs(left-p.left)<115&&Math.abs(top-p.top)<38)
+      if(el.hidden)continue
+      visible.push({left,top})
+      el.style.transform='translate(-50%,-100%) translate('+left+'px,'+top+'px)'
+    }
+  }
 }

@@ -10,6 +10,17 @@
 <body>
 <main id="stage" aria-label="福州大学旗山校区三维漫游"></main>
 <div id="interface">
+  <div id="labels" aria-hidden="true"></div>
+  <button id="minimap" aria-label="实时小地图，点击切换大小" aria-expanded="false">
+    <svg aria-hidden="true">
+      <g id="terrain"></g>
+      <g id="you">
+        <circle r="17" fill="#14493f" stroke="white" stroke-width="3"/>
+        <path d="M0 -14L10 10 0 6 -10 10Z" fill="#ffce62"/>
+      </g>
+    </svg>
+    <span>↑ 北</span>
+  </button>
   <header>
     <div class="brand">
       <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#135549"/>
@@ -70,6 +81,7 @@
 <script src="src/scenery.js"></script>
 <script src="src/walkers.js"></script>
 <script src="src/tour.js"></script>
+<script src="src/map.js"></script>
 <script src="walk.js"></script>
 </body>
 </html>

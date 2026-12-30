@@ -1,6 +1,6 @@
 // Host applications supply the scoped Three.js runtime, the renderer, and
 // a model loader. No DOM globals, networking or platform APIs are used here.
-function createCampus(T,east,renderer,{width,height,loadModel,update,quality=false}) {
+function createCampus(T,east,renderer,{width,height,loadModel,update,onView,quality=false}) {
   const scene=new T.Scene()
   const camera=new T.PerspectiveCamera(60,width/height,.14,1080)
   const route=campusRoute(east.route)
@@ -46,6 +46,7 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,quality=fal
   function locationName(p) {
     const [right,front]=localPoint(p,[806,-167],axis)
     if(front<34)return '东门广场'
+    if(front>=407&&front<463&&Math.abs(right)<42)return '福万广场'
     if(front>402&&right<56)return '图书馆'
     if(front>=341&&front<=407&&Math.abs(right)<12)return '石桥'
     if(right< -12&&front>130&&front<382)return '湖畔步道'
@@ -138,6 +139,7 @@ function createCampus(T,east,renderer,{width,height,loadModel,update,quality=fal
     sky.frame(camera,evening,shadows)
     ground.lake.frame(renderer,camera,evening)
     renderer.render(scene,camera)
+    onView?.(camera)
     report()
     pending=Math.max(0,pending-1)
   }
