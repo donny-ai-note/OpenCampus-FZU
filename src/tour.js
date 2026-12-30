@@ -21,9 +21,11 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,maps,u
   const ground=scenery(T,scene,east,route,shadows,maps)
   let graniteMap
   const pose=walkers(T,scene,route,shadows)
+  let student,following=false,reach=1
+  const arm=new T.Vector3()
   let distance=0, yaw=0, pitch=0, running=false, closed=false, visible=true
   let last=0,previous='',pending=0,status='loading'
-  let foot=null,forward=0,side=0,spin=0,speed=4.6
+  let foot=null,forward=0,side=0,spin=0,fast=false
   let walked=0,gait=0,elapsed=0
   // Let the host canvas present a complete frame after jumps and model loads.
   function invalidate(){pending=3}
@@ -41,6 +43,36 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,maps,u
   function notify(){
     report()
     invalidate()
+  }
+  function follow(enabled){
+    following=enabled
+    if(enabled&&!student)student=campusStudent(T,scene,ground,shadows)
+    student?.reset()
+    reach=1
+    ground.lake.invalidate()
+    invalidate()
+  }
+  function followStudent(view,dt){
+    const [x,z]=view.position
+    const floor=ground.height(view.position)
+    camera.fov=clamp(view.fov,46,82)
+    // Frame the walker above the controls, independent of the lens and screen.
+    const scale=clamp(810/height,1,1.33)
+    const halfFrame=3.04*scale
+    const distance=halfFrame/Math.tan(camera.fov*Math.PI/360)
+    const stacked=height>520&&width<=940
+    const lift=stacked?clamp((1-2*238/height)*halfFrame-1.55,-.8,.16):.28
+    const tilt=Math.min(.25,1.45*Math.atan2(.28-lift,distance))*(1-smooth(.05,.3,pitch))
+    const up=Math.min(.19,Math.atan2(1.1+lift,distance))
+    camera.rotation.x=clamp(view.pitch*.2+pitch-.1-tilt,-1.12,up)
+    arm.set(Math.min(.76,camera.aspect*(stacked ? .84 : .43)),lift,distance).applyQuaternion(camera.quaternion)
+    const pivot=floor+1.55
+    const limit=ground.cameraReach(view.position,[x+arm.x,z+arm.z],pivot,pivot+arm.y)
+    // Retract immediately, ease back out after passing a wall.
+    reach=Math.min(limit,reach+dt*2.5)
+    if(reach<limit)invalidate()
+    camera.position.set(x,pivot,z).addScaledVector(arm,reach)
+    if(student.pose(view.position,floor,camera.rotation.y,dt,reach*distance>.82))invalidate()
   }
   function locationName(p) {
     const [right,front]=localPoint(p,[806,-167],axis)
@@ -66,7 +98,8 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,maps,u
   function walk(dt){
     elapsed+=dt
     const from=foot.position
-    const next=ground.step(from,foot.yaw+yaw,side*speed*dt,forward*speed*dt)
+    const speed=following?(fast?4.6:1.8):(fast?7.8:4.6)
+    const next=forward||side?ground.step(from,foot.yaw+yaw,side*speed*dt,forward*speed*dt):from
     const travel=Math.hypot(next[0]-from[0],next[1]-from[1])
     walked+=travel
     gait+=travel*.86
@@ -163,12 +196,13 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,maps,u
     camera.position.set(view.position[0],view.height,view.position[1])
     camera.rotation.set(clamp(view.pitch+pitch,-1.35,1.35),view.yaw+yaw,0,'YXZ')
     camera.fov=view.fov
+    if(following)followStudent(view,dt)
     camera.updateProjectionMatrix()
     pose(foot?foot.progress+walked:distance)
     sky.frame(camera,shadows)
     ground.lake.frame(renderer,camera)
     renderer.render(scene,camera)
-    onView?.(camera,walked<2?foot?.view:undefined)
+    onView?.(camera,walked<2?foot?.view:undefined,view.position)
     report()
     pending=Math.max(0,pending-1)
   }
@@ -176,6 +210,8 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,maps,u
     distance=clamp(Number.isFinite(m)?m:0,0,total)
     running=false
     foot=null
+    student?.reset()
+    reach=1
     yaw=pitch=last=forward=side=spin=walked=0
     notify()
   }
@@ -214,18 +250,20 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,maps,u
   draw(0)
   renderer.setAnimationLoop(draw)
   return {
-    skip,visit,pause,toggle,show,
+    skip,visit,pause,toggle,show,follow,
     resize(w,h){
       renderer.setSize(w,h,false)
+      width=w
+      height=h
       camera.aspect=w/h
       invalidate()
     },
     frame(){invalidate();draw(last)},
-    move(front,right=0,fast=false){
+    move(front,right=0,quick=false){
       const magnitude=Math.max(1,Math.hypot(front,right))
       forward=front/magnitude
       side=right/magnitude
-      speed=fast?7.8:4.6
+      fast=quick
       if(forward||side)startWalking()
       invalidate()
     },
@@ -237,12 +275,18 @@ function createCampus(T,east,renderer,{width,height,loadModel,loadLibrary,maps,u
     },
     drag(dx,dy){
       yaw-=dx*(camera.aspect<1.1 ? .008 : .005)
-      pitch=clamp(pitch-dy*.005,-1.35,1.35)
+      pitch=following?clamp(pitch-dy*.005,-1,.29):clamp(pitch-dy*.005,-1.35,1.35)
       invalidate()
     },
     center(){
-      if(foot)foot.yaw=route.view(distance,camera.aspect).yaw
-      yaw=pitch=0;invalidate()
+      yaw=pitch=0
+      if(foot?.view&&walked<.001){
+        pitch=walks.find(v=>v.id===foot.view).pitch
+        student?.reset()
+      }else if(foot){
+        yaw=(following?student.heading():route.view(distance,camera.aspect).yaw)-foot.yaw
+      }
+      invalidate()
     },
     retry(){if(status==='error')loadGate()},
     dispose(){

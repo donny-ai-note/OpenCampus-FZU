@@ -10,6 +10,7 @@ const sights = [
 // Keep OSM approaches, centre the paired 6 m decks on the garden axis.
 const bridgeCenters=[7-10.771,7+10.771],bridgeStart=389,bridgeEnd=419,bridgeHalf=3
 const bridgeRail=bridgeHalf-.13
+const bridgeStairs=11,bridgeRun=4.94,bridgeInner=2.14
 
 // These are views into the same open world. They are not extra legs of the
 // measured route. All park geometry below is in [right, forward] metres.

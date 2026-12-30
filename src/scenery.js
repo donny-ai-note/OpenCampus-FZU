@@ -146,7 +146,7 @@ function scenery(T,scene,east,route,shadows,maps) {
     for(const k of [-1,0,1])block(s*.54+k*.16,3.7,-.038,.072,.63-k*.1,.04,limestone)
   }
   function bench(p,yaw) {
-    ground.box(p,yaw,2.35,.67)
+    ground.box(p,yaw,2.35,.67,1.1)
     const block=facade(p,yaw)
     for(const x of [-.86,.86]){
       block(x,.3,0,.16,.5,.63,ink)
@@ -169,7 +169,7 @@ function scenery(T,scene,east,route,shadows,maps) {
         box(route.side(m,s*9),.016,4.4,.081,7.1,pavement,yaw)
       }else{
         box(route.side(m,8.38*s),.36,1.23,.66,8.44,0x53843e,yaw)
-        ground.box(route.side(m,8.38*s),yaw,1.24,8.46)
+        ground.box(route.side(m,8.38*s),yaw,1.24,8.46,1.05)
         for(let i=0;i<4;i++)shrub(route.side(m-3+i*2,s*8.37),.85,j%5===1)
       }
       if(j%3===0)lamp(route.side(m+3.6,5.66*s),yaw,s)
@@ -180,7 +180,7 @@ function scenery(T,scene,east,route,shadows,maps) {
   const axial=facade(avenue(0),axis)
   axial(0,.005,185,37,.108,336,pavement)
   for(let f=38;f<=326;f+=24){
-    ground.box(avenue(f),axis,14,21.5)
+    ground.box(avenue(f),axis,14,21.5,.6)
     axial(0,.197,f,14,.3,21.5,0xf8ecd3)
     for(let j=0;j<3;j++)axial(0,.405,f-6.95+j*6.95,13.46,.29,6.85,
       [0x90bc2e,0xa84648,0xf2b638][(j+Math.floor(f/24))%3])
@@ -214,7 +214,7 @@ function scenery(T,scene,east,route,shadows,maps) {
     for(let i=0;i<3;i++)shape(rock,avenue(15.2+random(),s*(5.3+i*.74)),.57,1.8,1.35-.18*i,1.4,0x82745b,random()*4)
     for(let j=0;j<8;j++) {
       const p=avenue(6.6,s*(.82+j*1.59))
-      ground.disk(p,.18)
+      ground.disk(p,.18,.56)
       post(p,.36,.34,.54,.34,0x53626b)
       post(p,.535,.352,.077,.352,0xe8c168)
     }

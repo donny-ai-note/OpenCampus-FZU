@@ -356,7 +356,7 @@ function campusGarden(T,scene,ground,parts,quality,maps){
       let left=Math.min(r,u)
       function rail(right){
         const l=avenue(f,left),h=avenue(f,right)
-        ground.wall(l,h,.22)
+        ground.wall(l,h,.22,1.2)
         const span=right-left,n=Math.ceil(span/2.1)
         const mid=(left+right)/2
         wall(mid,.19,f,span,.19,.37,0x97938b)
@@ -379,7 +379,7 @@ function campusGarden(T,scene,ground,parts,quality,maps){
       rail(Math.max(r,u))
       continue
     }
-    ground.wall(a,b,.23)
+    ground.wall(a,b,.23,.36)
     if(i!==0)lane(a,b,.55,curb,.276,.22)
     if(r> -60||u> -60)continue
     const count=Math.ceil(length/6.9)
@@ -424,8 +424,8 @@ function campusGarden(T,scene,ground,parts,quality,maps){
     shape(sleeve,between(a,b,.5),(u.y+v.y)*.5,diameter,len,diameter,color,
       Math.atan2(a[1]-b[1],b[0]-a[0]),-Math.acos((v.y-u.y)/len),paint)
   }
-  const stairs=11,run=4.94,step=run/stairs
-  const inner=2.14
+  const stairs=bridgeStairs,run=bridgeRun,step=run/stairs
+  const inner=bridgeInner
   for(const r of bridgeCenters){
     for(const s of [-1,1]){
       const yaw=s>0?axis:axis+Math.PI
@@ -443,7 +443,7 @@ function campusGarden(T,scene,ground,parts,quality,maps){
         joint(r,s,end*11.674,.021,.52,0x3e5871)
       }
       const x=r+s*bridgeRail
-      ground.box(avenue(mid,x),axis,.1,span)
+      ground.box(avenue(mid,x),axis,.1,span,1.12)
       for(let i=0;i<=216;i++){
         const f=bridgeStart+i*span/216,h=bridgeLevel(f)
         if(i%12)girder(x,h+.59,f,.027,.83,.033,steel)
@@ -538,7 +538,7 @@ function campusGarden(T,scene,ground,parts,quality,maps){
   const dial=avenue(437,7)
   const drum=new T.CylinderGeometry(.5,.5,1,64)
   ground.disk(dial,4.36)
-  ground.box(avenue(432.44,7),axis,3.46,1.12)
+  ground.box(avenue(432.44,7),axis,3.46,1.12,.3)
   shape(drum,dial,.20,8.72,.12,8.72,0x918b84)
   shape(drum,dial,.31,8.24,.10,8.24,0xbeb7ae)
   for(let i=0;i<3;i++)wall(7,.17+i*.035,432.24+i*.25,3.46,.07+i*.07,.72,0xb1aaa2)
@@ -639,7 +639,7 @@ function campusGarden(T,scene,ground,parts,quality,maps){
       const f=2.45+j*.423
       const x=Math.max(2.25,Math.sqrt(Math.max(0,7.85**2-f*f)))
       const w=9.1-x
-      ground.box(at(x+w/2,f),yaw,w,.425)
+      ground.box(at(x+w/2,f),yaw,w,.425,.9)
       slab(x+w/2,.242,f,w,.185,.425,0x877f74)
       slab(x+w/2,.39,f,w-.15,.23,.424,0x3b5729)
       for(let i=x+.17;i<9.1;i+=.32){
@@ -653,7 +653,7 @@ function campusGarden(T,scene,ground,parts,quality,maps){
   for(const s of [-1,1]){
     for(const f of [431,453]){
       const p=avenue(f,s*30)
-      ground.box(p,axis,20,8)
+      ground.box(p,axis,20,8,1.2)
       wall(s*30,.323,f,20,.49,8,0xb9a487)
       wall(s*30,.595,f,20.25,.19,8.23,trim)
       wall(s*30,.698,f,19.56,.17,7.58,0x729e4a)

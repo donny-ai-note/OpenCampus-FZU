@@ -15,17 +15,17 @@ function campusGround() {
       }
     }
   }
-  function disk([x,z],r){insert({x,z,r:r+radius},r,r)}
-  function box([x,z],a,w,d) {
+  function disk([x,z],r,top=Infinity){insert({x,z,r:r+radius,top},r,r)}
+  function box([x,z],a,w,d,top=Infinity) {
     const c=Math.cos(a),s=Math.sin(a)
     const u=w/2+radius,v=d/2+radius
-    insert({x,z,c,s,u,v},Math.abs(c*u)+Math.abs(s*v),Math.abs(s*u)+Math.abs(c*v))
+    insert({x,z,c,s,u,v,top},Math.abs(c*u)+Math.abs(s*v),Math.abs(s*u)+Math.abs(c*v))
   }
-  function wall(a,b,thickness=.45) {
+  function wall(a,b,thickness=.45,top) {
     const length=Math.hypot(b[0]-a[0],b[1]-a[1])
-    box(between(a,b,.5),angleTo(a,b),thickness,length+thickness)
+    box(between(a,b,.5),angleTo(a,b),thickness,length+thickness,top)
   }
-  function resolve(p){
+  function resolve(p,clearance=0){
     // The bounds include the plaza, axial gardens, lake shore and teaching area.
     const [right,front]=localPoint(p,[806,-167],axis)
     // The southern end wall projects 2.5 m in front of the library origin.
@@ -35,6 +35,7 @@ function campusGround() {
     const obstacles=cells.get(key(cell(p[0]),cell(p[1])))
     if(!obstacles)return
     for(const o of obstacles){
+      if(clearance>o.top)continue
       const dx=p[0]-o.x,dz=p[1]-o.z
       if(o.r){
         const r2=dx*dx+dz*dz
@@ -53,6 +54,18 @@ function campusGround() {
       }
     }
   }
+  // Probe the camera arm without sliding it along walls or moving the walker.
+  function cameraReach(from,to,y0,y1){
+    const steps=Math.ceil(Math.hypot(to[0]-from[0],to[1]-from[1])/.14)
+    for(let i=1;i<=steps;i++){
+      const p=between(from,to,i/steps)
+      const [x,z]=p
+      const clearance=mix(y0,y1,i/steps)-height(p)-.16
+      resolve(p,clearance)
+      if(clearance<0||Math.hypot(p[0]-x,p[1]-z)>.001)return (i-1)/steps
+    }
+    return 1
+  }
   function step(from,yaw,side,forward){
     const count=Math.max(1,Math.ceil(Math.hypot(side,forward)/.14))
     let p=from
@@ -66,19 +79,27 @@ function campusGround() {
     }
     return p
   }
-  function height(p){
+  function height(p,sole=false){
     const [x,z]=localPoint(p,hallOrigin,hallYaw)
     if(Math.abs(x)<7.45&&z>-7.65&&z<0){
       return .09+.56*clamp((z+7.65)/2.7,0,1)
     }
     const [right,front]=localPoint(p,avenue(0),axis)
-    // Follow the continuous side ramps so the eye never snaps up a riser.
-    if(front>=bridgeStart && front<=bridgeEnd && bridgeCenters.some(x=>Math.abs(right-x)<=bridgeHalf))return bridgeLevel(front)
+    // The camera follows a smooth ramp. Shoes land on individual stair treads.
+    if(front>=bridgeStart&&front<=bridgeEnd){
+      const lateral=Math.min(...bridgeCenters.map(x=>Math.abs(right-x)))
+      const end=Math.min(front-bridgeStart,bridgeEnd-front)
+      if(sole&&lateral<bridgeInner&&end<bridgeRun){
+        const step=bridgeRun/bridgeStairs
+        return bridgeLevel(bridgeStart+(Math.floor(end/step)+1)*step)
+      }
+      if(lateral<=bridgeHalf)return bridgeLevel(front)
+    }
     if(front>343 && Math.abs(right)<44)return .146
     if(front>=149 && front<344 && right< -13)return .148
     return .08
   }
-  return {box,disk,wall,step,height}
+  return {box,disk,wall,step,height,cameraReach}
 }
 
 const hallOrigin=[430.4,-338.85],hallYaw=.302

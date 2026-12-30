@@ -9,7 +9,7 @@ const env=vm.createContext({console,TextDecoder,TextEncoder,URL})
 vm.runInContext('globalThis.self=globalThis',env)
 for(const name of ['vendor/three.min.js','vendor/gltf-loader.min.js','models/east-gate.js',
   'models/inscriptions.js','data/east.js','src/route.js','src/navigation.js','src/sky.js',
-  'src/landmarks.js','models/library.js','src/garden.js','src/scenery.js','src/walkers.js','src/tour.js']){
+  'src/landmarks.js','models/library.js','src/garden.js','src/scenery.js','src/walkers.js','src/student.js','src/tour.js']){
   vm.runInContext(read(name),env,{filename:name})
 }
 const {T,east,route,model,createCampus,sights}=vm.runInContext(
@@ -71,6 +71,7 @@ function start(loadModel=async()=>new T.Group()){
     setAnimationLoop(fn){out.draw=fn},dispose(){out.closed=true},
   }
   out.tour=createCampus(T,east,renderer,{width:375,height:445,loadModel,
+    onView(camera,view,position){out.mapPosition=position},
     update(m,running,status){Object.assign(out,{m,running,status})}})
   return out
 }
@@ -158,6 +159,64 @@ function sample(s,seconds){
   const {x,z}=s.camera.position
   return [x,z]
 }
+
+test('orbit, walk and switch cameras without moving the map independently of the student',()=>{
+  const s=start(),w=s.tour
+  w.visit('panorama')
+  w.follow(true)
+  sample(s,.2)
+  const actor=s.scene.getObjectByName('Student')
+  const [x,z]=avenue(388.35,7)
+  assert.ok(actor.visible)
+  assert.ok(Math.hypot(actor.position.x-x,actor.position.z-z)<.001)
+  const eye=s.camera.position.clone()
+  w.drag(160,0)
+  sample(s,.25)
+  assert.ok(eye.distanceTo(s.camera.position)>2)
+  assert.ok(Math.hypot(s.mapPosition[0]-x,s.mapPosition[1]-z)<.001)
+  w.center()
+  sample(s,.5)
+  assert.ok(eye.distanceTo(s.camera.position)<.001)
+  w.visit('bridge')
+  w.move(1)
+  sample(s,6)
+  w.move(0)
+  sample(s,.4)
+  const {x:a,y,z:b}=actor.position
+  assert.ok(y>1,'walking uphill onto the bridge')
+  assert.ok(Math.hypot(s.mapPosition[0]-a,s.mapPosition[1]-b)<.001)
+  const frames=s.frames
+  sample(s,.4)
+  assert.equal(s.frames,frames,'no redraws after the final step')
+  w.reverse()
+  sample(s,.25)
+  w.center()
+  sample(s,.5)
+  assert.ok(Math.abs(s.camera.rotation.y-actor.rotation.y)<.001)
+  w.follow(false)
+  const [u,v]=sample(s,.2)
+  assert.equal(actor.visible,false)
+  assert.ok(Math.hypot(u-a,v-b)<.001)
+  w.follow(true)
+  sample(s,.2)
+  assert.equal(s.scene.getObjectByName('Student'),actor)
+  assert.ok(actor.visible)
+  w.dispose()
+})
+
+test('camera clears low rails, stops before walls and feet use the stair surface',()=>{
+  const ground=env.campusGround()
+  ground.box(avenue(80),axis,4,.2,1.1)
+  const from=avenue(78),to=avenue(84)
+  assert.equal(ground.cameraReach(from,to,1.65,2.4),1)
+  assert.ok(ground.cameraReach(from,to,.7,.8)<.3)
+  ground.box(avenue(82),axis,4,.2)
+  const reach=ground.cameraReach(from,to,1.65,2.4)
+  assert.ok(reach>.53&&reach<.6)
+  const stair=avenue(389.05,-3.771)
+  assert.ok(ground.height(stair,true)>ground.height(stair))
+  assert.equal(ground.height(stair,true),ground.height(avenue(389.3,-3.771),true))
+})
 
 test('walking uses the camera heading, normalizes diagonals and keeps position after release',()=>{
   const s=start()
