@@ -1,7 +1,7 @@
 """Draw the audit map from the committed snapshots. No network, tiles or Blender required."""
 from xml.sax.saxutils import escape
 import shapely as sh
-from layout import Plan, PENDING, parts
+from layout import Plan, PENDING, WEST, SOUTH, GYM, parts
 from r4 import ROOT
 
 
@@ -26,7 +26,7 @@ def paths(geom):
 def render(q):
     rows = ['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1390" width="1440" height="1390" role="img" aria-labelledby="title desc" lang="zh-CN">
 <title id="title">福州大学旗山校区模型覆盖图</title>
-<desc id="desc">两片校区的道路、原有建筑、新增对象及待核对地物。橙色为西侧和南侧新增建筑。</desc>
+<desc id="desc">深蓝色为 R4 原有建筑，橙色为新增建筑，斜线为暂缓建模的位置。18 至 22 对应 Blender 集合编号。</desc>
 <defs>
   <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
     <rect width="7" height="7" fill="#fff6df"/><rect width="2" height="7" fill="#c78426"/>
@@ -82,7 +82,7 @@ def render(q):
 <path d="M0 0L-15 57L0 47L15 57Z" fill="#174637"/><path d="M0 4L0 44L12 52Z" fill="#9fb3a3"/></g>''')
     for i, (color, name) in enumerate([
         ("#345a64", "R4 原有建筑"), ("#da592e", "本次新增建筑"),
-        ("#5c9871", "新增运动场地"), ("#64b8be", "新增水面"),
+        ("#5c9871", "新增运动场地"), ("#64b8be", "新增水面（集合 22）"),
         ("url(#hatch)", "暂缓建模的地物")
     ]):
         y = 227+i*42
@@ -98,11 +98,12 @@ def render(q):
         put(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5.5" stroke="#fff" stroke-width="2" fill="#183c32"/>')
         put(f'<text x="{tx}" y="{ty}" class="maplabel" text-anchor="{anchor}">{escape(label)}</text>')
 
-    mark((-848, -139), 264, 508, "西区宿舍", True)
-    mark((-546, -838), 290, 1137, "西南生活区", True)
-    mark((-203, -889), 741, 1272, "南区运动场")
-    mark((356, -844), 1227, 1130, "东南水岸")
-    mark((615, -579), 1255, 852, "医学院")
+    put('<text x="72" y="460" font-size="20">18 至 22 对应 Blender 集合编号</text>')
+    mark((-848, -139), 264, 508, WEST, True)
+    mark((-546, -838), 290, 1137, SOUTH, True)
+    mark((-203, -889), 741, 1272, GYM)
+    mark((356, -844), 1227, 1130, "21 东南水岸")
+    mark((615, -579), 1255, 852, "21 医学院")
     mark((448, 138), 1250, 392, "东门")
     mark((11, -30), 1235, 601, "图书馆")
     mark((-223, 54), 522, 425, "教学区", True)

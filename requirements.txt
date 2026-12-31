@@ -2,6 +2,7 @@
 numpy==2.5.4
 Pillow==13.0.0
 opencv-python==5.0.0.93
+requests==2.34.2
 moderngl==5.13.0
 glcontext==3.2.0
 mapbox-earcut==2.1.0

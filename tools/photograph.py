@@ -1,19 +1,18 @@
-"""Render fixed expansion views with upstream OpenGL lighting and display transform."""
+"""Render the campus atlas from our fixed cameras in the merged scene."""
 import argparse
 import sys
 from types import SimpleNamespace
 
-import numpy as np
-from PIL import Image
-
 from r4 import ENGINE, R4
 
 VIEWS = {
-    "overview": ((-1402, -1391, 810), (-142, -113, 0), 23.4),
-    "west": ((-1022, -387, 149), (-820, -145, 6), 34.),
-    "south": ((-569, -1068, 232), (-225, -888, 2), 33.),
-    "homes": ((-762, -1072, 126), (-556, -837, 4), 36.),
-    "pond": ((503, -1128, 162), (298, -875, 3), 34.),
+    "overview": ((-1147, -1528, 1038), (-265, -407, 0), 27.7),
+    "west": ((-990, -355, 119), (-826, -138, 6), 31.4),
+    "south": ((-491, -1164, 268), (-223, -932, 0), 31.),
+    "homes": ((-781, -944, 113), (-561, -848, 6), 31.),
+    "pond": ((486, -1108, 141), (306, -886, 3), 31.),
+    "east-gate": ((488.8, 155, 3.6), (478.2, 146, 2.25), 38.),
+    "siqin": ((177, 89, 21), (63, 21, 7), 25.),
 }
 
 
@@ -22,10 +21,19 @@ def main():
     parser.add_argument("views", nargs="+", choices=list(VIEWS))
     parser.add_argument("--full", action="store_true")
     args = parser.parse_args()
+    import numpy as np
+    from PIL import Image
     sys.path.insert(0, str(ENGINE))
     import fullflight
     from finishlook import grade
-    camera = fullflight.Photography(probes=2, scene="opencampus")
+
+    class AtlasCamera(fullflight.Photography):
+        def visibility(self):
+            super().visibility()
+            # R4 releases the active sky framebuffer. Restore a live target for Mesa.
+            self.shadow[2].use()
+
+    camera = AtlasCamera(probes=2, scene="opencampus")
     output = R4/"out"/("full" if args.full else "preview")
     output.mkdir(parents=True, exist_ok=True)
     samples = (48, 12, 6) if args.full else (4, 2, 1)
@@ -33,7 +41,10 @@ def main():
         eye, goal, lens = VIEWS[view]
         fixed = (np.asarray(eye, float), np.asarray(goal, float), lens)
         fullflight.MASTER = SimpleNamespace(look=lambda t: fixed)
-        frame = grade(camera.image(5957, *samples))
+        camera.haze = .44 if view == "overview" else 1.
+        # R4 caches reflection planes by time, but each still has a different camera.
+        camera.paneTable.clear()
+        frame = grade(camera.image(3600, *samples))
         path = output/(view+".png")
         Image.fromarray(frame).save(path)
         print(path, flush=True)

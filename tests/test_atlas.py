@@ -7,6 +7,7 @@ import unittest
 from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
+from photograph import VIEWS
 from r4 import ROOT
 
 
@@ -27,8 +28,10 @@ class Publication(unittest.TestCase):
         downloads = [a["href"] for tag, a in page.items if tag == "a" and "download" in a]
         self.assertEqual(downloads, ["models/Qishan-extension.blend"])
         images = {a["src"] for tag, a in page.items if tag == "img" and a.get("alt")}
+        published = {f.stem for f in (ROOT/"docs/renders").glob("*.png")}
+        self.assertEqual(published, set(VIEWS))
         self.assertEqual(images, {"docs/coverage.svg"} |
-                         {f"docs/renders/{f.name}" for f in (ROOT/"docs/renders").glob("*.png")})
+                         {f"docs/renders/{name}.png" for name in VIEWS})
         for _, attrs in page.items:
             for key in ("href", "src"):
                 path = attrs.get(key)
@@ -46,7 +49,8 @@ class Publication(unittest.TestCase):
         root = ElementTree.parse(ROOT/"docs/coverage.svg").getroot()
         self.assertEqual(root.attrib["viewBox"], "0 0 1440 1390")
         body = "".join(root.itertext())
-        for name in ("西区宿舍", "南区运动场", "东南水岸", "OpenStreetMap", "LILTJAYGOIN"):
+        for name in ("18 西区宿舍", "19 西南生活区", "20 南区运动场", "21 东南水岸",
+                     "集合 22", "OpenStreetMap", "LILTJAYGOIN"):
             self.assertIn(name, body)
 
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1390" width="1440" height="1390" role="img" aria-labelledby="title desc" lang="zh-CN">
 <title id="title">福州大学旗山校区模型覆盖图</title>
-<desc id="desc">两片校区的道路、原有建筑、新增对象及待核对地物。橙色为西侧和南侧新增建筑。</desc>
+<desc id="desc">深蓝色为 R4 原有建筑，橙色为新增建筑，斜线为暂缓建模的位置。18 至 22 对应 Blender 集合编号。</desc>
 <defs>
   <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
     <rect width="7" height="7" fill="#fff6df"/><rect width="2" height="7" fill="#c78426"/>
@@ -387,24 +387,25 @@
 <rect x="73" y="311" width="27" height="23" fill="#5c9871" rx="2"/>
 <text x="118" y="332" class="legend">新增运动场地</text>
 <rect x="73" y="353" width="27" height="23" fill="#64b8be" rx="2"/>
-<text x="118" y="374" class="legend">新增水面</text>
+<text x="118" y="374" class="legend">新增水面（集合 22）</text>
 <rect x="73" y="395" width="27" height="23" fill="url(#hatch)" rx="2"/>
 <text x="118" y="416" class="legend">暂缓建模的地物</text>
+<text x="72" y="460" font-size="20">18 至 22 对应 Blender 集合编号</text>
 <path d="M323.4 644.7 L304 501 H272" class="leader"/>
 <circle cx="323.4" cy="644.7" r="5.5" stroke="#fff" stroke-width="2" fill="#183c32"/>
-<text x="264" y="508" class="maplabel" text-anchor="end">西区宿舍</text>
+<text x="264" y="508" class="maplabel" text-anchor="end">18 西区宿舍</text>
 <path d="M503.1 1060.6 L330 1130 H298" class="leader"/>
 <circle cx="503.1" cy="1060.6" r="5.5" stroke="#fff" stroke-width="2" fill="#183c32"/>
-<text x="290" y="1137" class="maplabel" text-anchor="end">西南生活区</text>
+<text x="290" y="1137" class="maplabel" text-anchor="end">19 西南生活区</text>
 <path d="M707.2 1091.0 L701 1265 H733" class="leader"/>
 <circle cx="707.2" cy="1091.0" r="5.5" stroke="#fff" stroke-width="2" fill="#183c32"/>
-<text x="741" y="1272" class="maplabel" text-anchor="start">南区运动场</text>
+<text x="741" y="1272" class="maplabel" text-anchor="start">20 南区运动场</text>
 <path d="M1039.8 1064.2 L1187 1123 H1219" class="leader"/>
 <circle cx="1039.8" cy="1064.2" r="5.5" stroke="#fff" stroke-width="2" fill="#183c32"/>
-<text x="1227" y="1130" class="maplabel" text-anchor="start">东南水岸</text>
+<text x="1227" y="1130" class="maplabel" text-anchor="start">21 东南水岸</text>
 <path d="M1193.9 906.5 L1215 845 H1247" class="leader"/>
 <circle cx="1193.9" cy="906.5" r="5.5" stroke="#fff" stroke-width="2" fill="#183c32"/>
-<text x="1255" y="852" class="maplabel" text-anchor="start">医学院</text>
+<text x="1255" y="852" class="maplabel" text-anchor="start">21 医学院</text>
 <path d="M1094.6 479.9 L1210 385 H1242" class="leader"/>
 <circle cx="1094.6" cy="479.9" r="5.5" stroke="#fff" stroke-width="2" fill="#183c32"/>
 <text x="1250" y="392" class="maplabel" text-anchor="start">东门</text>
