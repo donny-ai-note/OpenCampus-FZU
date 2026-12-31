@@ -18,6 +18,7 @@ LILTJAYGOIN 创作，AI 参与制作。[v1.0.0 源码](https://github.com/LILTJA
 | 纹理与环境天空 | Poly Haven，[CC0](https://polyhaven.com/license)，见[明细](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/credits/surfaces.json) |
 | 车辆与街具、基础人物 | 上游收录时标记为 CC0，见 [Tevy](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/credits/tevy.json) 与 [Mint](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/credits/mint.json) 的分项记录 |
 | 远山 | [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)，数据归属见下文 |
+| 中楼导向牌、横幅和桌牌 | [Noto Sans SC](https://github.com/google/fonts/tree/main/ofl/notosanssc)，© 2014–2021 Adobe，[SIL OFL 1.1](licenses/NotoSansSC-OFL.txt)。项目将字重固定为 650，合并重叠笔画，仅保留所需的 17 个汉字。 |
 
 Mapzen Terrain Tiles. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of the National Oceanic and Atmospheric Administration. [Attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 
@@ -31,9 +32,11 @@ Mapzen Terrain Tiles. Global GMTED2010 and SRTM terrain data courtesy of the U.S
 
 相对 R4 的调整包括新增宿舍、南区运动设施、道路和水岸，裁去相交的绿化带和背景建筑，调整树木等静态实例。扩建文件沿用上游色板、建模接口和坐标。
 
+教学区文件保留 R4 集合 04 的 17 个网格，包括七栋公共教学楼、附属建筑、连廊、台阶和采光顶。OpenCampus-FZU 增加了门厅五金、东西楼导向牌和可单独隐藏的领书布置，完整场景另放置了四位学生。感谢福州大学教务处公开[教材发放安排](https://jwch.fzu.edu.cn/info/1042/13876.htm)。通知用于核对领书地点和学院名称，未据此确定门牌、标识样式或桌位。
+
 ## 图集制作
 
-OpenCampus-FZU 在合并场景中为校区总览、西区宿舍、南区运动场、西南生活区、东南水岸、东门和思勤湖分别设置了[固定机位](https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/photograph.py)。七张图均在本地用 R4 的 OpenGL 渲染器、着色器和色彩曲线重新生成，未使用原作剧照、成片截图或原摄影轨迹。校区覆盖图由[绘图脚本](https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/coverage.py)依据对齐后的 OpenStreetMap 数据和 R4 建筑索引绘制。
+OpenCampus-FZU 在合并场景中设置了[固定机位](https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/photograph.py)。所有图集照片均在本地用 R4 的 OpenGL 渲染器、着色器和色彩曲线重新生成，未使用原作剧照、成片截图或原摄影轨迹。校区覆盖图由[绘图脚本](https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/coverage.py)依据对齐后的 OpenStreetMap 数据和 R4 建筑索引绘制。
 
 建议署名如下。
 

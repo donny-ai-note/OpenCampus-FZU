@@ -1,6 +1,6 @@
 # 重建完整 Blender 工程
 
-要把西区宿舍、南区运动场与 R4 的东门、思勤湖、图书馆放进同一份工程，请依次完成下面三步。只想编辑扩建区，可以直接[下载独立模型](https://raw.githubusercontent.com/donny-ai-note/OpenCampus-FZU/main/models/Qishan-extension.blend)，按[分区导览](../docs/README.md)找到目标楼栋。
+要把教学区、扩建区与 R4 的东门、思勤湖、图书馆放进同一份工程，请依次完成下面三步。只编辑一个片区时，可以直接打开[教学区模型](../models/Qishan-teaching.blend)或[扩建模型](../models/Qishan-extension.blend)，按[分区导览](../docs/README.md)找到目标楼栋。
 
 以下三步在 **仓库根目录** 的同一个 PowerShell 窗口中运行。已验证的环境为 Windows、Blender 5.3.0、CPython 3.13、Git、curl 和支持 OpenGL 4.3 的显卡。
 
@@ -16,10 +16,10 @@ python -m pip install -r requirements.txt
 python tools/r4.py prepare --mesh-only
 python tools/expand.py
 python tools/coverage.py
-python tools/photograph.py overview west south homes pond east-gate siqin --full
+python tools/photograph.py teaching mid-steps mid-hall mid-books overview west south homes pond east-gate siqin --full
 ```
 
-生成的覆盖图会更新到 [docs/coverage.svg](../docs/coverage.svg)，七张渲染图保存在 `.campus/r4/out/full/`。再次运行会更新同名文件和[扩建清单](../data/expansion.json)。
+生成的覆盖图会更新到 [docs/coverage.svg](../docs/coverage.svg)，渲染图保存在 `.campus/r4/out/full/`。再次运行会更新同名文件和[扩建清单](../data/expansion.json)。
 
 </details>
 
@@ -49,7 +49,7 @@ $py = '.\.venv\Scripts\python.exe'
 
 ## 3. 合并、导出和打包
 
-[expand.py](expand.py) 生成扩建网格 `additions.zip` 和合并网格 `opencampus.zip`，并更新[扩建清单](../data/expansion.json)。两份网格都保存在 `.campus/r4/工程/`。每次运行都会重新生成这些文件。
+[expand.py](expand.py) 在 `.campus/r4/工程/` 中生成扩建区网格 `additions.zip` 和中楼新增细节 `teaching.zip`，再与 R4 合并为 `opencampus.zip`。每次运行都会重新生成这些文件并更新[扩建清单](../data/expansion.json)。清单只统计扩建区。
 
 ```powershell
 & $py tools/expand.py
@@ -67,11 +67,20 @@ $py = '.\.venv\Scripts\python.exe'
 - **本机编辑**时，打开 `.campus/r4/工程/OpenCampus-FZU.blend`，保留贴图的相对路径。
 - **换电脑**时，复制并解压 `.campus/dist/OpenCampus-FZU-Blender.zip`。包内附带贴图、数据、许可与核验报告。
 
-原工程和扩建区共用米制坐标，X 向东、Y 向北、Z 向上，地面使用相对标高。新增对象在第 18 至 22 号集合中，属性里记录了来源、尺度和待核备注。`.campus/` 下的文件由 Git 忽略，手工修改后请另存备份。
+各片区共用米制坐标，X 向东、Y 向北、Z 向上，地面使用相对标高。中楼细节在集合 04 中，扩建区在集合 18 至 22 中。对象属性记录了来源和待核备注。`.campus/` 下的文件由 Git 忽略，手工修改后请另存备份。
 
-## 单独更新扩建模型
+## 导出或核验独立模型
 
-先完成上面的环境准备、下载和网格生成。导出脚本会拒绝覆盖已有文件，请先将 [Qishan-extension.blend](../models/Qishan-extension.blend) 移到备份目录。**只检查现有模型时，准备好 `BLENDER` 变量后直接运行第二条命令。**
+导出前先完成环境准备、网格下载和合并。脚本会拒绝覆盖已有文件，请把要更新的模型移到备份目录。**只核验现有模型时**，设好 `BLENDER` 变量后，直接运行对应的第二条命令。
+
+**教学区**从合并网格中提取集合 04。[teaching.py](teaching.py) 使用 R4 中楼的局部坐标，在平台上放置领书桌、教材、标牌和学生。标牌用字由[本地字体子集](../data/teaching-signs.ttf)生成，导出后是可编辑的三角面。独立文件不含人物和植物。
+
+```powershell
+& $env:BLENDER -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/build_blend.py -- teaching
+& $env:BLENDER -b --factory-startup --disable-autoexec --python-exit-code 1 models/Qishan-teaching.blend -P tests/check_blend.py
+```
+
+**扩建区**从 `additions.zip` 导出集合 18 至 22。
 
 ```powershell
 & $env:BLENDER -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/build_blend.py -- extension
@@ -102,16 +111,16 @@ Linux 下可在激活的 Python 环境中运行同样的参数，将命令开头
 & $py tools/coverage.py
 ```
 
-生成合并网格后，运行 [photograph.py](photograph.py) 渲染图集。七个机位都在脚本的 `VIEWS` 中定义，每项依次为相机位置、目标位置和焦距。图集使用合并后的 `opencampus.zip`，包括东门和思勤湖在内的所有画面都由这些机位直接生成。
+生成合并网格后，运行 [photograph.py](photograph.py) 渲染图集。脚本的 `VIEWS` 记录相机位置、目标位置和焦距。图集使用合并后的 `opencampus.zip`，中楼门厅和领书点的曝光按廊下光线单独设置。
 
 ```powershell
-& $py tools/photograph.py overview west south homes pond east-gate siqin --full
+& $py tools/photograph.py teaching mid-steps mid-hall mid-books overview west south homes pond east-gate siqin --full
 ```
 
-可以只传一个或几个机位。省去 `--full` 可快速试拍，例如只看东门和思勤湖。
+可以只传一个或几个机位。省去 `--full` 可快速试拍。下面的命令只看中楼门厅和领书点。
 
 ```powershell
-& $py tools/photograph.py east-gate siqin
+& $py tools/photograph.py mid-hall mid-books
 ```
 
 两种模式都输出 1920 × 1080 的 PNG 图像，保存在 `.campus/r4/out/` 下。正式图的采样数更高。

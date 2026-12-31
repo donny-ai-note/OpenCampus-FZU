@@ -2,7 +2,25 @@
 
 [返回项目首页](../README.md) · [打开在线图集](https://donny-ai-note.github.io/OpenCampus-FZU/) · [查看校区全景](renders/overview.png)
 
-## 在 Blender 里找一栋楼
+## 公共教学区
+
+![从图书馆一侧看七栋公共教学楼、连廊与福万广场](renders/teaching.png)
+
+在 Blender 中打开 [Qishan-teaching.blend](../models/Qishan-teaching.blend)，展开 `04 公共教学区`。从广场面向中楼，左手边是西一、西二、西三，右手边是东一、东二、东三。楼号按下表排列。
+
+| 西三 | 西二 | 西一 | 中楼 | 东一 | 东二 | 东三 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T01 | T02 | T03 | T04 | T05 | T06 | T07 |
+
+| [西侧台阶](renders/mid-steps.png) | [中楼门厅](renders/mid-hall.png) | [开学领书](renders/mid-books.png) |
+| --- | --- | --- |
+| ![中楼西侧台阶和玻璃立面](renders/mid-steps.png) | ![中楼门厅的东西楼导向牌](renders/mid-hall.png) | ![学生在门厅一侧领取教材](renders/mid-books.png) |
+
+独立模型共 19 个网格，其中 17 个沿用《循弧入湖》R4，含教学楼、附属教室、连廊和台阶。另两个由 OpenCampus-FZU 补建。`OC_T04Entry` 是门厅五金和导向牌，`OC_T04Books` 是领书桌、教材和纸箱。在大纲视图中点击对象旁的眼睛图标，可单独隐藏布置。
+
+[福大教务处的通知](https://jwch.fzu.edu.cn/info/1042/13876.htm)记录了中 107 外大厅的教材发放安排。模型示意开学领书的情景，未核实具体门牌位置、桌位或导向牌样式。图中的人物、树木和周边环境来自完整场景，独立文件只含建筑和布置。
+
+## 扩建区
 
 用 Blender 打开 [Qishan-extension.blend](../models/Qishan-extension.blend)，把鼠标移到 3D 视图，按 `Home` 查看全部片区。右上角的大纲视图里有 5 个集合。比如要找 52 号楼，展开 `18 西区宿舍`，选中对应对象，按小键盘的 `.` 键就能拉近查看。
 
@@ -24,7 +42,7 @@
 
 ## 在哪里能看到东门和思勤湖？
 
-东门、思勤湖和图书馆的模型来自 LILTJAYGOIN 的[《循弧入湖》R4](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0)。要在 Blender 里同时编辑这些地标与扩建区，请[重建完整工程](../tools/README.md)。这两张近景和另外五张航拍图都由 OpenCampus-FZU 在合并场景中[设置机位并渲染](../tools/photograph.py)。
+东门、思勤湖和图书馆的模型来自 LILTJAYGOIN 的[《循弧入湖》R4](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0)。要在 Blender 里同时编辑这些地标、教学区与扩建区，请[重建完整工程](../tools/README.md)。图集全部由 OpenCampus-FZU 在合并场景中[设置机位并渲染](../tools/photograph.py)。
 
 | 东门广场 | 思勤湖与图书馆 |
 | --- | --- |

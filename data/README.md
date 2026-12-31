@@ -8,6 +8,7 @@
 | 楼层数来自地图标注还是估算 | [expansion.json](expansion.json) 的 `buildings` |
 | 原始地图上的校界、建筑轮廓、道路和场地 | [qishan.geojson](qishan.geojson) |
 | 《循弧入湖》R4 原有建筑的位置和范围 | [r4-index.json](r4-index.json) |
+| 中楼标牌用字 | [teaching-signs.ttf](teaching-signs.ttf)，[字体来源与修改说明](../CREDITS.md) |
 
 ## 以 52 号楼为例
 

@@ -13,6 +13,7 @@
 | 在 Blender 里编辑一栋楼 | 按[分区导览](docs/README.md)找到集合，编辑后另存 |
 | 选择建筑、修正估算楼层或调整地面范围 | [layout.py](tools/layout.py) |
 | 修改立面、屋顶、球场或道路造型 | [models.py](tools/models.py) |
+| 校正中楼导向牌、门厅五金或领书点 | [teaching.py](tools/teaching.py) |
 | 调整原场景与扩建区的衔接、补景和树木 | [expand.py](tools/expand.py) |
 | 核对地图裁剪、坐标对齐和原有建筑 | [数据说明](data/README.md)、[survey.py](tools/survey.py)、[atlas.py](tools/atlas.py) |
 | 更新覆盖图、拍摄机位或图集页面 | [coverage.py](tools/coverage.py)、[photograph.py](tools/photograph.py)、[index.html](index.html) |

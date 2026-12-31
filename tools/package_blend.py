@@ -32,7 +32,8 @@ def main():
         z.write(scene, scene.name, compress_type=0)
         for key, path in paths.items():
             z.write(path, key)
-        for rel in ("CREDITS.md", "LICENSE", "licenses/R4-MIT.txt", "data/README.md",
+        for rel in ("CREDITS.md", "LICENSE", "licenses/R4-MIT.txt", "licenses/NotoSansSC-OFL.txt",
+                    "data/README.md", "data/teaching-signs.ttf",
                     "data/qishan.geojson", "data/r4-index.json", "data/expansion.json"):
             z.write(ROOT/rel, rel)
         z.write(log/(name+"-重开.json"), "audit.json")

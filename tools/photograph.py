@@ -13,6 +13,10 @@ VIEWS = {
     "pond": ((486, -1108, 141), (306, -886, 3), 31.),
     "east-gate": ((488.8, 155, 3.6), (478.2, 146, 2.25), 38.),
     "siqin": ((177, 89, 21), (63, 21, 7), 25.),
+    "teaching": ((121.557, -29.5, 235.), (-136.542, 107.064, 8.), 23.5),
+    "mid-steps": ((-250.715, 131.978, 1.72), (-227.571, 123.393, 11.25), 20.85),
+    "mid-hall": ((-182.429, 99.871, 5.056), (-190.634, 104.249, 5.945), 23.5),
+    "mid-books": ((-185.615, 105.804, 5.051), (-187.859, 109.279, 4.48), 22.3),
 }
 
 
@@ -45,9 +49,12 @@ def main():
         fixed = (np.asarray(eye, float), np.asarray(goal, float), lens)
         fullflight.MASTER = SimpleNamespace(look=lambda t: fixed)
         camera.haze = .44 if view == "overview" else 1.
+        camera.exposure = 1.62 if view in ("mid-hall", "mid-books") else daylight
+        # At this point in the walk the students are inside the passage, clear of the lens.
+        moment = 2100 if view.startswith("mid-") else 3600
         # R4 caches reflection planes by time, but each still has a different camera.
         camera.paneTable.clear()
-        frame = grade(camera.image(3600, *samples))
+        frame = grade(camera.image(moment, *samples))
         path = output/(view+".png")
         Image.fromarray(frame).save(path)
         print(path, flush=True)

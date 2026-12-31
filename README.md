@@ -2,13 +2,13 @@
 
 福州大学旗山校区的开源三维模型，可在 Blender 中逐栋编辑。
 
-[看图集](https://donny-ai-note.github.io/OpenCampus-FZU/) · [下载模型（7.9 MB）](https://raw.githubusercontent.com/donny-ai-note/OpenCampus-FZU/main/models/Qishan-extension.blend) · [重建完整工程](tools/README.md)
+[看图集](https://donny-ai-note.github.io/OpenCampus-FZU/) · [教学区模型（15.3 MB）](models/Qishan-teaching.blend) · [扩建模型（7.9 MB）](https://raw.githubusercontent.com/donny-ai-note/OpenCampus-FZU/main/models/Qishan-extension.blend) · [重建完整工程](tools/README.md)
 
-**下载的模型只含扩建区。** 打开后，在 3D 视图里按 `Home` 查看所有片区。要一起编辑东门、思勤湖和图书馆，需要重建完整工程。
+![隔着福万广场俯瞰沿弧线排开的七栋公共教学楼](docs/renders/teaching.png)
 
-![西区宿舍 52 至 63 号楼，楼间道路两侧分布着成排的树木](docs/renders/west.png)
+**教学区模型**从西三延伸到东三。打开集合 `04 公共教学区`，选中 `T04` 查看中楼。新增的[门厅导向牌](docs/renders/mid-hall.png)和[开学领书点](docs/renders/mid-books.png)可以分别隐藏或编辑。
 
-西区宿舍 52 至 63 号楼。图集由 OpenCampus-FZU 在合并场景中[取景渲染](tools/photograph.py)，独立模型使用基础材质。
+**扩建模型**包含西区宿舍、西南生活区、南区运动场和东南水岸。两份独立模型都使用基础材质，在 Blender 中按 `Home` 可查看全貌。图集由 OpenCampus-FZU 在含人物、植被和周边地标的完整场景中[取景渲染](tools/photograph.py)。
 
 ## 校园建到了哪里？
 
@@ -22,12 +22,12 @@
 
 | 目录 | 可以找到什么 |
 | --- | --- |
-| [models/](models/) | 用 Blender 直接打开的扩建模型 |
+| [models/](models/) | 可直接打开的教学区和扩建区 Blender 文件 |
 | [docs/](docs/) | 校区覆盖图、分区渲染图和 Blender 集合编号 |
 | [data/](data/) | 校园地图、R4 建筑索引、逐栋估算依据和待核对清单 |
 | [tools/](tools/) | 重建完整工程、导出模型和渲染图集的步骤与脚本 |
 | [tests/](tests/) | 网页、地理数据和 Blender 文件的检查脚本 |
-| [licenses/](licenses/) | 上游代码的许可原文 |
+| [licenses/](licenses/) | 上游代码与标牌用字的许可原文 |
 
 下载整个仓库后，用浏览器打开 [index.html](index.html) 就能离线看图。想纠正楼层、补充建筑或更新图集，请看[参与指南](CONTRIBUTING.md)。
 

@@ -26,7 +26,7 @@ class Publication(unittest.TestCase):
         page.feed((ROOT/"index.html").read_text(encoding="utf8"))
         self.assertFalse(any(tag in ("canvas", "script", "iframe") for tag, _ in page.items))
         downloads = [a["href"] for tag, a in page.items if tag == "a" and "download" in a]
-        self.assertEqual(downloads, ["models/Qishan-extension.blend"])
+        self.assertCountEqual(downloads, ["models/Qishan-extension.blend", "models/Qishan-teaching.blend"])
         images = {a["src"] for tag, a in page.items if tag == "img" and a.get("alt")}
         published = {f.stem for f in (ROOT/"docs/renders").glob("*.png")}
         self.assertEqual(published, set(VIEWS))

@@ -92,7 +92,13 @@ class Archive(unittest.TestCase):
             old = {r["key"]: r for r in original["objects"]}
             new = {r["key"]: r for r in merged["objects"]}
             self.assertEqual(len(new), len(merged["objects"]))
-            self.assertEqual(len(new)-len(old), 75)
+            details = {"OC_T04Entry", "OC_T04Books"}
+            added = new.keys() - old.keys()
+            stats = merged["info"]["OpenCampus"]
+            self.assertEqual(stats["objects_added"], len(added))
+            self.assertEqual(stats["faces_added"], sum(new[k]["count"] for k in added))
+            self.assertEqual({k for k in added if not k.startswith("FZU_")}, details)
+            self.assertEqual(len(added - details), 75)
             self.assertEqual(original["materials"], merged["materials"])
             self.assertEqual(sum(r["props"].get("kind") == "building" for r in new.values()), 116)
             self.assertEqual(b.testzip(), None)
@@ -105,7 +111,7 @@ class Archive(unittest.TestCase):
                 return np.load(BytesIO(b.read(name+".npy")), allow_pickle=False)
 
             for key, r in new.items():
-                if key.startswith("FZU_") or key in ("Rd02", "Out01", "Out02", "Out04"):
+                if key in added or key in ("Rd02", "Out01", "Out02", "Out04"):
                     p, m = load(key+"_p"), load(key+"_m")
                     self.assertEqual(p.shape, (r["count"], 4, 3))
                     self.assertEqual(len(m), len(p))
@@ -113,6 +119,21 @@ class Archive(unittest.TestCase):
                     self.assertTrue(np.isfinite(p).all())
                 if r["instances"]:
                     self.assertEqual(load(key+"_i").shape, (r["instances"], 8))
+            for key in details:
+                self.assertEqual(new[key]["zone"], old["T04"]["zone"])
+                self.assertEqual(new[key]["props"]["kind"], "detail")
+            books = load("OC_T04Books_p").reshape(-1, 3)
+            self.assertAlmostEqual(float(books[:, 2].min()), 3.418, places=3)
+            desk = sh.MultiPoint(books[:, :2]).convex_hull
+            paths = [sh.LineString(points) for key, (points, _) in merged["info"]["motion"].items()
+                     if key.startswith("院内步行·中楼")]
+            self.assertEqual(len(paths), 3)
+            self.assertGreater(desk.distance(sh.union_all(paths)), 1.)
+            for key in ("Student2", "Student4", "Student5", "Student8"):
+                rows = load(key+"_i")
+                self.assertEqual(len(rows), old[key]["instances"]+1)
+                self.assertGreater(desk.distance(sh.Point(rows[-1, :2])), .3)
+                self.assertLess(desk.distance(sh.Point(rows[-1, :2])), 1.1)
             for i in range(7):
                 rows = load(f"camphor{i}_i")
                 np.testing.assert_array_equal(rows, load(f"camphor{i}_end_i"))

@@ -12,6 +12,7 @@ from atlas import SOURCE_SHA
 from layout import Plan, parts
 from r4 import MESH, MODELS, ROOT, sha
 from models import make
+import teaching
 
 
 def raw(array):
@@ -137,6 +138,11 @@ def update_instances(q, z, objects, changes):
         key = rec["key"]
         if not rec["instances"] or rec["anim"]:
             continue
+        if key in teaching.STUDENTS:
+            rows = read(z, key+"_i")
+            changes[key+"_i.npy"] = raw(np.vstack((rows, teaching.STUDENTS[key]), dtype=rows.dtype))
+            rec["instances"] += 1
+            continue
         if key.startswith("Cn"):
             category = "town"
         elif key.startswith("Crown"):
@@ -167,10 +173,13 @@ def merge(q, src):
     changes = {}
     path = MODELS / "opencampus.zip"
     tmp = path.with_suffix(".partial")
-    with ZipFile(src) as base, ZipFile(MODELS/"additions.zip") as ext:
-        doc, extra = [json.loads(z.read("scene.json")) for z in (base, ext)]
-        assert doc["materials"] == extra["materials"] and doc["units"] == extra["units"] == "m"
-        assert set(base.namelist()) & set(ext.namelist()) == {"scene.json"}
+    with ZipFile(src) as base, ZipFile(MODELS/"additions.zip") as ext, ZipFile(MODELS/"teaching.zip") as hall:
+        archives = (base, ext, hall)
+        doc, extra, details = [json.loads(z.read("scene.json")) for z in archives]
+        assert doc["materials"] == extra["materials"] == details["materials"]
+        assert doc["units"] == extra["units"] == details["units"] == "m"
+        names = Counter(name for z in archives for name in z.namelist() if name != "scene.json")
+        assert max(names.values()) == 1
         mats = [m[0] for m in doc["materials"]]
         sh.prepare(q.clear)
         medians = next(r for r in doc["objects"] if r["key"] == "Rd02")
@@ -180,18 +189,20 @@ def merge(q, src):
         stats = update_instances(q, base, doc["objects"], changes)
         stats["clipped_median_faces"] = clipped
         stats["removed_backdrop_groups"] = removed
-        stats["objects_added"] = len(extra["objects"])
-        stats["faces_added"] = sum(r["count"] for r in extra["objects"])
-        doc["objects"].extend(extra["objects"])
-        doc["info"]["OpenCampus"] = dict(credit="LILTJAYGOIN R4 CC BY 4.0, © OpenStreetMap contributors ODbL 1.0, OpenCampus-FZU", **stats)
+        added = extra["objects"] + details["objects"]
+        doc["objects"].extend(added)
+        doc["info"]["OpenCampus"] = dict(
+            credit="LILTJAYGOIN R4 CC BY 4.0, © OpenStreetMap contributors ODbL 1.0, OpenCampus-FZU",
+            objects_added=len(added), faces_added=sum(r["count"] for r in added), **stats)
         with ZipFile(tmp, "w", ZIP_DEFLATED, compresslevel=1) as out:
-            for archive in (base, ext):
+            for archive in archives:
                 for filename in archive.namelist():
                     if filename != "scene.json":
                         out.writestr(filename, changes[filename] if filename in changes else archive.read(filename))
             out.writestr("scene.json", json.dumps(doc, ensure_ascii=False, indent=1).encode())
     tmp.replace(path)
-    return stats
+    # The published expansion inventory describes Qishan-extension.blend alone.
+    return dict(objects_added=len(extra["objects"]), faces_added=sum(r["count"] for r in extra["objects"]), **stats)
 
 
 def main():
@@ -200,6 +211,7 @@ def main():
         raise ValueError("R4 source checksum mismatch")
     q = Plan()
     make(q).save("additions")
+    teaching.make().save("teaching")
     stats = merge(q, src)
     report = dict(attribution="© OpenStreetMap contributors, ODbL 1.0; R4 by LILTJAYGOIN, CC BY 4.0",
                   **q.listing(), **stats)
