@@ -16,7 +16,7 @@
 
 合并后有 **116 个建筑对象**，其中 84 个来自 R4，32 个由本项目新增。一栋楼可能由多个对象组成。新增建筑中，14 个有公开楼层记录，另外 18 个使用估算值。
 
-[查看覆盖图](docs/coverage.svg) · [按片区看模型](docs/README.md) · [核对楼层和来源](data/README.md)
+[查看建筑缺项和核对依据](docs/buildings.md) · [逐栋查清单](data/buildings.csv) · [查看覆盖图](docs/coverage.svg) · [按片区看模型](docs/README.md) · [核对楼层和来源](data/README.md)
 
 ## 仓库导航
 

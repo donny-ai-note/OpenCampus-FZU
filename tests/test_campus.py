@@ -1,5 +1,6 @@
 """Offline plan checks, plus binary checks when both local mesh archives exist."""
 from collections import Counter
+import csv
 from io import BytesIO
 import json
 from pathlib import Path
@@ -30,6 +31,23 @@ class Geodata(unittest.TestCase):
         self.assertEqual(len(q.fit["anchors"]), 14)
         self.assertAlmostEqual(q.fit["rmse_m"], 6.04, places=2)
         self.assertTrue(all(f.geom.is_valid for f in q.ways.values()))
+
+    def test_building_register(self):
+        with (ROOT/"data/buildings.csv").open(encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        ids = {r["索引"] for r in rows}
+        self.assertEqual(len(ids), len(rows))
+        self.assertEqual({r["索引"] for r in rows if "楼表" in r["来源索引"].split()},
+                         {f"B{n:03}" for n in range(1, 140)})
+        objects = {k for r in rows for k in r["对应或候选对象"].split()}
+        self.assertTrue(self.plan.original.keys() <= objects)
+        self.assertTrue({f"FZU_{b.key}" for b in self.plan.blocks} <= objects)
+        with (ROOT/"data/footprints.csv").open(encoding="utf-8-sig", newline="") as f:
+            ways = list(csv.DictReader(f))
+        self.assertCountEqual([int(r["OSM编号"]) for r in ways],
+                              [w.id for w in self.plan.ways.values() if w.layer == "building"])
+        for r in ways:
+            self.assertTrue(r["清单索引"] and set(r["清单索引"].split()) <= ids, r)
 
     def test_separation(self):
         q = self.plan

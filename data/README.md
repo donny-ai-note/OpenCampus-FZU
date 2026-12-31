@@ -2,6 +2,9 @@
 
 | 想查什么 | 打开哪个文件 |
 | --- | --- |
+| 旗山校区哪些楼还缺模型，双子火山和科技园如何核对 | [核对结果与来源索引](../docs/buildings.md) |
+| 按楼名、分区、楼号、模型状态或 Blender 编号查找 | [buildings.csv](buildings.csv) |
+| 由地图编号反查清单、相交对象及覆盖比例 | [footprints.csv](footprints.csv) |
 | 楼层数来自地图标注还是估算 | [expansion.json](expansion.json) 的 `buildings` |
 | 原始地图上的校界、建筑轮廓、道路和场地 | [qishan.geojson](qishan.geojson) |
 | 《循弧入湖》R4 原有建筑的位置和范围 | [r4-index.json](r4-index.json) |

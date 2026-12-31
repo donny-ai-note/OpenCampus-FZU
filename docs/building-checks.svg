@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="630" viewBox="0 0 1180 630" role="img" aria-labelledby="title desc" lang="zh-CN">
+<title id="title">生活区三期和科技园的楼号与模型轮廓对照</title>
+<desc id="desc">左图中 31、32 号公寓落在同一轮廓内。右图中科技园 3、4、5、6、10 号楼各有候选轮廓，9 号楼在 10 号楼南面。两图均为上北下南，比例不同。</desc>
+<style>text{font-family:"Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#17293f}.foot{fill:#c0d5ec;stroke:#365d89;stroke-width:1.5;stroke-linejoin:round}.muted{fill:#526479}.blue{fill:#153a69}.red{fill:#a43f19}.white{fill:white}</style>
+<rect width="1180" height="630" fill="#fff"/>
+<rect width="34" height="16" x="35" y="21" class="foot"/>
+<circle cx="295" cy="29" r="6" fill="#153a69"/>
+<circle cx="526" cy="29" r="5" fill="white" stroke="#a43f19" stroke-width="3"/>
+<path d="M726 23h12v12h-12z" fill="#677888"/>
+<path d="M1122 44l9-28 9 28-9-7z" fill="#17293f"/>
+<path d="M20 58h1140M20 570h1140M484 74v478" fill="none" stroke="#d3deea"/>
+
+<text x="81" y="36" font-size="18" font-weight="500" class="" text-anchor="start">现有模型平面轮廓</text>
+<text x="311" y="36" font-size="18" font-weight="500" class="" text-anchor="start">楼号估点在轮廓内</text>
+<text x="542" y="36" font-size="18" font-weight="500" class="" text-anchor="start">缺独立对象</text>
+<text x="750" y="36" font-size="18" font-weight="500" class="" text-anchor="start">在建或规划</text>
+<text x="1093" y="36" font-size="18" font-weight="500" class="" text-anchor="start">北</text>
+<text x="39" y="101" font-size="26" font-weight="700" class="" text-anchor="start">生活区三期</text>
+<text x="39" y="132" font-size="18" font-weight="500" class="muted" text-anchor="start">31、32 号指向同一体块</text>
+<text x="520" y="101" font-size="26" font-weight="700" class="" text-anchor="start">科技园</text>
+<text x="520" y="132" font-size="18" font-weight="500" class="muted" text-anchor="start">3 至 6 号及 10 号有候选对象，门牌待核</text>
+<text x="32" y="606" font-size="15" font-weight="500" class="muted" text-anchor="start">楼号取自闽侯县公示总图，位置为图面估点。两图比例不同，仅显示选区。</text>
+<text x="1140" y="606" font-size="15" font-weight="400" class="muted" text-anchor="end">© OpenStreetMap contributors · ODbL 1.0</text>
+<polygon points="159.0,226.6 218.8,233.7 217.1,252.4 156.3,245.3" class="foot"/>
+<polygon points="266.6,240.0 335.7,249.1 332.2,269.6 262.8,258.9" class="foot"/>
+<polygon points="258.3,175.1 345.2,180.6 342.0,202.8 256.1,196.2" class="foot"/>
+<polygon points="164.8,167.5 242.4,172.4 240.1,194.0 163.1,186.8" class="foot"/>
+<polygon points="152.5,282.3 223.2,293.4 219.6,314.3 147.9,300.7" class="foot"/>
+<polygon points="247.8,297.4 320.8,311.1 316.8,332.0 242.4,320.3" class="foot"/>
+<polygon points="138.3,343.5 214.0,355.1 212.5,365.2 230.4,367.5 233.6,359.6 313.0,373.6 308.3,399.4 230.2,384.9 230.8,376.5 210.7,373.4 209.0,380.9 133.6,367.9" class="foot"/>
+<g transform="translate(298.0 190.8)"><title>25号学生公寓 · 已对应</title><circle r="5.5" fill="#153a69"/>
+<text x="67" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">25</text>
+</g>
+<g transform="translate(202.1 179.7)"><title>26号学生公寓 · 候选对应</title><circle r="5.5" fill="#153a69"/>
+<text x="-66" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">26</text>
+</g>
+<g transform="translate(302.2 254.8)"><title>27号学生公寓 · 已对应</title><circle r="5.5" fill="#153a69"/>
+<text x="67" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">27</text>
+</g>
+<g transform="translate(188.2 240.9)"><title>28号学生公寓 · 已对应</title><circle r="5.5" fill="#153a69"/>
+<text x="-66" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">28</text>
+</g>
+<g transform="translate(286.9 311.8)"><title>29号学生公寓 · 已对应</title><circle r="5.5" fill="#153a69"/>
+<text x="67" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">29</text>
+</g>
+<g transform="translate(181.2 296.5)"><title>30号学生公寓 · 已对应</title><circle r="5.5" fill="#153a69"/>
+<text x="-66" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">30</text>
+</g>
+<g transform="translate(270.2 379.9)"><title>31号学生公寓 · 疑似合并</title><circle r="5.5" fill="#153a69"/>
+<text x="67" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">31</text>
+</g>
+<g transform="translate(167.3 364.6)"><title>32号学生公寓 · 疑似合并</title><circle r="5.5" fill="#153a69"/>
+<text x="-66" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">32</text>
+</g>
+<g transform="translate(259.1 438.3)"><title>33号学生公寓 · 缺独立对象</title><circle r="5" stroke="#a43f19" stroke-width="3" fill="white"/>
+<text x="67" y="7" font-size="19" font-weight="700" class="red" text-anchor="middle">33</text>
+</g>
+<g transform="translate(153.4 417.4)"><title>34号学生公寓 · 缺独立对象</title><circle r="5" stroke="#a43f19" stroke-width="3" fill="white"/>
+<text x="-66" y="7" font-size="19" font-weight="700" class="red" text-anchor="middle">34</text>
+</g>
+<g transform="translate(235.4 493.9)"><title>35号学生公寓 · 缺独立对象</title><circle r="5" stroke="#a43f19" stroke-width="3" fill="white"/>
+<text x="67" y="7" font-size="19" font-weight="700" class="red" text-anchor="middle">35</text>
+</g>
+<g transform="translate(140.9 473.0)"><title>36号学生公寓 · 缺独立对象</title><circle r="5" stroke="#a43f19" stroke-width="3" fill="white"/>
+<text x="-66" y="7" font-size="19" font-weight="700" class="red" text-anchor="middle">36</text>
+</g>
+<text x="55" y="540" font-size="16" font-weight="500" class="muted" text-anchor="start">蓝色连体轮廓为 FZU_1386307886</text>
+<polygon points="739.5,382.5 738.9,379.5 735.9,380.0 733.3,366.7 736.4,366.1 735.1,359.6 770.3,353.0 774.7,375.9" class="foot"/>
+<polygon points="738.1,427.6 733.4,406.5 773.4,397.7 778.1,418.8" class="foot"/>
+<polygon points="754.6,472.6 750.8,450.5 786.9,444.4 790.7,466.5" class="foot"/>
+<polygon points="751.8,514.1 748.6,494.1 781.3,488.8 784.5,508.8" class="foot"/>
+<polygon points="958.8,201.3 988.0,203.0 988.7,180.2 971.3,182.1 961.0,187.7" class="foot"/>
+<g transform="translate(843.4 347.3)"><title>1号楼 · 阳光科技大厦 · 缺独立对象</title><circle r="5" stroke="#a43f19" stroke-width="3" fill="white"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="red" text-anchor="middle">1</text>
+</g>
+<g transform="translate(849.3 465.8)"><title>2号楼 · 科研楼 · 缺独立对象</title><circle r="5" stroke="#a43f19" stroke-width="3" fill="white"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="red" text-anchor="middle">2</text>
+</g>
+<g transform="translate(765.3 503.6)"><title>3号楼 · 思嘉新材料研发中心 · 候选对应</title><circle r="5.5" fill="#153a69"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">3</text>
+</g>
+<g transform="translate(772.0 462.4)"><title>4号楼 · 天地星通信技术研发中心 · 候选对应</title><circle r="5.5" fill="#153a69"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">4</text>
+</g>
+<g transform="translate(757.8 418.7)"><title>5号楼 · 先进控制技术研究中心 · 候选对应</title><circle r="5.5" fill="#153a69"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">5</text>
+</g>
+<g transform="translate(756.1 373.4)"><title>6号楼 · 中铁科技海西研发中心 · 候选对应</title><circle r="5.5" fill="#153a69"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">6</text>
+</g>
+<g transform="translate(649.4 412.8)"><title>7号楼 · 科研楼 · 缺独立对象</title><circle r="5" stroke="#a43f19" stroke-width="3" fill="white"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="red" text-anchor="middle">7</text>
+</g>
+<g transform="translate(949.3 342.3)"><title>8号楼 · 科研楼 · 缺独立对象</title><circle r="5" stroke="#a43f19" stroke-width="3" fill="white"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="red" text-anchor="middle">8</text>
+</g>
+<g transform="translate(954.3 261.6)"><title>9号楼 · 医学院教研综合楼 · 在建跟踪</title><rect x="-6" y="-6" width="12" height="12" fill="#677888"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="muted" text-anchor="middle">9</text>
+</g>
+<g transform="translate(966.9 194.4)"><title>10号楼 · 科研楼 · 候选对应</title><circle r="5.5" fill="#153a69"/>
+<text x="36" y="7" font-size="19" font-weight="700" class="blue" text-anchor="middle">10</text>
+</g>
+<g transform="translate(905.6 185.2)"><title>11号楼 · 科研楼 · 规划跟踪</title><rect x="-6" y="-6" width="12" height="12" fill="#677888"/>
+<text x="-33" y="7" font-size="19" font-weight="700" class="muted" text-anchor="middle">11</text>
+</g>
+<g transform="translate(893.0 260.0)"><title>12号楼 · 园区服务中心 · 缺独立对象</title><circle r="5" stroke="#a43f19" stroke-width="3" fill="white"/>
+<text x="-33" y="7" font-size="19" font-weight="700" class="red" text-anchor="middle">12</text>
+</g>
+<g transform="translate(812.4 181.8)"><title>13号楼 · 科研楼 · 规划跟踪</title><rect x="-6" y="-6" width="12" height="12" fill="#677888"/>
+<text x="-33" y="7" font-size="19" font-weight="700" class="muted" text-anchor="middle">13</text>
+</g>
+<text x="525" y="540" font-size="16" font-weight="500" class="muted" text-anchor="start">10 号楼的候选对象在模型里标为“福州大学医学院”</text>
+</svg>
