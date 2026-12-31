@@ -20,6 +20,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("views", nargs="+", choices=list(VIEWS))
     parser.add_argument("--full", action="store_true")
+    parser.add_argument("--edited", action="store_true", help="Use the mesh from blend_to_r4.py")
     args = parser.parse_args()
     import numpy as np
     from PIL import Image
@@ -33,8 +34,10 @@ def main():
             # R4 releases the active sky framebuffer. Restore a live target for Mesa.
             self.shadow[2].use()
 
-    camera = AtlasCamera(probes=2, scene="opencampus")
-    output = R4/"out"/("full" if args.full else "preview")
+    scene = "opencampus-edited" if args.edited else "opencampus"
+    camera = AtlasCamera(probes=2, scene=scene)
+    folder = R4/"out/edited" if args.edited else R4/"out"
+    output = folder/("full" if args.full else "preview")
     output.mkdir(parents=True, exist_ok=True)
     samples = (48, 12, 6) if args.full else (4, 2, 1)
     for view in args.views:

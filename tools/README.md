@@ -78,6 +78,22 @@ $py = '.\.venv\Scripts\python.exe'
 & $env:BLENDER -b --factory-startup --disable-autoexec --python-exit-code 1 models/Qishan-extension.blend -P tests/check_blend.py
 ```
 
+## 把 Blender 修改导回摄影网格
+
+[导出脚本](blend_to_r4.py)按物体自定义属性中的 **编号** 替换静态网格。请保留生成完整工程时使用的 `opencampus.zip`，将 `OpenCampus-FZU.blend` 另存为同目录下的 `edited.blend`。在 Blender 中编辑并保存。例如修改图书馆钟楼后，运行下面的命令导出 `L04` 并从思勤湖机位试拍。
+
+```powershell
+& $env:BLENDER -b --factory-startup --disable-autoexec --python-exit-code 1 .campus/r4/工程/edited.blend -P tools/blend_to_r4.py -- L04
+& $py tools/photograph.py --edited siqin
+```
+
+Linux 下可在激活的 Python 环境中运行同样的参数，将命令开头的 `& $env:BLENDER` 和 `& $py` 分别换成 `blender` 和 `python`。
+
+- 新网格写入 `.campus/r4/工程/opencampus-edited.zip`。已有同名文件时脚本会停止。再次导出前请给旧网格改名，或在编号后加 `--output 其他路径.zip`。使用默认文件名时，加 `--edited` 的试拍结果在 `.campus/r4/out/edited/preview/`，原网格和原预览都保留。
+- 一次可指定多个编号，例如 `-- L04 E02`。每次都从原网格生成副本，请列出本次要保留的全部修改对象。脚本校验工程记录的 SHA-256。原包移到别处时，可在编号后加 `--base 原包路径`。重新运行 `expand.py` 会重新打包，请提前备份原包。
+- 导出采用当前帧的世界坐标和修改器计算结果，按对象整体替换三角面和四边面。多边形请先三角化。只读已有 R4 材质的 ID，调整 Blender 着色节点不会改变摄影材质。独立分区工程、实例、动画和带额外顶点或贴图数据的对象不适用。
+- 可用 `& $env:BLENDER -b --factory-startup --disable-autoexec --python-exit-code 1 -P tests/check_blend_to_r4.py` 检查转换和文件保护，无需下载校园资源。
+
 ## 更新覆盖图和渲染图
 
 [覆盖图](../docs/coverage.svg)只依赖仓库内的数据、NumPy 和 Shapely。无需下载 R4。
