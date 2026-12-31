@@ -30,7 +30,7 @@ class Publication(unittest.TestCase):
         images = {a["src"] for tag, a in page.items if tag == "img" and a.get("alt")}
         published = {f.stem for f in (ROOT/"docs/renders").glob("*.png")}
         self.assertEqual(published, set(VIEWS))
-        self.assertEqual(images, {"docs/coverage.svg"} |
+        self.assertEqual(images, {"docs/fzu-emblem.png", "docs/coverage.svg"} |
                          {f"docs/renders/{name}.png" for name in VIEWS})
         for _, attrs in page.items:
             for key in ("href", "src"):

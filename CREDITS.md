@@ -11,6 +11,8 @@ LILTJAYGOIN 创作，AI 参与制作。[v1.0.0 源码](https://github.com/LILTJA
 
 ## 第三方资产
 
+图集页眉的福州大学校徽来自[福州大学官网「校标校训」](https://www.fzu.edu.cn/info/1044/1004.htm)。校徽仅用于标识学校，不代表校方背书。项目的开放许可不涵盖该标志。
+
 | 内容 | 许可和来源 |
 | --- | --- |
 | 纹理与环境天空 | Poly Haven，[CC0](https://polyhaven.com/license)，见[明细](https://github.com/LILTJAYGOIN/fzu-qishan-campus/blob/v1.0.0/credits/surfaces.json) |

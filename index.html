@@ -6,120 +6,131 @@
   <meta name="description" content="福州大学旗山校区的开源三维模型图集。查看西区宿舍、南区运动场和东南水岸，下载可编辑的 Blender 扩建模型。">
   <title>福州大学旗山校区 · OpenCampus-FZU</title>
   <style>
-    :root{--paper:#f9f8f3;--ink:#173a33;--muted:#52665f;--line:#cbd2c8;--accent:#ab4927}
+    :root{--paper:#fcfbf8;--ink:#262525;--muted:#66625e;--line:#ddd9d3;--red:#b3342d}
     *{box-sizing:border-box}
-    body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
-    header,main,footer{width:min(90%,1460px);margin:auto}
-    header,nav,.brand,.intro,.links,figcaption,footer{display:flex;align-items:center;justify-content:space-between;gap:1.3rem}
-    header{min-height:84px;border-bottom:1px solid var(--line)}
-    .brand{gap:12px;font-weight:650;font-size:20px;letter-spacing:-.45px}
-    nav{font-size:15px;gap:2.15rem}
-    a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.35em}
-    nav a,figure a{text-decoration:none}
-    a:hover,a:focus-visible{color:var(--accent);text-decoration:underline}
-    .intro{margin:64px 0 36px;align-items:flex-end}
-    h1,h2{font-family:"Songti SC","STSong","SimSun",serif;margin:0;line-height:1.22;font-weight:700}
-    h1{font-size:clamp(2.35rem,5.25vw,5.4rem);letter-spacing:.025em}
-    h2{font-size:clamp(2rem,3vw,3.1rem)}
-    .eyebrow{font:600 13px/1.5 "Segoe UI",sans-serif;color:var(--accent);letter-spacing:.16em;margin:0 0 15px}
-    .intro .copy{font-size:17px;max-width:25em;margin:0 0 .42em;color:var(--muted)}
-    figure{margin:0}
-    img{display:block;width:100%;height:auto}
-    .hero img{aspect-ratio:2.21;object-fit:cover;object-position:center 55%}
-    figcaption{padding-top:13px;font-size:15px;align-items:baseline}
-    figcaption span{color:var(--muted);font-size:14px;text-align:right}
-    .hero figcaption strong:before{content:"";display:inline-block;width:9px;height:9px;background:var(--accent);margin-right:12px}
-    section{margin:86px 0}
-    .area{display:grid;grid-template-columns:1.3fr 1fr;border-block:1px solid var(--line);align-items:center;gap:7%;padding:48px 0}
-    .area img{border:1px solid #e5e5da}
-    .area p:not(.eyebrow){max-width:31em;color:var(--muted)}
-    .area strong{color:var(--ink);font-weight:650}
-    .links{justify-content:flex-start;align-items:baseline;gap:12px 24px;flex-wrap:wrap;margin-top:2em}
-    .links a:first-child{background:var(--ink);color:white;padding:12px 20px;text-decoration:none}
-    .links a:first-child:hover{background:#28554c}
-    .links small{margin-left:.8em;color:#e1ebe0}
-    .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:46px 30px;margin-top:34px}
-    footer{font-size:14px;color:var(--muted);padding:32px 0 48px;border-top:1px solid var(--line);align-items:baseline}
-    footer p{margin:0;max-width:59em}
-    @media(max-width:1024px){
-      .intro{display:block;margin:42px 0 28px}
-      .intro .copy{max-width:none;margin:18px 0 0;font-size:16px}
-      .area{grid-template-columns:1fr 1fr;gap:4%;font-size:15px}
-      .gallery{gap:32px 18px}
-      figcaption{font-size:14px;gap:.8em;flex-wrap:wrap}
+    body{max-width:1480px;width:90%;margin:0 auto;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+    h1,h2,p,figure{margin:0}
+    h1,h2{font-weight:700;line-height:1.25;letter-spacing:-.025em}
+    h1{font-size:clamp(2rem,4.6vw,4.5rem)}
+    h2{font-size:clamp(1.6rem,2.3vw,2.25rem)}
+    p,figcaption span{color:var(--muted)}
+    a{color:inherit;text-decoration:none;text-underline-offset:.25em}
+    a:hover,a:focus-visible{color:var(--red);text-decoration:underline}
+    a:focus-visible{outline:2px solid var(--red);outline-offset:5px}
+    header,.brand,nav,.intro,.download,figcaption,.heading,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    header{min-height:86px;border-bottom:1px solid var(--line);font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap}
+    .brand{gap:12px;font-size:21px;font-weight:700;letter-spacing:-.035em}
+    .brand img{width:46px;height:auto}
+    nav{gap:2rem;font-size:15px;font-weight:500}
+    nav a:last-child{border-left:1px solid var(--line);padding-left:2rem;line-height:1.2}
+    .intro{margin:clamp(36px,4vw,64px) 0 32px;align-items:flex-end}
+    .intro p{margin-top:12px;font-size:17px}
+    .download{flex:none;gap:10px;margin-bottom:4px;padding:12px 20px;background:var(--red);color:white;border-radius:5px;font-weight:600}
+    .download small{font-size:13px;font-weight:400;color:#fff1ed}
+    .download:hover,.download:focus-visible{background:#92251e;color:white;text-decoration:none}
+    figure a{display:block}
+    figure img{display:block;width:100%;height:auto}
+    .hero img{aspect-ratio:2.4;object-fit:cover;object-position:center 53%}
+    figcaption{padding-top:13px;align-items:baseline;gap:8px 16px}
+    figcaption span{font-size:14px}
+    .hero figcaption{justify-content:flex-start}
+    .hero figcaption a{margin-left:auto;font-size:14px}
+    section{margin-block:clamp(52px,5.5vw,90px);scroll-margin-top:24px}
+    .heading{align-items:baseline;margin-bottom:26px}
+    .heading p{font-size:14px}
+    .gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 24px}
+    .gallery figcaption{flex-wrap:wrap}
+    .area{display:grid;grid-template-columns:1fr 1.12fr;gap:7%;align-items:center;border-top:1px solid var(--line);padding-top:clamp(36px,5vw,76px)}
+    .area img{border:1px solid var(--line)}
+    .area p{margin-top:1em}
+    .area strong{color:var(--ink)}
+    .area p a,footer a{color:var(--red);text-decoration:underline}
+    .links{display:flex;gap:10px 24px;flex-wrap:wrap}
+    footer{font-size:14px;border-top:1px solid var(--line);padding:28px 0 40px;align-items:baseline}
+    footer>a{flex:none}
+    @media(max-width:1120px){
+      .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .area{gap:4%;font-size:15px;grid-template-columns:1fr 1fr}
     }
-    @media(max-width:750px){
-      header{min-height:68px;gap:8px}
-      .brand{font-size:16px;gap:7px}
-      .brand svg{width:26px}
-      nav{font-size:13px;gap:16px}
-      .eyebrow{font-size:11px;letter-spacing:.13em}
-      h1{font-size:clamp(1.9rem,8vw,3.3rem)}
-      .intro .copy{font-size:15px}
+    @media(max-width:780px){
+      header{min-height:72px}
+      nav{font-size:14px;gap:18px}
+      nav a:last-child{padding-left:18px}
+      .brand{font-size:18px;gap:9px}
+      .brand img{width:39px}
+      .intro{display:block;margin:32px 0 24px}
+      h1{font-size:clamp(1.9rem,8.5vw,2.9rem)}
+      .intro p{font-size:15px;margin-top:8px}
+      .download{width:fit-content;margin:20px 0 0;padding:10px 16px;font-size:15px}
       .hero img{aspect-ratio:16/10}
-      section{margin:52px 0}
-      .area,.gallery{grid-template-columns:1fr;gap:28px}
-      .area{padding:32px 0}
-      .area figure{order:2}
-      .gallery{margin-top:24px}
-      figcaption{padding-top:9px;gap:2px 14px}
-      figcaption span{font-size:13px;text-align:left}
-      .links{font-size:14px;gap:15px}
-      .links a:first-child{padding:10px 13px}
-      footer{display:block;font-size:13px;padding:22px 0 36px}
-      footer p{margin:0 0 12px}
+      .hero figcaption span{display:none}
+      .area{grid-template-columns:1fr;gap:26px}
+      .heading{margin-bottom:20px}
+      .gallery{gap:26px 18px}
+      figcaption{padding-top:10px;font-size:15px;gap:0 10px}
+      figcaption span{font-size:13px}
+      footer{display:block;font-size:13px}
+      footer p{margin-bottom:12px}
     }
-    @media(max-width:380px){nav{gap:10px}.brand{font-size:15px}.brand svg{width:22px}}
+    @media(max-width:600px){
+      .gallery{grid-template-columns:1fr}
+      nav{gap:14px}
+      nav a:last-child{border:0;padding:0}
+      .brand{font-size:16px;gap:7px}
+      .brand img{width:36px}
+    }
+    @media(max-width:510px){
+      header{gap:6px}
+      nav{gap:12px;font-size:13px}
+      nav span{display:none}
+    }
+    @media(max-width:380px){
+      .brand{font-size:15px;gap:6px}
+      .brand img{width:32px}
+      nav{gap:10px}
+      .intro p{font-size:14px}
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
-        <path fill="#173a33" d="M1 10 11 5V29L1 34ZM14 5l9 4v24l-9-4Z"/>
-        <path fill="#bc5935" d="M26 9 35 4v24l-9 5Z"/>
-        <path d="M1 22 11 17 23 22 35 15" stroke="#f9f8f3" stroke-width="2.4" fill="none"/>
-      </svg>
+      <img src="docs/fzu-emblem.png" alt="福州大学校徽" width="46" height="46">
       OpenCampus-FZU
     </div>
     <nav aria-label="项目资料">
-      <a href="#coverage">覆盖范围</a>
-      <a href="https://github.com/donny-ai-note/OpenCampus-FZU">GitHub ↗</a>
+      <a href="#gallery"><span>校园</span>图集</a>
+      <a href="#coverage"><span>模型</span>范围</a>
+      <a href="https://github.com/donny-ai-note/OpenCampus-FZU">GitHub<span> ↗</span></a>
     </nav>
   </header>
   <main>
     <div class="intro">
       <div>
-        <p class="eyebrow">QISHAN CAMPUS　 /　 3D ATLAS</p>
         <h1>福州大学旗山校区</h1>
+        <p>可用 Blender 逐栋编辑的开源三维校园模型</p>
       </div>
-      <p class="copy">可在 Blender 中逐栋编辑的开源校园模型。沿着图书馆和教学区向西、向南延伸，收录学生公寓、运动场和水岸。</p>
+      <a class="download" href="models/Qishan-extension.blend" download>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+        </svg>
+        下载扩建模型 <small>7.9 MB</small>
+      </a>
     </div>
     <figure class="hero">
-      <a href="docs/renders/west.png"><img src="docs/renders/west.png" alt="从西南方向俯看成排的西区宿舍与树荫" fetchpriority="high" width="1920" height="1080"></a>
-      <figcaption><strong>西区宿舍 · 52 至 63 号楼</strong><span>合并场景　/　OpenGL 离线渲染</span></figcaption>
+      <a href="docs/renders/siqin.png"><img src="docs/renders/siqin.png" alt="从思勤湖上空望向卧龙桥、日晷广场和图书馆钟楼" fetchpriority="high" width="1920" height="1080"></a>
+      <figcaption><strong>思勤湖与图书馆</strong><span>卧龙桥、日晷广场与钟楼</span><a href="docs/renders/siqin.png">查看原图 ↗</a></figcaption>
     </figure>
-    <section class="area" id="coverage">
-      <figure>
-        <a href="docs/coverage.svg"><img src="docs/coverage.svg" alt="旗山校区覆盖图，橙色表示新增建筑，斜线表示暂缓建模位置" width="1440" height="1390"></a>
-      </figure>
-      <div>
-        <p class="eyebrow">01　 /　 COVERAGE</p>
-        <h2>从教学区向西南延伸</h2>
-        <p>原场景的 84 个建筑对象全部保留。图中橙色的 <strong>32 个新增建筑对象</strong>分布在西区宿舍、西南生活区、南区运动场和东南水岸。每个对象都可以单独选中、编辑。</p>
-        <p>其中 14 个有公开地图标注的楼层数，18 个使用估算值。斜线标出的 7 处地物仍需核对。西区部分街块只有道路和远景补景。</p>
-        <p><a href="docs/coverage.svg">查看原图</a>　<a href="https://github.com/donny-ai-note/OpenCampus-FZU/tree/main/data">查看数据与估算依据</a></p>
-        <div class="links">
-          <a href="models/Qishan-extension.blend" download>下载扩建模型 <small>7.9 MB ↓</small></a>
-          <a href="https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/README.md">重建完整工程 ↗</a>
-        </div>
-        <p>下载文件只含扩建区。打开后按 Home 查看全部片区，图上 18 至 22 对应 Blender 的集合编号。要一起编辑图书馆、东门等原有地标，请重建完整工程。</p>
+    <section id="gallery">
+      <div class="heading">
+        <h2>校园图集</h2>
+        <p>点击图片查看原图</p>
       </div>
-    </section>
-    <section>
-      <p class="eyebrow">02　 /　 CAMPUS VIEWS</p>
-      <h2>校园图集</h2>
       <div class="gallery">
+        <figure>
+          <a href="docs/renders/west.png"><img src="docs/renders/west.png" loading="lazy" width="1920" height="1080" alt="从西南方向俯看成排的西区宿舍与树荫"></a>
+          <figcaption><strong>西区宿舍</strong><span>52 至 63 号楼</span></figcaption>
+        </figure>
         <figure>
           <a href="docs/renders/south.png"><img src="docs/renders/south.png" loading="lazy" width="1920" height="1080" alt="南区田径场、足球场与篮球场"></a>
           <figcaption><strong>南区运动场</strong><span>跑道、足球场与球场群</span></figcaption>
@@ -137,18 +148,30 @@
           <figcaption><strong>东门广场</strong><span>校名石与门廊</span></figcaption>
         </figure>
         <figure>
-          <a href="docs/renders/siqin.png"><img src="docs/renders/siqin.png" loading="lazy" width="1920" height="1080" alt="思勤湖上的桥与图书馆钟楼"></a>
-          <figcaption><strong>思勤湖与图书馆</strong><span>卧龙桥、日晷广场与钟楼</span></figcaption>
-        </figure>
-        <figure>
           <a href="docs/renders/overview.png"><img src="docs/renders/overview.png" loading="lazy" width="1920" height="1080" alt="从西南上空看旗山校区模型整体布局"></a>
           <figcaption><strong>校区总览</strong><span>西南上空望向教学区</span></figcaption>
         </figure>
       </div>
     </section>
+    <section class="area" id="coverage">
+      <div>
+        <h2>模型范围</h2>
+        <p>完整工程保留了《循弧入湖》R4 的 84 个建筑对象，新增 <strong>32 个建筑对象</strong>，分布在西区宿舍、西南生活区、南区运动场和东南水岸。</p>
+        <p>图中橙色标出新增建筑，其中 14 个有公开楼层记录，18 个使用估算值。斜线标出的 7 处地物仍需核对。西区部分街块只有道路和远景补景。</p>
+        <p><strong>下载文件只含扩建区</strong>，包括 75 个网格对象和基础材质。在 Blender 中按 Home 查看所有片区，图上 18 至 22 对应集合编号。要一起编辑图书馆、东门等原有地标，请重建完整工程。</p>
+        <p class="links">
+          <a href="docs/coverage.svg">放大覆盖图</a>
+          <a href="https://github.com/donny-ai-note/OpenCampus-FZU/tree/main/data">数据与估算依据 ↗</a>
+          <a href="https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/README.md">重建完整工程 ↗</a>
+        </p>
+      </div>
+      <figure>
+        <a href="docs/coverage.svg"><img src="docs/coverage.svg" alt="旗山校区覆盖图，橙色表示新增建筑，斜线表示暂缓建模位置" width="1440" height="1390"></a>
+      </figure>
+    </section>
   </main>
   <footer>
-    <p>模型基于 LILTJAYGOIN 的<a href="https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0">《循弧入湖》</a>扩建，尺寸与布置含估算。图集由 OpenCampus-FZU 在合并场景中取景渲染。<br>原创模型与渲染图采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。地图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0</p>
+    <p>OpenCampus-FZU 是社区开源项目，基于 LILTJAYGOIN 的<a href="https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0">《循弧入湖》</a>扩建。图集由项目组在合并场景中渲染。<br>原创模型与渲染图采用 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。地图数据 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · ODbL 1.0</p>
     <a href="https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/CREDITS.md">素材与许可 ↗</a>
   </footer>
 </body>

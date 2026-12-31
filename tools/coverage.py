@@ -32,17 +32,17 @@ def render(q):
     <rect width="7" height="7" fill="#fff6df"/><rect width="2" height="7" fill="#c78426"/>
   </pattern>
   <pattern id="grid" width="119" height="119" x="828" y="562" patternUnits="userSpaceOnUse">
-    <path d="M0 8V0H8 M111 0H119V8 M0 111V119H8 M111 119H119V111" fill="none" stroke="#d6d9cb" stroke-width="1.6"/>
+    <path d="M0 8V0H8 M111 0H119V8 M0 111V119H8 M111 119H119V111" fill="none" stroke="#dedad3" stroke-width="1.6"/>
   </pattern>
   <style>
-    text {font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#173b36}
+    text {font-family:"Segoe UI","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#282625}
     .tag {font-size:22px;font-weight:650;letter-spacing:3px}
     .legend {font-size:25px}
-    .maplabel {font-size:25px;font-weight:700;stroke:#fcfaf3;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
-    .leader {stroke:#294b43;stroke-width:2;fill:none}
+    .maplabel {font-size:25px;font-weight:700;stroke:#fcfbf8;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+    .leader {stroke:#514b47;stroke-width:2;fill:none}
   </style>
 </defs>
-<rect width="1440" height="1390" fill="#fcfaf3"/>
+<rect width="1440" height="1390" fill="#fcfbf8"/>
 <rect x="38" y="35" width="1364" height="1256" fill="url(#grid)"/>
 <g stroke-linejoin="round" stroke-linecap="round" fill-rule="evenodd">''']
     put = rows.append
@@ -55,10 +55,10 @@ def render(q):
     area(sh.from_wkt(q.base["focus"]).intersection(q.site), "#e0e9df")
     area(sh.from_wkt(q.base["hill"]).intersection(q.site), "#cdddc9")
     area(q.ground, "#f5e2cd")
-    area(sh.from_wkt(q.base["water"]), "#abd1d2")
+    area(sh.from_wkt(q.base["water"]), "#bdd6e6")
     for f in q.ways.values():
         if f in q.ponds:
-            area(f.geom, "#64b8be")
+            area(f.geom, "#6fa8cd")
         if f.layer == "sport" and f not in q.pitches:
             area(f.geom, "#b2c9a7", "#9fb99a")
     for f in q.ways.values():
@@ -66,23 +66,23 @@ def render(q):
             area(f.geom, "none", "#b4b6a6", 2.7 if f.tags["highway"] == "unclassified" else 1.5)
     area(q.road, "#938678")
     for geom in q.original.values():
-        area(geom, "#345a64", "#fbfaf4", 1)
+        area(geom, "#3b536e", "#fbfaf4", 1)
     for f in q.pitches:
         area(f.geom, "#5c9871" if f.tags.get("sport") != "soccer" else "#87bb8c", "#fff8ea", .95)
     for b in q.blocks:
         area(b.geom, "#da592e", "#fff9ed", 1)
     for k in PENDING:
         area(q.ways[k].geom, "url(#hatch)", "#ad7015", 1.3)
-    area(q.site, "none", "#6c8372", 2.2)
+    area(q.site, "none", "#84786f", 2.2)
     put("</g>")
     put('''<text x="72" y="94" class="tag">OPENCAMPUS   /   FZU</text>
 <text x="67" y="167" font-size="53" font-weight="700">旗山校区覆盖图</text>
-<path d="M72 198H424" stroke="#8b9a88"/>
+<path d="M72 198H424" stroke="#b4a69e"/>
 <g transform="translate(1324 103)"><text y="-20" font-size="24" font-weight="700" text-anchor="middle">N</text>
-<path d="M0 0L-15 57L0 47L15 57Z" fill="#174637"/><path d="M0 4L0 44L12 52Z" fill="#9fb3a3"/></g>''')
+<path d="M0 0L-15 57L0 47L15 57Z" fill="#302e2c"/><path d="M0 4L0 44L12 52Z" fill="#b7aca3"/></g>''')
     for i, (color, name) in enumerate([
-        ("#345a64", "R4 原有建筑"), ("#da592e", "本次新增建筑"),
-        ("#5c9871", "新增运动场地"), ("#64b8be", "新增水面（集合 22）"),
+        ("#3b536e", "R4 原有建筑"), ("#da592e", "本次新增建筑"),
+        ("#5c9871", "新增运动场地"), ("#6fa8cd", "新增水面（集合 22）"),
         ("url(#hatch)", "暂缓建模的地物")
     ]):
         y = 227+i*42
@@ -95,7 +95,7 @@ def render(q):
         end = tx+8 if right else tx-8
         elbow = end+32 if right else end-32
         put(f'<path d="M{x:.1f} {y:.1f} L{elbow} {ty-7} H{end}" class="leader"/>')
-        put(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5.5" stroke="#fff" stroke-width="2" fill="#183c32"/>')
+        put(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5.5" stroke="#fff" stroke-width="2" fill="#38312e"/>')
         put(f'<text x="{tx}" y="{ty}" class="maplabel" text-anchor="{anchor}">{escape(label)}</text>')
 
     put('<text x="72" y="460" font-size="20">18 至 22 对应 Blender 集合编号</text>')
@@ -107,9 +107,9 @@ def render(q):
     mark((448, 138), 1250, 392, "东门")
     mark((11, -30), 1235, 601, "图书馆")
     mark((-223, 54), 522, 425, "教学区", True)
-    put('''<path d="M76 1251H314 M76 1241V1257 M195 1241V1257 M314 1241V1257" stroke="#2e5549" stroke-width="3"/>
+    put('''<path d="M76 1251H314 M76 1241V1257 M195 1241V1257 M314 1241V1257" stroke="#514b47" stroke-width="3"/>
 <g font-size="20" text-anchor="middle"><text x="76" y="1230">0</text><text x="195" y="1230">200</text><text x="314" y="1230">400 m</text></g>
-<path d="M72 1308H1368" stroke="#c1c8ba"/>
+<path d="M72 1308H1368" stroke="#d3cec7"/>
 <text x="72" y="1351" font-size="19">© OpenStreetMap contributors · ODbL 1.0　 /　 LILTJAYGOIN · R4 · CC BY 4.0　 /　 OpenCampus-FZU</text>
 <text x="1367" text-anchor="end" y="1351" font-size="19">示意图 · 省略外围补景</text>
 </svg>''')
