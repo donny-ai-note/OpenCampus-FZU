@@ -84,6 +84,34 @@ OUTPUT = MODELS/"opencampus.zip"
 
 @unittest.skipUnless(OUTPUT.exists() and REF.exists(), "local archive checks require tools/expand.py")
 class Archive(unittest.TestCase):
+    @unittest.skipUnless((MODELS/"opencampus-siqin.zip").exists(), "requires tools/siqin_details.py")
+    def test_siqin(self):
+        with ZipFile(OUTPUT) as a, ZipFile(MODELS/"opencampus-siqin.zip") as b:
+            base, refined = [json.loads(z.read("scene.json")) for z in (a, b)]
+            old, new = [{r["key"]: r for r in doc["objects"]} for doc in (base, refined)]
+            self.assertEqual(len(new), len(refined["objects"]))
+            self.assertTrue(old.keys() <= new.keys())
+            self.assertEqual(base["materials"], refined["materials"])
+            self.assertEqual(old["L04"]["count"] - new["L04"]["count"], 48)
+            self.assertTrue({"OC_Dial", "OC_DeckN", "OC_DeckS", "OC_Lid", "OC_Bank", "OC_Dorm"} <= new.keys())
+            for i in range(4):
+                h, m = (new[f"OC_Clock{i}{hand}"]["props"] for hand in "HM")
+                self.assertEqual(h["pivot"], m["pivot"])
+            for key in new.keys()-old.keys():
+                p = np.load(BytesIO(b.read(key+"_p.npy")), allow_pickle=False)
+                self.assertEqual(p.shape, (new[key]["count"], 4, 3))
+                self.assertTrue(np.isfinite(p).all())
+                if key.endswith("Trim"):
+                    corners = p.view("V12").reshape(-1, 4)
+                    self.assertEqual(len(np.unique(np.sort(corners), axis=0)), len(p))
+            for key, rec in new.items():
+                if key.endswith("_end") and key.startswith("Avenue"):
+                    self.assertEqual(b.read(key+"_i.npy"), b.read(key[:-4]+"_i.npy"))
+                if key.startswith(("Reeds", "BankFern", "Sedge")):
+                    v = np.load(BytesIO(b.read(key+"_i.npy")), allow_pickle=False)
+                    self.assertEqual(v.shape, (rec["instances"], 8))
+                    self.assertGreater(len(v), old[key]["instances"])
+
     def test_mesh_and_instances(self):
         q = Plan()
         self.assertEqual(sha(REF), SOURCE_SHA)

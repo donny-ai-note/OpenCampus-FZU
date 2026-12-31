@@ -1,4 +1,4 @@
-"""Build the full campus or standalone extension/teaching assets."""
+"""Build the full campus, the Siqin Lake revision, or standalone extension/teaching assets."""
 from io import BytesIO
 import json
 from pathlib import Path
@@ -6,7 +6,7 @@ import sys
 from zipfile import ZipFile
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,6 +38,76 @@ def credit(*_):
     label = "OpenCampus · 许可与说明"
     if label not in bpy.data.texts:
         bpy.data.texts.new(label).write(CREDITS)
+
+
+@bpy.app.handlers.persistent
+def siqin(*_):
+    from math import radians
+    from blend_motion import curve
+    from siqin_flight import FPS, FRAMES, START, SUN, flight
+
+    scene = bpy.context.scene
+    scene.name = "旗山校区 · 思勤湖"
+    sun = next(o for o in scene.objects if o.type == "LIGHT" and o.data.type == "SUN")
+    sun.name = sun.data.name = "思勤湖 · 晴天日光"
+    sun.data.energy, sun.data.color = 4., (1., .962, .916)
+    sun.location = Vector(SUN)*300
+    sun.rotation_euler = (-sun.location).to_track_quat("-Z", "Y").to_euler()
+
+    # 把八根指针的物体原点放到钟轴，局部 Y 轴垂直表盘。网格世界坐标保持不变。
+    with ZipFile(MODELS/scene["共用网格"]) as z:
+        hands = {r["key"]: r["props"] for r in json.loads(z.read("scene.json"))["objects"]
+                 if r["key"].startswith("OC_Clock")}
+    for obj in scene.objects:
+        if obj.get("编号") in hands:
+            meta = hands.pop(obj["编号"])
+            pivot = Matrix.Translation(Vector(meta["pivot"])) @ Matrix.Rotation(radians(meta["yaw"]), 4, 'Z')
+            obj.data.transform(pivot.inverted() @ obj.matrix_world)
+            obj.matrix_world = pivot
+            obj["调时"] = "初始 10 时 08 分，绕局部 Y 轴旋转"
+    assert not hands
+
+    # 母版动作按 24 fps 编排。重映射时间让载具、行人及原航线仍按原速播放。
+    rate = scene.render.fps
+    scene.render.frame_map_old, scene.render.frame_map_new = rate, FPS
+    scene.render.fps = FPS
+    scene.frame_end = round(scene.frame_end*FPS/rate)
+    for marker in scene.timeline_markers:
+        marker.frame = round(marker.frame*FPS/rate)
+    camera = bpy.data.objects.new("思勤湖 · 5 秒航拍", scene.camera.data.copy())
+    camera.data.animation_data_clear()
+    camera.data.lens = flight(START)[2]
+    scene.camera.users_collection[0].objects.link(camera)
+    scene.camera = camera
+    frames = np.arange(FRAMES) + START*FPS + 1
+    points, angles = [], []
+    for frame in frames:
+        eye, goal, _ = flight((frame-.5)/FPS)
+        points.append(eye)
+        angles.append(Vector(goal-eye).to_track_quat("-Z", "Y").to_euler())
+    for prop, values in [("location", points), ("rotation_euler", angles)]:
+        for i, samples in enumerate(zip(*values)):
+            curve(camera, prop, i, frames*rate/FPS, samples, "思勤湖")
+    scene.use_preview_range = True
+    scene.frame_preview_start, scene.frame_preview_end = int(frames[0]), int(frames[-1])
+    scene.frame_set(int(frames[0]))
+    bpy.data.texts["OpenCampus · 许可与说明"].write(
+        "思勤湖晴天外景。集合 23 至 25 包含地标、水岸、教学楼和远景新增细节。\n"
+        "石材、屋面、时钟读数、植物和远景窗列含推定。指针可绕局部 Y 轴调节。\n"
+        "预览区间为 5 秒航线，主校区相机保留。晴天样片由同一网格经 R4 渲染。\n")
+    scene["思勤湖"] = "晴天 · 5 秒 · 60 fps"
+
+
+def siqin_report():
+    # R4 保存后仍按原航线写入帧数和镜头数，按工程中实际使用的时间轴修正。
+    scene = bpy.context.scene
+    assert "思勤湖" in scene
+    path = MODELS.parent/"核验/工程/OpenCampus-FZU-Siqin-生成.json"
+    report = json.loads(path.read_text(encoding="utf8"))
+    report.update(cameras=sum(o.type == "CAMERA" for o in scene.objects),
+                  fps=scene.render.fps, frames=scene.frame_end,
+                  preview=[scene.frame_preview_start, scene.frame_preview_end])
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf8")
 
 
 class Palette:
@@ -118,8 +188,13 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     if args in (["extension"], ["teaching"]):
         standalone(args[0])
-    elif args:
-        raise ValueError("Expected extension or teaching")
-    else:
+    elif args in ([], ["siqin"]):
         bpy.app.handlers.save_pre.append(credit)
-        import_blend.main(MODELS/"OpenCampus-FZU.blend", set(), "opencampus")
+        if args:
+            bpy.app.handlers.save_pre.append(siqin)
+            import_blend.main(MODELS/"OpenCampus-FZU-Siqin.blend", set(), "opencampus-siqin")
+            siqin_report()
+        else:
+            import_blend.main(MODELS/"OpenCampus-FZU.blend", set(), "opencampus")
+    else:
+        raise ValueError("Expected extension, teaching or siqin")

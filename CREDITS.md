@@ -34,6 +34,8 @@ Mapzen Terrain Tiles. Global GMTED2010 and SRTM terrain data courtesy of the U.S
 
 教学区文件保留 R4 集合 04 的 17 个网格，包括七栋公共教学楼、附属建筑、连廊、台阶和采光顶。OpenCampus-FZU 增加了门厅五金、东西楼导向牌和可单独隐藏的领书布置，完整场景另放置了四位学生。感谢福州大学教务处公开[教材发放安排](https://jwch.fzu.edu.cn/info/1042/13876.htm)。通知用于核对领书地点和学院名称，未据此确定门牌、标识样式或桌位。
 
+思勤湖精修版在 R4 与合并网格上继续制作。OpenCampus-FZU 补建图书馆立面和采光顶、钟楼指针、卧龙桥、日晷、岸石及入镜建筑细部，调整湖边植物和树冠。晴天光照、11 个检查机位与 5 秒航线由本项目设置，样片使用 R4 渲染器逐帧输出。原作的完整校园航线仍保留在 Blender 工程中。
+
 ## 图集制作
 
 OpenCampus-FZU 在合并场景中设置了[固定机位](https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/photograph.py)。所有图集照片均在本地用 R4 的 OpenGL 渲染器、着色器和色彩曲线重新生成，未使用原作剧照、成片截图或原摄影轨迹。校区覆盖图由[绘图脚本](https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/coverage.py)依据对齐后的 OpenStreetMap 数据和 R4 建筑索引绘制。

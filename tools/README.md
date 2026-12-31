@@ -132,6 +132,37 @@ Linux 下可在激活的 Python 环境中运行同样的参数，将命令开头
 
 再次渲染会覆盖输出目录中的同名文件。核对构图、遮挡和画质后，把正式图片放入 [docs/renders/](../docs/renders/)。摄影程序使用 OpenGL 和 GLSL 计算光影。Blender 中的手动修改不会自动写回网格，直接用 Blender 渲染也会得到不同的画面。
 
+## 思勤湖晴天外景和 5 秒航拍
+
+先按第 3 步生成 `opencampus.zip`。下面的命令在 Linux 上运行，需要项目的 Python 环境、Blender 和带 `libx264` 编码器的 FFmpeg。这里用 `blender` 表示 Blender 可执行文件。
+
+```sh
+python tools/siqin_details.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/build_blend.py -- siqin
+blender -b --disable-autoexec .campus/r4/工程/OpenCampus-FZU-Siqin.blend --python-exit-code 1 -P tests/check_portable.py
+```
+
+打开 `.campus/r4/工程/OpenCampus-FZU-Siqin.blend` 即可查看完整校园。集合 23 放置图书馆、钟楼、双桥和日晷细节，24 放置水线块石，25 放置教学区窗框和远景楼群细节。岸坡植物复用集合 16 中的原型。石材、设备、树冠和远景窗列按原场景比例推定。钟面暂设为上午 10 时 08 分，八根指针均可绕局部 Y 轴旋转。
+
+工程保留原航线。默认相机以 25 mm 焦距从卧龙桥上方向日晷广场和图书馆推进，预览区间为第 9001 至 9300 帧。Blender 与 R4 都读取精修网格，光照和着色会有差异。请保留工程旁的贴图及配套网格 `opencampus-siqin.zip`。再次生成前把旧工程与配套网格一同备份。
+
+```sh
+python tools/photograph.py --refined campus aerial library library-roof library-entry clock bridge under-bridge bridge-reflection sundial shore
+python tools/siqin_flight.py --refined
+```
+
+照片和 `siqin-5s-1080p60.mp4` 在 `.campus/r4/out/siqin/`。照片每像素采样 8 次。视频沿用 R4 的 OpenGL 渲染器，逐帧计算水面倒影和主要玻璃面反射，输出 300 帧 1920 × 1080 的无声画面。照片会覆盖同名文件，视频会保留旧片并停止。省略航拍命令的 `--refined` 可用原网格重拍，输出目录为 `.campus/r4/out/preview/`。
+
+手动改模后，另存为同目录下的 `edited.blend`。例如修改首个钟面的两根指针后，可指定精修网格作为底稿，再试拍特写和整段航线。
+
+```sh
+blender -b --disable-autoexec .campus/r4/工程/edited.blend --python-exit-code 1 -P tools/blend_to_r4.py -- OC_Clock0H OC_Clock0M --base .campus/r4/工程/opencampus-siqin.zip
+python tools/photograph.py --refined --edited clock
+python tools/siqin_flight.py --edited
+```
+
+回写后，照片保存在 `.campus/r4/out/edited/siqin/`，视频保存在 `.campus/r4/out/edited/`。导出限制见上文「把 Blender 修改导回摄影网格」。
+
 ## 更新底图或建筑索引
 
 日常建模可以复用已有的[校区数据](../data/README.md)。需要重新提取 R4 建筑索引时才运行 `& $py tools/atlas.py`。如需重做地图裁剪，运行 `& $py tools/survey.py <福建快照文件路径>`。更换快照前先核对校界、控制点、地物标识与既有几何体。

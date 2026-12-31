@@ -20,11 +20,28 @@ VIEWS = {
 }
 
 
+LAKE_VIEWS = {
+    "campus": ((184., 86., 24.), (60., 18., 7.), 28.),
+    "aerial": ((200., 104., 53.), (62., 27., 5.), 32.),
+    "clock": ((13.5, 64., 42.6), (-7.25, 54.2, 41.8), 52.),
+    "library": ((150., 48., 26.), (56., 18., 6.5), 26.),
+    "library-roof": ((104., 107., 54.), (9., 20., 15.), 32.),
+    "library-entry": ((79., 21., 3.), (12., 4., 10.), 28.),
+    "bridge": ((148., 35.8, 4.4), (113., 26., 2.7), 27.),
+    "under-bridge": ((139., 41., .44), (128., 52., 1.), 26.),
+    "bridge-reflection": ((144., 49., 3.), (113., 39., 1.44), 27.),
+    "sundial": ((110., 34.66, 6.5), (99.6, 32.4, 1.4), 34.),
+    "shore": ((134., 69., 2.), (104., 65., .15), 29.),
+}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("views", nargs="+", choices=list(VIEWS))
+    views = VIEWS | LAKE_VIEWS
+    parser.add_argument("views", nargs="+", choices=list(views))
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--edited", action="store_true", help="Use the mesh from blend_to_r4.py")
+    parser.add_argument("--refined", action="store_true", help="使用思勤湖精修网格和晴天光照，可搭配 --edited")
     args = parser.parse_args()
     import numpy as np
     from PIL import Image
@@ -39,13 +56,24 @@ def main():
             self.shadow[2].use()
 
     scene = "opencampus-edited" if args.edited else "opencampus"
-    camera = AtlasCamera(probes=2, scene=scene)
-    folder = R4/"out/edited" if args.edited else R4/"out"
-    output = folder/("full" if args.full else "preview")
+    output = R4/"out/edited" if args.edited else R4/"out"
+    if args.refined:
+        from siqin_flight import lake_camera
+        camera = lake_camera(scene if args.edited else "opencampus-siqin", moving=False)
+        output /= "siqin"
+        samples = (8, 1, 1)
+    else:
+        camera = AtlasCamera(probes=2, scene=scene)
+        samples = (4, 2, 1)
+        if not args.full:
+            output /= "preview"
+    if args.full:
+        output /= "full"
+        samples = (48, 12, 6)
+    daylight = camera.exposure
     output.mkdir(parents=True, exist_ok=True)
-    samples = (48, 12, 6) if args.full else (4, 2, 1)
     for view in args.views:
-        eye, goal, lens = VIEWS[view]
+        eye, goal, lens = views[view]
         fixed = (np.asarray(eye, float), np.asarray(goal, float), lens)
         fullflight.MASTER = SimpleNamespace(look=lambda t: fixed)
         camera.haze = .44 if view == "overview" else 1.

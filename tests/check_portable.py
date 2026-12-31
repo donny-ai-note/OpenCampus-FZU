@@ -12,4 +12,22 @@ assert "LILTJAYGOIN" in credit and "OpenStreetMap" in credit and "CC BY 4.0" in 
 assert sum(ob.get("类别") == "building" for ob in bpy.data.objects) == 116
 assert sum(ob.get("编号", "").startswith("FZU_") for ob in bpy.data.objects) == 75
 assert {"OC_T04Entry", "OC_T04Books"} <= {ob.get("编号") for ob in bpy.data.objects}
+scene = bpy.context.scene
+if scene.get("共用网格") == "opencampus-siqin.zip":
+    from mathutils import Vector
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
+    from siqin_flight import FPS, FRAMES, START, flight
+
+    assert scene.render.fps == FPS and scene.use_preview_range
+    assert scene.frame_preview_start == START*FPS+1 and scene.frame_preview_end == START*FPS+FRAMES
+    assert sum(ob.get("编号", "").startswith("OC_Clock") for ob in scene.objects) == 8
+    for i in (0, FRAMES//2, FRAMES-1):
+        scene.frame_set(scene.frame_preview_start+i)
+        eye, goal, lens = flight(START+(i+.5)/FPS)
+        cam = scene.camera
+        assert (cam.matrix_world.translation-Vector(eye)).length < .001
+        axis = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1))
+        assert (axis-Vector(goal-eye).normalized()).length < .0001
+        assert cam.data.lens == lens
 print("PASS", len(textures), "local textures, embedded credits and", len(bpy.data.objects), "objects")
