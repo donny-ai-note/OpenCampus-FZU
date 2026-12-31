@@ -208,7 +208,7 @@ def merge(q, src, path):
             write_member(out, "scene.json", json.dumps(doc, ensure_ascii=False, indent=1).encode())
     tmp.replace(path)
     # The published expansion inventory describes Qishan-extension.blend alone.
-    return dict(objects_added=len(extra["objects"]), faces_added=sum(r["count"] for r in extra["objects"]), **stats)
+    return dict(**stats, objects_added=len(extra["objects"]), faces_added=sum(r["count"] for r in extra["objects"]))
 
 
 def build(path):

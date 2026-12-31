@@ -60,7 +60,9 @@ def register(features, footprints):
     matrix = [a, -b, b, a, x0, y0]
     errors = np.linalg.norm(((np.asarray(samples) @ [a, b, x0, y0]) - targets).reshape(-1, 2), axis=1)
     residuals = [dict(osm=k, r4=list(ANCHORS[k]), residual_m=round(d, 2)) for k, d in zip(ANCHORS, errors)]
-    fit = dict(matrix=matrix, anchors=residuals, rmse_m=round(np.sqrt(np.mean(errors**2)), 2))
+    # 只在清单中保留十位小数，避免不同线性代数库的尾数差异。建模仍使用完整精度。
+    fit = dict(matrix=[round(float(v), 10) for v in matrix], anchors=residuals,
+               rmse_m=round(np.sqrt(np.mean(errors**2)), 2))
     return {k: Feature(k, f.tags, affine_transform(f.geom, matrix)) for k, f in features.items()}, fit
 
 

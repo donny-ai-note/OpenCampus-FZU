@@ -65,7 +65,7 @@ class Geodata(unittest.TestCase):
         q = self.plan
         report = json.loads((ROOT/"data/expansion.json").read_text(encoding="utf8"))
         rows = q.listing()
-        for key in ("buildings", "road_segments", "sport", "water", "low_overlap_review"):
+        for key in ("registration", "buildings", "road_segments", "sport", "water", "low_overlap_review"):
             self.assertEqual(rows[key], report[key])
         self.assertEqual(len(q.blocks), 32)
         self.assertEqual(sum(b.measured_tag for b in q.blocks), 14)
