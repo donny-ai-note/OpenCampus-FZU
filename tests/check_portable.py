@@ -17,10 +17,17 @@ if scene.get("共用网格") == "opencampus-siqin.zip":
     from mathutils import Vector
     import sys
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"tools"))
-    from siqin_flight import FPS, FRAMES, START, flight
+    from r4 import sha
+    from siqin_flight import FPS, FRAMES, START, SUN, flight
 
+    assert scene["哈希"] == sha(root/scene["共用网格"]), "Blender 与精修网格不配套"
     assert scene.render.fps == FPS and scene.use_preview_range
     assert scene.frame_preview_start == START*FPS+1 and scene.frame_preview_end == START*FPS+FRAMES
+    assert scene.camera.name == "思勤湖 · 5 秒航拍"
+    assert scene.frame_current == scene.frame_preview_start
+    sun, = [o for o in scene.objects if o.type == "LIGHT" and o.data.type == "SUN"]
+    direction = sun.matrix_world.to_quaternion() @ Vector((0, 0, 1))
+    assert (direction-Vector(SUN).normalized()).length < .0001
     assert sum(ob.get("编号", "").startswith("OC_Clock") for ob in scene.objects) == 8
     for i in (0, FRAMES//2, FRAMES-1):
         scene.frame_set(scene.frame_preview_start+i)

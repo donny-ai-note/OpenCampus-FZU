@@ -1,6 +1,26 @@
 # 重建完整 Blender 工程
 
-要把教学区、扩建区与 R4 的东门、思勤湖、图书馆放进同一份工程，请依次完成下面三步。只编辑一个片区时，可以直接打开[教学区模型](../models/Qishan-teaching.blend)或[扩建模型](../models/Qishan-extension.blend)，按[分区导览](../docs/README.md)找到目标楼栋。
+## 直接重建思勤湖精修版
+
+要获得带晴天航线的完整工程，Linux 运行[首页命令](../README.md)。Windows 在仓库根目录打开 PowerShell，安装 Python 3.12、Git、curl 和 Blender 5.3.1 后运行下列命令。请按实际安装目录修改第一行。
+
+```powershell
+$env:BLENDER = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
+py -3.12 -m venv .venv
+$py = '.\.venv\Scripts\python.exe'
+& $py -m pip install -r requirements.txt
+& $py tools/r4.py build-siqin
+```
+
+[重建命令](r4.py)自动核验《循弧入湖》v1.0.0 源码和视觉资源，合并扩建区及教学区，再生成思勤湖细节、导出 Blender 工程并重新打开检查。它只下载视觉资源包。已有 `Qishan-Assets-R4.zip` 时，在命令末尾加 `--downloads 包所在目录`，脚本仍会检查 SHA-256。首次获取上游源码需要联网。
+
+- 成功后打开 `.campus/r4/工程/OpenCampus-FZU-Siqin.blend`。集合 23 至 25 是新增细节，预览区间为第 9001 至 9300 帧。
+- `build-siqin` 保留已有的基础网格 `opencampus.zip`。如果已有同名精修工程或网格，命令会停止。重新生成前请将精修工程、配套 `opencampus-siqin.zip` 和手工修改一同备份到其他目录，保留贴图的相对位置。
+- 在项目 Python 环境里运行 `python -m unittest discover -s tests -v` 可检查数据、图集和两套网格。安装支持 OpenGL 4.3 的驱动后可运行 `python tools/photograph.py --refined campus` 试拍。安装带 `libx264` 的 FFmpeg 后运行 `python tools/siqin_flight.py --refined` 重拍 5 秒视频，结果在 `.campus/r4/out/siqin/`。
+
+## 分步重建基础版
+
+要单独生成基础合并工程、核验上游原工程或打包基础版，请依次完成下面三步。只编辑一个片区时，可以直接打开[教学区模型](../models/Qishan-teaching.blend)或[扩建模型](../models/Qishan-extension.blend)，按[分区导览](../docs/README.md)找到目标楼栋。
 
 以下三步在 **仓库根目录** 的同一个 PowerShell 窗口中运行。已验证的环境为 Windows、Blender 5.3.0、CPython 3.13、Git、curl 和支持 OpenGL 4.3 的显卡。
 
@@ -134,7 +154,7 @@ Linux 下可在激活的 Python 环境中运行同样的参数，将命令开头
 
 ## 思勤湖晴天外景和 5 秒航拍
 
-先按第 3 步生成 `opencampus.zip`。下面的命令在 Linux 上运行，需要项目的 Python 环境、Blender 和带 `libx264` 编码器的 FFmpeg。这里用 `blender` 表示 Blender 可执行文件。
+已执行 `build-siqin` 的读者可直接跳到下面的拍摄命令。要从现有基础网格分步生成精修工程，先按第 3 步生成含教学区的 `opencampus.zip`，再运行以下命令。这里用 `blender` 表示 Blender 可执行文件。
 
 ```sh
 python tools/siqin_details.py

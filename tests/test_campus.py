@@ -93,11 +93,15 @@ class Archive(unittest.TestCase):
             self.assertTrue(old.keys() <= new.keys())
             self.assertEqual(base["materials"], refined["materials"])
             self.assertEqual(old["L04"]["count"] - new["L04"]["count"], 48)
+            stats = refined["info"]["OpenCampus"]["siqin"]
+            added = new.keys()-old.keys()
+            self.assertEqual(len(added), stats["new_meshes"])
+            self.assertEqual(sum(new[key]["count"] for key in added), stats["new_faces"])
             self.assertTrue({"OC_Dial", "OC_DeckN", "OC_DeckS", "OC_Lid", "OC_Bank", "OC_Dorm"} <= new.keys())
             for i in range(4):
                 h, m = (new[f"OC_Clock{i}{hand}"]["props"] for hand in "HM")
                 self.assertEqual(h["pivot"], m["pivot"])
-            for key in new.keys()-old.keys():
+            for key in added:
                 p = np.load(BytesIO(b.read(key+"_p.npy")), allow_pickle=False)
                 self.assertEqual(p.shape, (new[key]["count"], 4, 3))
                 self.assertTrue(np.isfinite(p).all())

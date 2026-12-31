@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,11 +100,36 @@ def verify(blend, mesh):
          MODELS / blend, *checks, "-P", "制作/blend_verify.py", "--", mesh + ".zip"])
 
 
+def build_siqin(folder):
+    scene = MODELS/"OpenCampus-FZU-Siqin.blend"
+    for target in (scene, MODELS/"opencampus-siqin.zip"):
+        if target.exists():
+            raise FileExistsError(f"请先将精修工程和配套网格一起备份移出，保留已有文件 {target}")
+    if not shutil.which(BLENDER):
+        raise SystemExit("请将 Blender 加入 PATH，或设置 BLENDER 为可执行文件路径")
+    install(folder, with_blend=False)
+    # 建模模块依赖上一步取回的 R4 源码。旧工程回写需要原来的合并包。
+    from expand import build
+    from siqin_details import refine
+    with TemporaryDirectory(dir=MODELS) as tmp:
+        base = MODELS/"opencampus.zip"
+        if base.exists():
+            base = Path(tmp)/base.name
+        build(base)
+        refine(base)
+    blender = [BLENDER, "-b", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1"]
+    run([*blender, "-P", ROOT/"tools/build_blend.py", "--", "siqin"], ROOT)
+    run([*blender, scene, "-P", ROOT/"tests/check_portable.py"], ROOT)
+    print(scene)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     tasks = parser.add_subparsers(required=True, dest="task")
-    setup = tasks.add_parser("prepare")
-    setup.add_argument("--downloads", type=Path, default=CACHE / "downloads")
+    downloads = argparse.ArgumentParser(add_help=False)
+    downloads.add_argument("--downloads", type=Path, default=CACHE / "downloads")
+    tasks.add_parser("build-siqin", parents=[downloads], help="重建思勤湖精修工程并在 Blender 中重开检查")
+    setup = tasks.add_parser("prepare", parents=[downloads])
     setup.add_argument("--mesh-only", action="store_true", help="Skip the original .blend archive")
     audit = tasks.add_parser("verify")
     audit.add_argument("--expanded", action="store_true", help="Audit the rebuilt OpenCampus scene")
@@ -113,6 +139,8 @@ def main():
     args = parser.parse_args()
     if args.task == "prepare":
         install(args.downloads.resolve(), not args.mesh_only)
+    elif args.task == "build-siqin":
+        build_siqin(args.downloads.resolve())
     elif args.task == "verify":
         if args.expanded:
             verify("OpenCampus-FZU.blend", "opencampus")

@@ -4,11 +4,11 @@ from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
 from math import atan2, cos, degrees, dist, radians, sin, tau
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile
 
 import numpy as np
 
-from expand import raw, read
+from expand import raw, read, write_member
 from models import geo
 from r4 import MODELS
 from libraryroof import LID
@@ -435,13 +435,13 @@ def shore(scene, archive, records, changes):
     return dict(resized_trees=trees, stones=stones, plants={k: len(v) for k, v in plants.items()})
 
 
-def main():
+def refine(base):
     scene = geo.Scene()
     path = MODELS/"opencampus-siqin.zip"
     if path.exists():
         raise FileExistsError(path)
     changes = {}
-    with ZipFile(MODELS/"opencampus.zip") as z, TemporaryDirectory(dir=MODELS) as tmp:
+    with ZipFile(base) as z, TemporaryDirectory(dir=MODELS) as tmp:
         doc = json.loads(z.read("scene.json"))
         records = {o["key"]: o for o in doc["objects"]}
         assert doc["units"] == "m" and all(geo.colors[v[0]] == i for i, v in enumerate(doc["materials"]))
@@ -479,15 +479,15 @@ def main():
         changes["scene.json"] = json.dumps(doc, ensure_ascii=False, indent=1, allow_nan=False).encode()
         print(stats, flush=True)
         result = Path(tmp)/path.name
-        with ZipFile(result, "w", ZIP_DEFLATED, compresslevel=1) as out:
+        with ZipFile(result, "w") as out:
             for name in z.namelist():
                 if name not in changes:
-                    out.writestr(name, z.read(name))
+                    write_member(out, name, z.read(name))
             for name, data in changes.items():
-                out.writestr(name, data)
+                write_member(out, name, data)
         result.replace(path)
     print(path)
 
 
 if __name__ == "__main__":
-    main()
+    refine(MODELS/"opencampus.zip")

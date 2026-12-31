@@ -10,6 +10,23 @@
 
 **扩建模型**包含西区宿舍、西南生活区、南区运动场和东南水岸。两份独立模型都使用基础材质，在 Blender 中按 `Home` 可查看全貌。图集由 OpenCampus-FZU 在含人物、植被和周边地标的完整场景中[取景渲染](tools/photograph.py)。
 
+## 换一台电脑重建思勤湖精修版
+
+精修版包含完整校园、图书馆与钟楼、卧龙桥、日晷和湖岸。打开后默认进入 5 秒晴天航线。仓库保存建模脚本、数据、字体和机位，完整场景及视频在本地生成。
+
+在 Linux 上准备 Python 3.12、Git、curl 和 Blender 5.3.1。把 `blender` 加入 PATH，或将环境变量 `BLENDER` 设为可执行文件的完整路径。首次重建会下载并校验固定版本的 R4 源码和约 520 MiB 的视觉资源。
+
+```sh
+git clone https://github.com/donny-ai-note/OpenCampus-FZU.git
+cd OpenCampus-FZU
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python tools/r4.py build-siqin
+```
+
+成功后打开 `.campus/r4/工程/OpenCampus-FZU-Siqin.blend`。保留同目录下的贴图和 `opencampus-siqin.zip`，后续手动改模可用它回写。详见[Windows 步骤、已有工程的处理和航拍命令](tools/README.md)。
+
 ## 校园建到了哪里？
 
 我们在 LILTJAYGOIN 的[《循弧入湖》v1.0.0](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0)（R4）基础上，补建了西区宿舍、西南生活区、南区运动场和东南水岸。

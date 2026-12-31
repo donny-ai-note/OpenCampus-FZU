@@ -3,7 +3,7 @@ from collections import Counter
 from io import BytesIO
 import json
 from random import Random
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import numpy as np
 import shapely as sh
@@ -23,6 +23,13 @@ def raw(array):
 
 def read(z, key):
     return np.load(BytesIO(z.read(key+".npy")), allow_pickle=False)
+
+
+def write_member(archive, name, data):
+    # Blender 校验整个 ZIP 的哈希。固定条目时间，避免同一网格隔天重建后无法回写。
+    info = ZipInfo(name)
+    info.create_system = 3
+    archive.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=1)
 
 
 def trim_proxies(q, z, rec, mats, changes):
@@ -169,9 +176,8 @@ def update_instances(q, z, objects, changes):
     return dict(removed_instance_rows=dict(removed), planted_trees=sum(map(len, new.values())))
 
 
-def merge(q, src):
+def merge(q, src, path):
     changes = {}
-    path = MODELS / "opencampus.zip"
     tmp = path.with_suffix(".partial")
     with ZipFile(src) as base, ZipFile(MODELS/"additions.zip") as ext, ZipFile(MODELS/"teaching.zip") as hall:
         archives = (base, ext, hall)
@@ -194,25 +200,29 @@ def merge(q, src):
         doc["info"]["OpenCampus"] = dict(
             credit="LILTJAYGOIN R4 CC BY 4.0, © OpenStreetMap contributors ODbL 1.0, OpenCampus-FZU",
             objects_added=len(added), faces_added=sum(r["count"] for r in added), **stats)
-        with ZipFile(tmp, "w", ZIP_DEFLATED, compresslevel=1) as out:
+        with ZipFile(tmp, "w") as out:
             for archive in archives:
                 for filename in archive.namelist():
                     if filename != "scene.json":
-                        out.writestr(filename, changes[filename] if filename in changes else archive.read(filename))
-            out.writestr("scene.json", json.dumps(doc, ensure_ascii=False, indent=1).encode())
+                        write_member(out, filename, changes[filename] if filename in changes else archive.read(filename))
+            write_member(out, "scene.json", json.dumps(doc, ensure_ascii=False, indent=1).encode())
     tmp.replace(path)
     # The published expansion inventory describes Qishan-extension.blend alone.
     return dict(objects_added=len(extra["objects"]), faces_added=sum(r["count"] for r in extra["objects"]), **stats)
 
 
-def main():
+def build(path):
     src = MODELS/(MESH+".zip")
     if sha(src) != SOURCE_SHA:
         raise ValueError("R4 source checksum mismatch")
     q = Plan()
     make(q).save("additions")
     teaching.make().save("teaching")
-    stats = merge(q, src)
+    return q, merge(q, src, path)
+
+
+def main():
+    q, stats = build(MODELS/"opencampus.zip")
     report = dict(attribution="© OpenStreetMap contributors, ODbL 1.0; R4 by LILTJAYGOIN, CC BY 4.0",
                   **q.listing(), **stats)
     (ROOT/"data/expansion.json").write_text(json.dumps(report, indent=2, ensure_ascii=False)+"\n", encoding="utf8")
