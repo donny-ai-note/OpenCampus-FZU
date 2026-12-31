@@ -36,7 +36,7 @@ class Publication(unittest.TestCase):
                     self.assertTrue((ROOT/path).is_file(), path)
 
     def test_local_document_links(self):
-        for path in [*ROOT.glob("*.md"), ROOT/"data/README.md"]:
+        for path in [*ROOT.glob("*.md"), *ROOT.glob("*/README.md")]:
             links = re.findall(r"\]\(([^)]+)\)", path.read_text(encoding="utf8"))
             for link in links:
                 if not link.startswith(("https://", "#")):

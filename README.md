@@ -1,44 +1,38 @@
 # OpenCampus-FZU
 
-福州大学旗山校区的开源三维校园模型。建筑、道路、水岸和运动场按米制坐标组织，可在 Blender 中逐栋编辑，也可用 OpenGL 与 GLSL 离线渲染。
+福州大学旗山校区的开源三维模型，可在 Blender 中逐栋编辑。
 
-[查看校区图集](https://donny-ai-note.github.io/OpenCampus-FZU/) · [下载独立扩建模型（7.9 MB）](https://raw.githubusercontent.com/donny-ai-note/OpenCampus-FZU/main/models/Qishan-extension.blend) · [重建完整 Blender 工程](CONTRIBUTING.md) · [素材与许可](CREDITS.md)
+[看图集](https://donny-ai-note.github.io/OpenCampus-FZU/) · [下载模型（7.9 MB）](https://raw.githubusercontent.com/donny-ai-note/OpenCampus-FZU/main/models/Qishan-extension.blend) · [重建完整工程](tools/README.md)
 
-![旗山校区西南上空，西区宿舍、教学区与南区运动场](docs/renders/overview.png)
+**下载的模型只含扩建区。** 打开后，在 3D 视图里按 `Home` 查看所有片区。要一起编辑东门、思勤湖和图书馆，需要重建完整工程。
 
-## 模型覆盖
+![西区宿舍 52 至 63 号楼，楼间道路两侧分布着成排的树木](docs/renders/west.png)
 
-底图采用 LILTJAYGOIN [《循弧入湖 · 福州大学旗山校区》v1.0.0](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0) 的 R4 场景。合并工程保留原作 84 个建筑对象，新增 32 个，共 **116 个可独立编辑的建筑对象**。一座楼可能由多个对象组成，外围成片补景不计入这个数字。
+西区宿舍 52 至 63 号楼。图集由 OpenCampus-FZU 在合并场景中[取景渲染](tools/photograph.py)，独立模型使用基础材质。
 
-| 区域 | 本次扩建 |
+## 校园建到了哪里？
+
+我们在 LILTJAYGOIN 的[《循弧入湖》v1.0.0](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0)（R4）基础上，补建了西区宿舍、西南生活区、南区运动场和东南水岸。
+
+合并后有 **116 个建筑对象**，其中 84 个来自 R4，32 个由本项目新增。一栋楼可能由多个对象组成。新增建筑中，14 个有公开楼层记录，另外 18 个使用估算值。
+
+[查看覆盖图](docs/coverage.svg) · [按片区看模型](docs/README.md) · [核对楼层和来源](data/README.md)
+
+## 仓库导航
+
+| 目录 | 可以找到什么 |
 | --- | --- |
-| 西区 | 52 至 63 号楼，按独立轮廓建模 |
-| 西南生活区 | 13 个建筑对象，含公寓、快递服务中心和公交停车场 |
-| 南区 | 2 个建筑对象、20 个篮球场、16 个网球场、田径场和场内足球场 |
-| 东南片区 | 医学院与沿水岸分布的 4 个建筑对象，合计 5 个 |
-| 道路与水域 | 87 条来源道路的局部路段、2 处水面，以及沿路和场地布置的树木 |
+| [models/](models/) | 用 Blender 直接打开的扩建模型 |
+| [docs/](docs/) | 校区覆盖图、分区渲染图和 Blender 集合编号 |
+| [data/](data/) | 校园地图、R4 建筑索引、逐栋估算依据和待核对清单 |
+| [tools/](tools/) | 重建完整工程、导出模型和渲染图集的步骤与脚本 |
+| [tests/](tests/) | 网页、地理数据和 Blender 文件的检查脚本 |
+| [licenses/](licenses/) | 上游代码的许可原文 |
 
-![旗山校区覆盖图，橙色为新增建筑，斜线为暂缓地物](docs/coverage.svg)
+下载整个仓库后，用浏览器打开 [index.html](index.html) 就能离线看图。想纠正楼层、补充建筑或更新图集，请看[参与指南](CONTRIBUTING.md)。
 
-[查看可放大的覆盖图](docs/coverage.svg) · [逐栋查看来源与层数](data/expansion.json) · [对齐方法与缺口](data/README.md)
+## 致谢与许可
 
-这是一份社区重建模型。校界和新增轮廓来自 OpenStreetMap。14 组控制点的均方根残差约为 6.04 米。新增建筑中有 14 个采用公开楼层标签，其余 18 个为估算。立面、层高、树木和场地细部均为示意。西区部分街块仍缺少可靠楼栋轮廓，北侧三处建筑、长湾山一带的泳池和建筑、福友阁暂缓建模。
+感谢 **LILTJAYGOIN** 开源[《循弧入湖 · 福州大学旗山校区》](https://github.com/LILTJAYGOIN/fzu-qishan-campus/releases/tag/v1.0.0)，让我们能沿用原作的校园场景、建模工具和渲染程序。感谢 [OpenStreetMap 贡献者](https://www.openstreetmap.org/copyright)提供校界、建筑轮廓和道路数据。
 
-## 分区预览
-
-| 西区宿舍 | 南区运动场 |
-| --- | --- |
-| ![西区](docs/renders/west.png) | ![南区](docs/renders/south.png) |
-| 西南生活区 | 东南水岸 |
-| ![生活区](docs/renders/homes.png) | ![水岸](docs/renders/pond.png) |
-| 东门 · R4 原场景 | 思勤湖与图书馆 · R4 原场景 |
-| ![东门](docs/renders/east-gate.png) | ![图书馆](docs/renders/siqin.png) |
-
-## 打开与编辑
-
-- **独立扩建文件**包含 5 个集合、75 个网格对象和基础材质，可离线打开。默认对准西区，在 Blender 中按 Home 查看所有片区。
-- **完整工程**用[固定版本的原始发行包](https://github.com/LILTJAYGOIN/fzu-qishan-campus/releases/tag/v1.0.0)与本仓库脚本合并。包含原有校区、扩建区域、贴图、植被和摄影机。详见[本地重建与核验](CONTRIBUTING.md)。
-
-## 署名
-
-模型和图集基于 LILTJAYGOIN 的《循弧入湖》扩建，新增部分由 OpenCampus-FZU 贡献者制作，原创视觉内容按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。地图数据 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，使用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。项目程序按 [MIT](LICENSE) 提供。第三方素材与修改记录见 [CREDITS.md](CREDITS.md)。
+程序采用 [MIT](LICENSE)，可授权的原创模型和渲染图采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，地图数据 © OpenStreetMap contributors，采用 [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)。[查看署名示例、修改记录与第三方素材来源](CREDITS.md)。
