@@ -2,7 +2,9 @@
 
 ## 直接重建思勤湖精修版
 
-要获得带晴天航线的完整工程，Linux 运行[首页命令](../README.md)。Windows 在仓库根目录打开 PowerShell，安装 Python 3.12、Git、curl 和 Blender 5.3.1 后运行下列命令。请按实际安装目录修改第一行。
+在 Linux 上按[首页步骤](../README.md)重建。已有本地工程时，先看[换机备份、重开检查和 Linux 实测结果](../docs/siqin-rebuild.md)。
+
+Windows 用户可在仓库根目录打开 PowerShell，安装 Python 3.12、Git、curl 和 Blender 5.3.1 后运行下列命令。请按实际安装目录修改第一行。精修版的 Windows 步骤尚未实机验证。
 
 ```powershell
 $env:BLENDER = 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe'
@@ -85,7 +87,7 @@ $py = '.\.venv\Scripts\python.exe'
 ```
 
 - **本机编辑**时，打开 `.campus/r4/工程/OpenCampus-FZU.blend`，保留贴图的相对路径。
-- **换电脑**时，复制并解压 `.campus/dist/OpenCampus-FZU-Blender.zip`。包内附带贴图、数据、许可与核验报告。
+- **迁移基础版**时，复制并解压 `.campus/dist/OpenCampus-FZU-Blender.zip`。包内附带贴图、数据、许可与核验报告。此包不含思勤湖精修工程和手工修改。
 
 各片区共用米制坐标，X 向东、Y 向北、Z 向上，地面使用相对标高。中楼细节在集合 04 中，扩建区在集合 18 至 22 中。对象属性记录了来源和待核备注。`.campus/` 下的文件由 Git 忽略，手工修改后请另存备份。
 

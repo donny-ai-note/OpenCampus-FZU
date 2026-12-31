@@ -14,6 +14,8 @@
 
 精修版包含完整校园、图书馆与钟楼、卧龙桥、日晷和湖岸。打开后默认进入 5 秒晴天航线。仓库保存建模脚本、数据、字体和机位，完整场景及视频在本地生成。
 
+**已经在 Blender 里改过模型？** 换电脑前先按[迁移与核验指南](docs/siqin-rebuild.md)备份工程。Git 不会同步 `.campus/` 里的文件。
+
 在 Linux 上准备 Python 3.12、Git、curl 和 Blender 5.3.1。把 `blender` 加入 PATH，或将环境变量 `BLENDER` 设为可执行文件的完整路径。首次重建会下载并校验固定版本的 R4 源码和约 520 MiB 的视觉资源。
 
 ```sh
@@ -25,7 +27,7 @@ python -m pip install -r requirements.txt
 python tools/r4.py build-siqin
 ```
 
-成功后打开 `.campus/r4/工程/OpenCampus-FZU-Siqin.blend`。保留同目录下的贴图和 `opencampus-siqin.zip`，后续手动改模可用它回写。详见[Windows 步骤、已有工程的处理和航拍命令](tools/README.md)。
+成功后打开 `.campus/r4/工程/OpenCampus-FZU-Siqin.blend`。保留同目录下的贴图和 `opencampus-siqin.zip`，后续手动改模可用它回写。查看[Windows 步骤和航拍命令](tools/README.md)或[核对重建结果](docs/siqin-rebuild.md)。
 
 ## 校园建到了哪里？
 

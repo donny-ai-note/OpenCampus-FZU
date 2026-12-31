@@ -1,6 +1,6 @@
 # 旗山校区导览
 
-[返回项目首页](../README.md) · [打开在线图集](https://donny-ai-note.github.io/OpenCampus-FZU/) · [查看校区全景](renders/overview.png)
+[返回项目首页](../README.md) · [打开在线图集](https://donny-ai-note.github.io/OpenCampus-FZU/) · [查看校区全景](renders/overview.png) · [迁移与核验思勤湖精修版](siqin-rebuild.md)
 
 ## 公共教学区
 
