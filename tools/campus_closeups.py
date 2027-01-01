@@ -297,16 +297,17 @@ def generate(source):
     return scene, dict(window_openings=counts, roof_edges=roofs)
 
 
-def build(base=MODELS/SOURCE, output=MODELS/OUTPUT):
+def extend(base, output, prerequisite, layer, generator):
+    """Append static batches without re-encoding any source mesh or instance array."""
     if output.exists():
         raise FileExistsError(output)
     with ZipFile(base) as src, TemporaryDirectory(dir=output.parent) as tmp:
         doc = json.loads(src.read("scene.json"))
-        if doc["units"] != "m" or "siqin" not in doc["info"]["OpenCampus"]:
-            raise ValueError("Expected the Siqin mesh in metres")
+        if doc["units"] != "m" or prerequisite not in doc["info"]["OpenCampus"]:
+            raise ValueError(f"Expected the {prerequisite} mesh in metres")
         if any(geo.colors[row[0]] != i for i, row in enumerate(doc["materials"])):
             raise ValueError("Material palette mismatch")
-        scene, stats = generate(src)
+        scene, stats = generator(src)
         ids = {row["key"] for row in doc["objects"]}
         total = 0
         result = Path(tmp)/output.name
@@ -327,11 +328,15 @@ def build(base=MODELS/SOURCE, output=MODELS/OUTPUT):
                 write_member(dest, key+"_m.npy", raw(m))
                 total += len(p)
         stats.update(new_meshes=len(scene.mesh), new_faces=total)
-        doc["info"]["OpenCampus"]["closeups"] = stats
+        doc["info"]["OpenCampus"][layer] = stats
         with ZipFile(result, "a") as dest:
             write_member(dest, "scene.json", json.dumps(doc, ensure_ascii=False, indent=1, allow_nan=False).encode())
         result.replace(output)
     print(output, stats, flush=True)
+
+
+def build(base=MODELS/SOURCE, output=MODELS/OUTPUT):
+    extend(base, output, "siqin", "closeups", generate)
 
 
 if __name__ == "__main__":

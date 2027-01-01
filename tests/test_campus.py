@@ -119,6 +119,43 @@ class Closeups(unittest.TestCase):
                 self.assertEqual(len(np.unique(np.sort(corners), axis=0)), len(p), key)
 
 
+@unittest.skipUnless(all((MODELS/f"opencampus-{v}.zip").exists() for v in ("cinema", "landmarks")),
+                     "requires tools/landmarks.py")
+class Landmarks(unittest.TestCase):
+    def test_landmark_layers(self):
+        with ZipFile(MODELS/"opencampus-cinema.zip") as src, ZipFile(MODELS/"opencampus-landmarks.zip") as out:
+            before, after = [json.loads(z.read("scene.json")) for z in (src, out)]
+            n = len(before["objects"])
+            self.assertEqual(before["objects"], after["objects"][:n])
+            for entry in src.infolist():
+                if entry.filename != "scene.json":
+                    self.assertEqual(entry.CRC, out.getinfo(entry.filename).CRC, entry.filename)
+            layers = after["objects"][n:]
+            stats = after["info"]["OpenCampus"]["landmarks"]
+            self.assertEqual(stats["new_meshes"], len(layers))
+            self.assertEqual(stats["new_faces"], sum(r["count"] for r in layers))
+            self.assertEqual({r["key"] for r in layers if r["props"]["kind"] == "building"},
+                             {"OC_Fuyou", "OC_Honghui"})
+            self.assertEqual(Counter(r["zone"][:2] for r in layers), {"27": 5, "28": 4, "29": 2})
+            self.assertGreater(stats["hour_faces"], 1000)
+            self.assertGreater(stats["inscription_faces"], 1000)
+            for row in layers:
+                key = row["key"]
+                p, m = (np.load(BytesIO(out.read(key+s)), allow_pickle=False) for s in ("_p.npy", "_m.npy"))
+                self.assertEqual(p.shape, (row["count"], 4, 3))
+                self.assertTrue(np.isfinite(p).all())
+                self.assertEqual(m.shape, (len(p),))
+                self.assertLess(m.max(), len(after["materials"]))
+                cross = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])
+                self.assertGreater(np.linalg.norm(cross, axis=1).min(), 1e-7, key)
+                corners = np.rint(p*10000).astype("i4").view("V12").reshape(-1, 4)
+                self.assertEqual(len(np.unique(np.sort(corners), axis=0)), len(p), key)
+                if key == "OC_FuyouDeck":
+                    self.assertLess(p[:, :, 2].min(), 0)
+                if key == "OC_Honghui":
+                    self.assertFalse(Plan().road.intersects(sh.multipoints(p[:, :, :2].reshape(-1, 2)).convex_hull))
+
+
 @unittest.skipUnless(OUTPUT.exists() and REF.exists(), "local archive checks require tools/expand.py")
 class Archive(unittest.TestCase):
     @unittest.skipUnless((MODELS/"opencampus-siqin.zip").exists(), "requires tools/siqin_details.py")
