@@ -20,6 +20,39 @@ $py = '.\.venv\Scripts\python.exe'
 - `build-siqin` 保留已有的基础网格 `opencampus.zip`。如果已有同名精修工程或网格，命令会停止。重新生成前请将精修工程、配套 `opencampus-siqin.zip` 和手工修改一同备份到其他目录，保留贴图的相对位置。
 - 在项目 Python 环境里运行 `python -m unittest discover -s tests -v` 可检查数据、图集和两套网格。安装支持 OpenGL 4.3 的驱动后可运行 `python tools/photograph.py --refined campus` 试拍。安装带 `libx264` 的 FFmpeg 后运行 `python tools/siqin_flight.py --refined` 重拍 5 秒视频，结果在 `.campus/r4/out/siqin/`。
 
+## 建筑近景版
+
+先完成上面的思勤湖精修版重建。在仓库根目录启用同一 Python 环境，确认 `blender` 在 PATH 中，再运行以下命令。若已设置 `BLENDER` 环境变量，可以把 PowerShell 命令行首的 `blender` 换成 `& $env:BLENDER`。
+
+```sh
+python tools/campus_closeups.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/build_blend.py -- closeups
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 .campus/r4/工程/OpenCampus-FZU-Closeups.blend -P tests/check_portable.py
+```
+
+打开 `.campus/r4/工程/OpenCampus-FZU-Closeups.blend`。该文件保留 R4 的原始日照和全校航线。配套的 `opencampus-cinema.zip` 和同目录贴图要一起保存。两个生成步骤都会保留已有同名文件。重新生成前请先将旧版和手工修改备份移出。原有思勤湖网格不受影响。
+
+在 Blender 里展开 `26 建筑近景`。新增 18 个对象，不改变原建筑编号、占地或楼层。收边和五金尺寸均为估计值。
+
+| 位置 | 可编辑构件 | 物体编号 |
+| --- | --- | --- |
+| 晋江楼 | 主楼 628 个、裙房 408 个窗洞的窗套与滴水边，坡屋顶和退台 | `OC_FilmJ01`、`OC_FilmJ02`、`OC_FilmCrown`、`OC_FilmJ02Roof` |
+| 教学区 | 七栋楼的檐口包边及中楼西门厅 | `OC_FilmT01Roof` 至 `OC_FilmT07Roof`、`OC_FilmT04` |
+| 图书馆 | 南北馆遮阳构件、北馆内院、东阶连廊、采光顶检修轨和钟面 | `OC_FilmSouth`、`OC_FilmNorth`、`OC_FilmL02`、`OC_FilmL03`、`OC_FilmRooflight`、`OC_FilmL04` |
+
+下面的命令按 R4 完整规格分别取 48 个像面样本、12 个水面反射样本和 6 个路面反射样本。输出位于 `.campus/r4/out/closeups/full/`。省略 `--full` 可以先快速检查构图。
+
+```sh
+python tools/photograph.py --closeups --full tower-windows mid-west clock library-portal library-panorama
+```
+
+修改已有的静态近景物体后，先把 Blender 工程另存为 `my-closeups.blend`。以下示例将钟面金属件回写到新网格，保留原有网格和时间轴。回写工具会核对初始网格的哈希。
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 my-closeups.blend -P tools/blend_to_r4.py -- --base .campus/r4/工程/opencampus-cinema.zip OC_FilmL04
+python tools/photograph.py --edited --closeups clock
+```
+
 ## 分步重建基础版
 
 要单独生成基础合并工程、核验上游原工程或打包基础版，请依次完成下面三步。只编辑一个片区时，可以直接打开[教学区模型](../models/Qishan-teaching.blend)或[扩建模型](../models/Qishan-extension.blend)，按[分区导览](../docs/README.md)找到目标楼栋。

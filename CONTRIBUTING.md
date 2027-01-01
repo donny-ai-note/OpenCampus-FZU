@@ -15,6 +15,7 @@
 | 修改立面、屋顶、球场或道路造型 | [models.py](tools/models.py) |
 | 校正中楼导向牌、门厅五金或领书点 | [teaching.py](tools/teaching.py) |
 | 调整思勤湖地标、水岸、入镜建筑和植被 | [siqin_details.py](tools/siqin_details.py) |
+| 修改晋江楼窗套、教学区屋面、钟楼及图书馆近景 | [campus_closeups.py](tools/campus_closeups.py) |
 | 调整晴天航线、相机和采样 | [siqin_flight.py](tools/siqin_flight.py) |
 | 调整原场景与扩建区的衔接、补景和树木 | [expand.py](tools/expand.py) |
 | 核对地图裁剪、坐标对齐和原有建筑 | [数据说明](data/README.md)、[survey.py](tools/survey.py)、[atlas.py](tools/atlas.py) |

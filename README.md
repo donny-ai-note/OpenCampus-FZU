@@ -29,6 +29,8 @@ python tools/r4.py build-siqin
 
 成功后打开 `.campus/r4/工程/OpenCampus-FZU-Siqin.blend`。保留同目录下的贴图和 `opencampus-siqin.zip`，后续手动改模可用它回写。查看[Windows 步骤和航拍命令](tools/README.md)或[核对重建结果](docs/siqin-rebuild.md)。
 
+如需近看晋江楼窗套、中楼门厅、图书馆采光顶和钟楼，可以在此基础上[生成建筑近景版](tools/README.md)。新增构件放在独立的 `26 建筑近景` 集合中，支持在 Blender 里逐项隐藏、修改和回写。构件尺寸根据原模型推定。
+
 ## 校园建到了哪里？
 
 我们在 LILTJAYGOIN 的[《循弧入湖》v1.0.0](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0)（R4）基础上，补建了西区宿舍、西南生活区、南区运动场和东南水岸。
