@@ -82,6 +82,43 @@ REF = MODELS/(MESH+".zip")
 OUTPUT = MODELS/"opencampus.zip"
 
 
+@unittest.skipUnless(all((MODELS/f"opencampus-{v}.zip").exists() for v in ("siqin", "cinema")),
+                     "requires tools/campus_closeups.py")
+class Closeups(unittest.TestCase):
+    def test_closeup_layers(self):
+        with ZipFile(MODELS/"opencampus-siqin.zip") as src, ZipFile(MODELS/"opencampus-cinema.zip") as dest:
+            before, after = [json.loads(z.read("scene.json")) for z in (src, dest)]
+            self.assertEqual(before["materials"], after["materials"])
+            self.assertEqual(before["objects"], after["objects"][:len(before["objects"])])
+            for entry in src.infolist():
+                if entry.filename != "scene.json":
+                    self.assertEqual(entry.CRC, dest.getinfo(entry.filename).CRC, entry.filename)
+            layers = after["objects"][len(before["objects"]):]
+            keys = {r["key"] for r in layers}
+            self.assertEqual(len(keys), len(layers))
+            self.assertTrue(keys.isdisjoint(o["key"] for o in before["objects"]))
+            self.assertTrue({"OC_FilmJ01", "OC_FilmJ02", "OC_FilmL03", "OC_FilmL04", "OC_FilmT04"} <= keys)
+            self.assertTrue({f"OC_FilmT{i:02d}Roof" for i in range(1, 8)} <= keys)
+            stats = after["info"]["OpenCampus"]["closeups"]
+            self.assertEqual(len(layers), stats["new_meshes"])
+            self.assertEqual(sum(r["count"] for r in layers), stats["new_faces"])
+            self.assertEqual(stats["window_openings"], {"J01": 628, "J02": 408})
+            for row in layers:
+                key = row["key"]
+                self.assertEqual(row["zone"], "26 建筑近景")
+                self.assertEqual(row["props"]["kind"], "detail")
+                p, m = (np.load(BytesIO(dest.read(key+suffix)), allow_pickle=False)
+                        for suffix in ("_p.npy", "_m.npy"))
+                self.assertEqual(p.shape, (row["count"], 4, 3))
+                self.assertEqual(m.shape, (len(p),))
+                self.assertTrue(np.isfinite(p).all())
+                self.assertLess(int(m.max()), len(after["materials"]))
+                cross = np.cross(p[:, 1]-p[:, 0], p[:, 2]-p[:, 0])
+                self.assertGreater(np.linalg.norm(cross, axis=1).min(), 1e-7, key)
+                corners = np.rint(p*10000).astype("i4").view("V12").reshape(-1, 4)
+                self.assertEqual(len(np.unique(np.sort(corners), axis=0)), len(p), key)
+
+
 @unittest.skipUnless(OUTPUT.exists() and REF.exists(), "local archive checks require tools/expand.py")
 class Archive(unittest.TestCase):
     @unittest.skipUnless((MODELS/"opencampus-siqin.zip").exists(), "requires tools/siqin_details.py")
