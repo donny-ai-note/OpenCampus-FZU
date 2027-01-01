@@ -1,4 +1,4 @@
-"""Build the full campus, the Siqin Lake revision, or standalone extension/teaching assets."""
+"""Build the full campus, the Siqin and close-up variants, or standalone assets."""
 from io import BytesIO
 import json
 from pathlib import Path
@@ -40,20 +40,8 @@ def credit(*_):
         bpy.data.texts.new(label).write(CREDITS)
 
 
-@bpy.app.handlers.persistent
-def siqin(*_):
+def clock_pivots(scene):
     from math import radians
-    from blend_motion import curve
-    from siqin_flight import FPS, FRAMES, START, SUN, flight
-
-    scene = bpy.context.scene
-    scene.name = "旗山校区 · 思勤湖"
-    sun = next(o for o in scene.objects if o.type == "LIGHT" and o.data.type == "SUN")
-    sun.name = sun.data.name = "思勤湖 · 晴天日光"
-    sun.data.energy, sun.data.color = 4., (1., .962, .916)
-    sun.location = Vector(SUN)*300
-    sun.rotation_euler = (-sun.location).to_track_quat("-Z", "Y").to_euler()
-
     # 把八根指针的物体原点放到钟轴，局部 Y 轴垂直表盘。网格世界坐标保持不变。
     with ZipFile(MODELS/scene["共用网格"]) as z:
         hands = {r["key"]: r["props"] for r in json.loads(z.read("scene.json"))["objects"]
@@ -66,6 +54,32 @@ def siqin(*_):
             obj.matrix_world = pivot
             obj["调时"] = "初始 10 时 08 分，绕局部 Y 轴旋转"
     assert not hands
+
+
+@bpy.app.handlers.persistent
+def closeups(*_):
+    # 保留 R4 原有太阳和相机。近景网格与晴天工程分别保存。
+    scene = bpy.context.scene
+    scene.name = "旗山校区 · 建筑近景"
+    clock_pivots(scene)
+    bpy.data.texts["OpenCampus · 许可与说明"].write(
+        "集合 26 建筑近景。晋江楼窗套、教学区檐口、图书馆及钟楼节点沿已有网格补建。\n"
+        "板缝、五金、检修构件和立面进深按比例推定。可按编号 OC_Film 单独选择。\n")
+
+
+@bpy.app.handlers.persistent
+def siqin(*_):
+    from blend_motion import curve
+    from siqin_flight import FPS, FRAMES, START, SUN, flight
+
+    scene = bpy.context.scene
+    scene.name = "旗山校区 · 思勤湖"
+    sun = next(o for o in scene.objects if o.type == "LIGHT" and o.data.type == "SUN")
+    sun.name = sun.data.name = "思勤湖 · 晴天日光"
+    sun.data.energy, sun.data.color = 4., (1., .962, .916)
+    sun.location = Vector(SUN)*300
+    sun.rotation_euler = (-sun.location).to_track_quat("-Z", "Y").to_euler()
+    clock_pivots(scene)
 
     # 母版动作按 24 fps 编排。重映射时间让载具、行人及原航线仍按原速播放。
     rate = scene.render.fps
@@ -188,13 +202,16 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     if args in (["extension"], ["teaching"]):
         standalone(args[0])
-    elif args in ([], ["siqin"]):
+    elif args in ([], ["siqin"], ["closeups"]):
         bpy.app.handlers.save_pre.append(credit)
-        if args:
+        if args == ["closeups"]:
+            bpy.app.handlers.save_pre.append(closeups)
+            import_blend.main(MODELS/"OpenCampus-FZU-Closeups.blend", set(), "opencampus-cinema")
+        elif args:
             bpy.app.handlers.save_pre.append(siqin)
             import_blend.main(MODELS/"OpenCampus-FZU-Siqin.blend", set(), "opencampus-siqin")
             siqin_report()
         else:
             import_blend.main(MODELS/"OpenCampus-FZU.blend", set(), "opencampus")
     else:
-        raise ValueError("Expected extension, teaching or siqin")
+        raise ValueError("Expected extension, teaching, siqin or closeups")

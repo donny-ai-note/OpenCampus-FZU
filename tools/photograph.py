@@ -32,6 +32,10 @@ LAKE_VIEWS = {
     "bridge-reflection": ((144., 49., 3.), (113., 39., 1.44), 27.),
     "sundial": ((110., 34.66, 6.5), (99.6, 32.4, 1.4), 34.),
     "shore": ((134., 69., 2.), (104., 65., .15), 29.),
+    "library-portal": ((89.5, 27., 14.), (0., 4., 12.), 29.),
+    "library-panorama": ((442., 174., 161.), (-23., -4., 34.), 23.3),
+    "tower-windows": ((415., 222., 77.), (368., 246., 65.), 39.),
+    "mid-west": ((-248., 129.9, 4.4), (-224., 122., 10.), 23.),
 }
 
 
@@ -41,7 +45,9 @@ def main():
     parser.add_argument("views", nargs="+", choices=list(views))
     parser.add_argument("--full", action="store_true")
     parser.add_argument("--edited", action="store_true", help="Use the mesh from blend_to_r4.py")
-    parser.add_argument("--refined", action="store_true", help="使用思勤湖精修网格和晴天光照，可搭配 --edited")
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument("--refined", action="store_true", help="使用思勤湖精修网格和晴天光照，可搭配 --edited")
+    variant.add_argument("--closeups", action="store_true", help="使用建筑近景网格和 R4 夕照，可搭配 --edited")
     args = parser.parse_args()
     import numpy as np
     from PIL import Image
@@ -63,6 +69,9 @@ def main():
         output /= "siqin"
         samples = (8, 1, 1)
     else:
+        if args.closeups:
+            scene = scene if args.edited else "opencampus-cinema"
+            output /= "closeups"
         camera = AtlasCamera(probes=2, scene=scene)
         samples = (4, 2, 1)
         if not args.full:
@@ -76,7 +85,7 @@ def main():
         eye, goal, lens = views[view]
         fixed = (np.asarray(eye, float), np.asarray(goal, float), lens)
         fullflight.MASTER = SimpleNamespace(look=lambda t: fixed)
-        camera.haze = .44 if view == "overview" else 1.
+        camera.haze = {"overview": .44, "library-panorama": .73}.get(view, 1.)
         camera.exposure = 1.62 if view in ("mid-hall", "mid-books") else daylight
         # At this point in the walk the students are inside the passage, clear of the lens.
         moment = 2100 if view.startswith("mid-") else 3600
