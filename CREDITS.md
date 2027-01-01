@@ -38,6 +38,8 @@ Mapzen Terrain Tiles. Global GMTED2010 and SRTM terrain data courtesy of the U.S
 
 建筑近景版沿用思勤湖精修网格。OpenCampus-FZU 依据已有的窗洞、女儿墙和楼层位置，为晋江楼、七栋公共教学楼和图书馆补建立面、屋面、连廊与钟面构件。新增部分在集合 26 中单独保存。板缝、固定件、百叶和检修轨等均按比例推定，未做现场测绘。近景摄影采用 R4 的原有日照和显示曲线。
 
+校园地标版沿用 R4 的 E01 石盘、原有时辰和题字轮廓。OpenCampus-FZU 增加嵌字和晷针座，按地图与公开照片建造福友阁和宏晖文体综合馆外景，另行绘制馆名。福友阁参考 © OpenStreetMap contributors 的 [1386307884 号轮廓](https://www.openstreetmap.org/way/1386307884)。[参考资料与估算范围](docs/landmarks.md)列出校方和航拍来源。参考照片没有打包进工程或用作纹理。
+
 ## 图集制作
 
 OpenCampus-FZU 在合并场景中设置了[固定机位](https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/photograph.py)。所有图集照片均在本地用 R4 的 OpenGL 渲染器、着色器和色彩曲线重新生成，未使用原作剧照、成片截图或原摄影轨迹。校区覆盖图由[绘图脚本](https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/tools/coverage.py)依据对齐后的 OpenStreetMap 数据和 R4 建筑索引绘制。

@@ -31,11 +31,15 @@ python tools/r4.py build-siqin
 
 如需近看晋江楼窗套、中楼门厅、图书馆采光顶和钟楼，可以在此基础上[生成建筑近景版](tools/README.md)。新增构件放在独立的 `26 建筑近景` 集合中，支持在 Blender 里逐项隐藏、修改和回写。构件尺寸根据原模型推定。
 
+**[校园地标模型（10.3 MB）](models/Qishan-landmarks.blend)** 包含翠微湖福友阁、宏晖文体综合馆和思勤湖日晷。打开后先看到福友阁，在大纲视图选中其他对象后按小键盘 `.` 可定位。[查看三处渲染与建模依据](docs/landmarks.md)。
+
+[![福友阁的青瓦、圆洞门与临水廊桥](docs/landmarks/fuyou.jpg)](docs/landmarks.md)
+
 ## 校园建到了哪里？
 
 我们在 LILTJAYGOIN 的[《循弧入湖》v1.0.0](https://github.com/LILTJAYGOIN/fzu-qishan-campus/tree/v1.0.0)（R4）基础上，补建了西区宿舍、西南生活区、南区运动场和东南水岸。
 
-合并后有 **116 个建筑对象**，其中 84 个来自 R4，32 个由本项目新增。一栋楼可能由多个对象组成。新增建筑中，14 个有公开楼层记录，另外 18 个使用估算值。
+基础版合并后有 **116 个建筑对象**，其中 84 个来自 R4，32 个由本项目新增。一栋楼可能由多个对象组成。新增建筑中，14 个有公开楼层记录，另外 18 个使用估算值。可选的校园地标版加上福友阁和宏晖馆，共 **118 个建筑对象**。
 
 [查看建筑缺项和核对依据](docs/buildings.md) · [逐栋查清单](data/buildings.csv) · [查看覆盖图](docs/coverage.svg) · [按片区看模型](docs/README.md) · [核对楼层和来源](data/README.md)
 

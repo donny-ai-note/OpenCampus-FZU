@@ -53,6 +53,26 @@ blender -b --factory-startup --disable-autoexec --python-exit-code 1 my-closeups
 python tools/photograph.py --edited --closeups clock
 ```
 
+## 校园地标版
+
+直接编辑三处地标可以打开 [Qishan-landmarks.blend](../models/Qishan-landmarks.blend)。它不依赖外部贴图。需要在校园环境中查看时，先完成上面的建筑近景版，保留 `opencampus-cinema.zip` 和贴图，再运行以下命令。
+
+```sh
+python tools/landmarks.py
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/build_blend.py -- landmarks
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 .campus/r4/工程/OpenCampus-FZU-Landmarks.blend -P tests/check_portable.py
+python tools/photograph.py --landmarks --full fuyou honghui dial-detail
+```
+
+完整工程与配套网格 `opencampus-landmarks.zip` 保存在 `.campus/r4/工程/`，生成步骤保留已有同名文件。静帧保存在 `.campus/r4/out/landmarks/full/`。沿用近景版的回写步骤时，把 `--base` 改成地标版网格路径，选择[地标编号](../docs/landmarks.md)，再用 `--edited --landmarks` 摄影。
+
+需要重建独立文件时，先备份并移走现有的 `models/Qishan-landmarks.blend`，然后运行以下两步。只做核验可以直接运行第二步。
+
+```sh
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P tools/build_blend.py -- landmarks-only
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 models/Qishan-landmarks.blend -P tests/check_blend.py
+```
+
 ## 分步重建基础版
 
 要单独生成基础合并工程、核验上游原工程或打包基础版，请依次完成下面三步。只编辑一个片区时，可以直接打开[教学区模型](../models/Qishan-teaching.blend)或[扩建模型](../models/Qishan-extension.blend)，按[分区导览](../docs/README.md)找到目标楼栋。
