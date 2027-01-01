@@ -1,4 +1,4 @@
-"""Build the full campus, the Siqin and close-up variants, or standalone assets."""
+"""Build the full campus, its detailed variants or standalone assets."""
 from io import BytesIO
 import json
 from pathlib import Path
@@ -140,8 +140,23 @@ class Palette:
         return self.cache[index]
 
 
+def landmark_notes():
+    bpy.data.texts["OpenCampus · 许可与说明"].write(
+        "集合 27 至 29 为福友阁、宏晖文体综合馆和日晷刻面。日晷底盘沿用 R4 的 E01。\n"
+        "轮廓和细部参照校方公开资料与校园航拍推定，模型未经实测，日晷未校准。\n"
+        "https://github.com/donny-ai-note/OpenCampus-FZU/blob/main/docs/landmarks.md\n")
+
+
+@bpy.app.handlers.persistent
+def landmarks(*_):
+    closeups()
+    bpy.context.scene.name = "旗山校区 · 校园地标"
+    landmark_notes()
+
+
 def standalone(part):
     teaching = part == "teaching"
+    sites = part == "landmarks"
     path = ROOT / f"models/Qishan-{part}.blend"
     if path.exists():
         raise FileExistsError(path)
@@ -149,10 +164,13 @@ def standalone(part):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     scene.name = "旗山校区 · 公共教学区" if teaching else "旗山校区 · 扩建区"
+    if sites:
+        scene.name = "旗山校区 · 校园地标"
     scene.unit_settings.system = "METRIC"
     scene.unit_settings.length_unit = "METERS"
     stats = []
-    with ZipFile(MODELS/("opencampus.zip" if teaching else "additions.zip")) as z:
+    source = {"teaching": "opencampus.zip", "extension": "additions.zip", "landmarks": "opencampus-landmarks.zip"}
+    with ZipFile(MODELS/source[part]) as z:
         doc = json.loads(z.read("scene.json"))
         paint = Palette(doc["materials"])
         zones = {}
@@ -162,6 +180,11 @@ def standalone(part):
 
         for rec in doc["objects"]:
             zone = rec["zone"]
+            if sites:
+                if rec["key"] in ("E01", "OC_Dial", "OC_Plaza"):
+                    zone = "29 思勤湖 · 日晷刻面"
+                elif not zone.startswith(("27 ", "28 ", "29 ")):
+                    continue
             if teaching and zone != "04 公共教学区":
                 continue
             if zone not in zones:
@@ -191,7 +214,13 @@ def standalone(part):
                 view.view_rotation = Vector(look).to_track_quat("-Z", "Y")
                 view.view_location = Vector((-100., 102., 8.) if teaching else (-824., -146., 6.))
                 view.view_distance = 275. if teaching else 298.
+                if sites:
+                    view.view_rotation = Vector((.91, -.15, -.41)).to_track_quat("-Z", "Y")
+                    view.view_location = Vector((260.81, -558.77, 5.7))
+                    view.view_distance = 35.
     credit()
+    if sites:
+        landmark_notes()
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True, check_existing=False)
     print(len(stats), "meshes", sum(a["faces"] for a in stats), "Blender faces", path.stat().st_size, "bytes")
 
@@ -202,9 +231,14 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     if args in (["extension"], ["teaching"]):
         standalone(args[0])
-    elif args in ([], ["siqin"], ["closeups"]):
+    elif args == ["landmarks-only"]:
+        standalone("landmarks")
+    elif args in ([], ["siqin"], ["closeups"], ["landmarks"]):
         bpy.app.handlers.save_pre.append(credit)
-        if args == ["closeups"]:
+        if args == ["landmarks"]:
+            bpy.app.handlers.save_pre.append(landmarks)
+            import_blend.main(MODELS/"OpenCampus-FZU-Landmarks.blend", set(), "opencampus-landmarks")
+        elif args == ["closeups"]:
             bpy.app.handlers.save_pre.append(closeups)
             import_blend.main(MODELS/"OpenCampus-FZU-Closeups.blend", set(), "opencampus-cinema")
         elif args:
@@ -214,4 +248,4 @@ if __name__ == "__main__":
         else:
             import_blend.main(MODELS/"OpenCampus-FZU.blend", set(), "opencampus")
     else:
-        raise ValueError("Expected extension, teaching, siqin or closeups")
+        raise ValueError("Expected extension, teaching, siqin, closeups, landmarks or landmarks-only")

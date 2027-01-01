@@ -9,11 +9,12 @@ assert all(p.is_file() and p.is_relative_to(root) for p in textures)
 assert not bpy.data.libraries and not bpy.data.sounds
 credit = bpy.data.texts["OpenCampus · 许可与说明"].as_string()
 assert "LILTJAYGOIN" in credit and "OpenStreetMap" in credit and "CC BY 4.0" in credit
-assert sum(ob.get("类别") == "building" for ob in bpy.data.objects) == 116
+sites = bpy.context.scene.get("共用网格") == "opencampus-landmarks.zip"
+assert sum(ob.get("类别") == "building" for ob in bpy.data.objects) == (118 if sites else 116)
 assert sum(ob.get("编号", "").startswith("FZU_") for ob in bpy.data.objects) == 75
 assert {"OC_T04Entry", "OC_T04Books"} <= {ob.get("编号") for ob in bpy.data.objects}
 scene = bpy.context.scene
-if scene.get("共用网格") in ("opencampus-siqin.zip", "opencampus-cinema.zip"):
+if sites or scene.get("共用网格") in ("opencampus-siqin.zip", "opencampus-cinema.zip"):
     import json
     from io import BytesIO
     from zipfile import ZipFile
@@ -29,11 +30,14 @@ if scene.get("共用网格") in ("opencampus-siqin.zip", "opencampus-cinema.zip"
         doc = json.loads(src.read("scene.json"))
         meshes = doc["objects"]
         objects = {obj.get("编号"): obj for obj in scene.objects}
+        if sites:
+            assert {"OC_Fuyou", "OC_Honghui", "OC_DialScale", "OC_DialInlay"} <= objects.keys()
+            assert "福友阁" in credit and "宏晖" in credit
         depsgraph = bpy.context.evaluated_depsgraph_get()
         assert sum(o.get("编号", "").startswith("OC_Clock") for o in scene.objects) == 8
         for record in meshes:
             key = record["key"]
-            if not key.startswith(("OC_Clock", "OC_Film")):
+            if not key.startswith(("OC_Clock", "OC_Film", "OC_Fuyou", "OC_Honghui", "OC_Dial")):
                 continue
             obj = objects[key]
             if key.startswith("OC_Clock"):
@@ -44,7 +48,7 @@ if scene.get("共用网格") in ("opencampus-siqin.zip", "opencampus-cinema.zip"
             for values, name in [(points, "_p.npy"), (materials, "_m.npy")]:
                 original = np.load(BytesIO(src.read(key+name)), allow_pickle=False)
                 np.testing.assert_allclose(values, original, atol=.0001, rtol=0, err_msg=key)
-    if scene["共用网格"] == "opencampus-cinema.zip":
+    if sites or scene["共用网格"] == "opencampus-cinema.zip":
         layers = {row["key"]: row["count"] for row in meshes if row["key"].startswith("OC_Film")}
         objects = bpy.data.collections["26 建筑近景"].objects
         assert layers and len(objects) == len(layers)

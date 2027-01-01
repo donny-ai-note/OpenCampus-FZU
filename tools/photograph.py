@@ -21,6 +21,9 @@ VIEWS = {
 
 
 LAKE_VIEWS = {
+    "fuyou": ((224.67, -559.34, 6.), (260.81, -558.77, 6.), 29.),
+    "honghui": ((-82.09, -775.9, 17.), (-82.6, -842.3, 8.), 25.),
+    "dial-detail": ((104.1, 33.4, 4.85), (100.35, 32.29, 1.4), 26.),
     "campus": ((184., 86., 24.), (60., 18., 7.), 28.),
     "aerial": ((200., 104., 53.), (62., 27., 5.), 32.),
     "clock": ((13.5, 64., 42.6), (-7.25, 54.2, 41.8), 52.),
@@ -48,6 +51,7 @@ def main():
     variant = parser.add_mutually_exclusive_group()
     variant.add_argument("--refined", action="store_true", help="使用思勤湖精修网格和晴天光照，可搭配 --edited")
     variant.add_argument("--closeups", action="store_true", help="使用建筑近景网格和 R4 夕照，可搭配 --edited")
+    variant.add_argument("--landmarks", action="store_true", help="使用福友阁、宏晖馆与日晷网格，可搭配 --edited")
     args = parser.parse_args()
     import numpy as np
     from PIL import Image
@@ -69,7 +73,10 @@ def main():
         output /= "siqin"
         samples = (8, 1, 1)
     else:
-        if args.closeups:
+        if args.landmarks:
+            scene = scene if args.edited else "opencampus-landmarks"
+            output /= "landmarks"
+        elif args.closeups:
             scene = scene if args.edited else "opencampus-cinema"
             output /= "closeups"
         camera = AtlasCamera(probes=2, scene=scene)
